@@ -171,7 +171,7 @@ class PressPrimer_Certificate_Admin_Dashboard {
 			'emailOptin'    => [
 				'eligible'   => class_exists( 'PressPrimer_Certificate_Email_Optin_Service' )
 					&& PressPrimer_Certificate_Email_Optin_Service::is_eligible( get_current_user_id(), 'dashboard-card' ),
-				'privacyUrl' => 'https://pressprimer.com/privacy/',
+				'privacyUrl' => 'https://pressprimer.com/privacy-policy/',
 			],
 		];
 	}

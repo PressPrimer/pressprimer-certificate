@@ -378,7 +378,7 @@ class PressPrimer_Certificate_Onboarding {
 			'emailOptin'     => [
 				'eligible'   => class_exists( 'PressPrimer_Certificate_Email_Optin_Service' )
 					&& PressPrimer_Certificate_Email_Optin_Service::is_eligible( get_current_user_id(), 'wizard' ),
-				'privacyUrl' => 'https://pressprimer.com/privacy/',
+				'privacyUrl' => 'https://pressprimer.com/privacy-policy/',
 			],
 			'i18n'           => [
 				'pluginName' => $plugin_name,
