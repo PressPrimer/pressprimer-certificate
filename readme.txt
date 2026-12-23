@@ -2,7 +2,7 @@
 Contributors: pressprimer
 Tags: certificate, certification, lms, learndash, elearning
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -311,6 +311,8 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 
 = 2.1.1 =
 * Fixed: Updating to 2.1 while visitors were on the site could log "Duplicate column name" and "Duplicate key name" database errors. The database update now runs once, and page loads that arrive during it wait for it to finish
+* Fixed: The privacy policy links beside the email signup, on the Dashboard and in the setup wizard, open the current page
+* Fixed: Sorting My Certificates by name uses the name shown on each certificate. Certificates that share one template but have their own names, such as the course name, were listed newest first
 
 = 2.1.0 =
 * Added: Certificate emails are branded HTML, with your email logo or site name at the top, the message in a white card, and a footer naming your site, matching PressPrimer Assignment's emails
@@ -408,7 +410,7 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 == Upgrade Notice ==
 
 = 2.1.1 =
-Stops the "Duplicate column name" database errors some sites logged while updating to 2.1. Sites already on 2.1.0 have nothing to repair, and nothing else changes.
+Stops the "Duplicate column name" database errors some sites logged while updating to 2.1, fixes sorting My Certificates by name, corrects the privacy policy links, and supports WordPress 7.2. Sites already on 2.1.0 have nothing to repair.
 
 = 2.1.0 =
 Branded HTML emails with a View Certificate button, A3 and Legal page sizes, bulk actions on the Certificates screen, and points minimums for Assignment triggers, plus security and privacy fixes. Existing certificates and templates are unchanged.
