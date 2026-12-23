@@ -1461,6 +1461,7 @@ class PressPrimer_Certificate_Certificate {
 	 * hardcoded directions (SQL Security rules).
 	 *
 	 * @since 1.0.0
+	 * @since 2.1.1 Name sort uses the certificate's own name, not only the template's title.
 	 *
 	 * @param int   $recipient_id Recipient user id.
 	 * @param array $args         {
@@ -1485,10 +1486,12 @@ class PressPrimer_Certificate_Certificate {
 		$now    = gmdate( 'Y-m-d H:i:s' );
 
 		if ( 'name' === $sort ) {
-			// Alphabetical by certificate name; deleted-template rows last.
+			// Alphabetical by the name display_title() shows: the title column
+			// (the issued certificate's own name), else the template title;
+			// rows with neither last.
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT c.*, t.title AS template_title FROM %i c LEFT JOIN %i t ON t.id = c.template_id WHERE c.recipient_id = %d AND ( %s = 'all' OR ( %s = 'valid' AND c.status = 'issued' AND ( c.expires_at IS NULL OR c.expires_at > %s ) ) OR ( %s = 'expired' AND c.status = 'issued' AND c.expires_at IS NOT NULL AND c.expires_at <= %s ) ) ORDER BY t.title IS NULL, t.title ASC, c.id DESC LIMIT %d OFFSET %d",
+					"SELECT c.*, t.title AS template_title FROM %i c LEFT JOIN %i t ON t.id = c.template_id WHERE c.recipient_id = %d AND ( %s = 'all' OR ( %s = 'valid' AND c.status = 'issued' AND ( c.expires_at IS NULL OR c.expires_at > %s ) ) OR ( %s = 'expired' AND c.status = 'issued' AND c.expires_at IS NOT NULL AND c.expires_at <= %s ) ) ORDER BY COALESCE( NULLIF( c.title, '' ), t.title ) IS NULL, COALESCE( NULLIF( c.title, '' ), t.title ) ASC, c.id DESC LIMIT %d OFFSET %d",
 					self::table(),
 					PressPrimer_Certificate_Template::table(),
 					absint( $recipient_id ),

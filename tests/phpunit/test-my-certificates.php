@@ -205,6 +205,37 @@ class Test_My_Certificates extends TestCase {
 	}
 
 	/**
+	 * Name sort follows the name each row shows: certificates from one
+	 * template with their own names (a shared template named after the
+	 * course) sort by those names, mixed with rows that show the
+	 * template title.
+	 *
+	 * @return void
+	 */
+	public function test_name_sort_uses_the_certificates_own_name() {
+		foreach ( [ 'Drawing 101', 'Zoology', '', 'Algebra' ] as $i => $name ) {
+			$this->seed_certificate(
+				[
+					'credential_id'   => 'OWNAAAAA000' . ( $i + 1 ),
+					'title'           => '' === $name ? null : $name,
+					'merge_data_json' => '' === $name ? '{}' : wp_json_encode( [ 'certificate.title' => $name ] ),
+				]
+			);
+		}
+
+		$_GET['ppcert_sort'] = 'name';
+		$html                = PressPrimer_Certificate_My_Certificates::render_shortcode();
+		unset( $_GET['ppcert_sort'] );
+
+		preg_match_all( '#<h3 class="ppcert-my-certificates__title">(?:<a [^>]*>)?([^<]+)#', $html, $names );
+
+		$this->assertSame(
+			[ 'Advanced Botany &lt;b&gt;Certification&lt;/b&gt;', 'Algebra', 'Drawing 101', 'Zoology' ],
+			array_map( 'trim', $names[1] )
+		);
+	}
+
+	/**
 	 * Eleven certificates paginate at ten per page.
 	 *
 	 * @return void

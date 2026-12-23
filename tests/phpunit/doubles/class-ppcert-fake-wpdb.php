@@ -1506,8 +1506,12 @@ class PPCert_Fake_WPDB {
 				}
 			);
 
-			if ( false !== strpos( $query, 'ORDER BY t.title IS NULL, t.title ASC' ) ) {
+			if ( false !== strpos( $query, "ORDER BY COALESCE( NULLIF( c.title, '' ), t.title ) IS NULL" ) ) {
 				$title_of = static function ( $row ) use ( $templates ) {
+					if ( isset( $row['title'] ) && '' !== (string) $row['title'] ) {
+						return (string) $row['title'];
+					}
+
 					foreach ( $templates as $template ) {
 						if ( (int) $template['id'] === (int) $row['template_id'] ) {
 							return isset( $template['title'] ) ? (string) $template['title'] : null;
