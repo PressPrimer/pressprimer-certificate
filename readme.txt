@@ -311,8 +311,8 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 
 = 2.1.1 =
 * Fixed: Updating to 2.1 while visitors were on the site could log "Duplicate column name" and "Duplicate key name" database errors. The database update now runs once, and page loads that arrive during it wait for it to finish
-* Fixed: The privacy policy links beside the email signup, on the Dashboard and in the setup wizard, open the current page
-* Fixed: Sorting My Certificates by name uses the name shown on each certificate. Certificates that share one template but have their own names, such as the course name, were listed newest first
+* Fixed: The Privacy Policy links next to the email signup forms, on the plugin's Dashboard and in the setup wizard, used an old web address. They now go straight to the PressPrimer privacy policy
+* Fixed: On the My Certificates list, sorting by Name didn't put certificates in alphabetical order when they were made from the same template, such as one template used for every course. The list now sorts by the certificate names your learners see
 
 = 2.1.0 =
 * Added: Certificate emails are branded HTML, with your email logo or site name at the top, the message in a white card, and a footer naming your site, matching PressPrimer Assignment's emails
@@ -410,7 +410,7 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 == Upgrade Notice ==
 
 = 2.1.1 =
-Stops the "Duplicate column name" database errors some sites logged while updating to 2.1, fixes sorting My Certificates by name, corrects the privacy policy links, and supports WordPress 7.2. Sites already on 2.1.0 have nothing to repair.
+Stops the "Duplicate column name" database errors some sites logged while updating to 2.1, fixes the Name sort on the My Certificates list, updates the Privacy Policy links, and supports WordPress 7.2. Sites already on 2.1.0 have nothing to repair.
 
 = 2.1.0 =
 Branded HTML emails with a View Certificate button, A3 and Legal page sizes, bulk actions on the Certificates screen, and points minimums for Assignment triggers, plus security and privacy fixes. Existing certificates and templates are unchanged.
