@@ -1003,7 +1003,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 		if ( 'image/webp' === $mime && function_exists( 'imagecreatefromwebp' ) ) {
 			$image = @imagecreatefromwebp( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Corrupt files return false; handled by the caller.
 		} elseif ( 'image/avif' === $mime && function_exists( 'imagecreatefromavif' ) ) {
-			$image = @imagecreatefromavif( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Corrupt files return false; handled by the caller.
+			$image = @imagecreatefromavif( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, PHPCompatibility.FunctionUse.NewFunctions.imagecreatefromavifFound -- Guarded by function_exists(); corrupt files return false; handled by the caller.
 		}
 
 		if ( false === $image ) {
@@ -1049,7 +1049,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 		}
 
 		if ( PHP_VERSION_ID < 80000 ) {
-			imagedestroy( $image ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+			imagedestroy( $image ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 		}
 
 		return $png_path;
@@ -1570,7 +1570,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 
 			if ( ! $png_path ) {
 				if ( PHP_VERSION_ID < 80000 ) {
-					imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+					imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 				}
 
 				return new WP_Error(
@@ -1581,7 +1581,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 
 			imagepng( $canvas, $png_path );
 			if ( PHP_VERSION_ID < 80000 ) {
-				imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+				imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 			}
 
 			return $png_path;
@@ -1646,7 +1646,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 
 		if ( ! $png_path ) {
 			if ( PHP_VERSION_ID < 80000 ) {
-				imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+				imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 			}
 
 			return new WP_Error(
@@ -1657,7 +1657,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 
 		imagepng( $canvas, $png_path );
 		if ( PHP_VERSION_ID < 80000 ) {
-			imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+			imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 		}
 
 		return $png_path;
@@ -1939,7 +1939,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 		}
 
 		if ( PHP_VERSION_ID < 80000 ) {
-			imagedestroy( $source ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+			imagedestroy( $source ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 		}
 	}
 

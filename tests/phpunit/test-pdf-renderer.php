@@ -933,9 +933,9 @@ class Test_PDF_Renderer extends TestCase {
 			// Lossless where GD offers it (PHP 8.1+); otherwise quality 100,
 			// which still converts through YUV - the assertions tolerate a
 			// few units per channel for that reason.
-			imagewebp( $image, $path, defined( 'IMG_WEBP_LOSSLESS' ) ? IMG_WEBP_LOSSLESS : 100 );
+			imagewebp( $image, $path, defined( 'IMG_WEBP_LOSSLESS' ) ? IMG_WEBP_LOSSLESS : 100 ); // phpcs:ignore PHPCompatibility.Constants.NewConstants.img_webp_losslessFound -- Guarded by defined().
 		} elseif ( 'avif' === $format ) {
-			imageavif( $image, $path, 100 );
+			imageavif( $image, $path, 100 ); // phpcs:ignore PHPCompatibility.FunctionUse.NewFunctions.imageavifFound -- Callers skip AVIF without GD support.
 		} else {
 			imagepng( $image, $path );
 		}

@@ -28,6 +28,16 @@
         "sort-packages": true,
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-2q83-1815-s24b": {
+                        "on-audit": false,
+                        "reason": "TCPDF remote fetch SSRF. Not reachable: the plugin only passes TCPDF local files, never URLs or HTML. Fixed only in TCPDF 7, which needs PHP 8.2+; the plugin supports 7.4."
+                    }
+                }
+            }
         }
     },
     "minimum-stability": "stable",

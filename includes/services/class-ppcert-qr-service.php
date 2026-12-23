@@ -197,7 +197,7 @@ class PressPrimer_Certificate_QR_Service {
 		imagepng( $image );
 		$png = ob_get_clean();
 		if ( PHP_VERSION_ID < 80000 ) {
-			imagedestroy( $image ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+			imagedestroy( $image ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
 		}
 
 		if ( ! is_string( $png ) || '' === $png ) {
