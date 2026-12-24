@@ -115,4 +115,60 @@ test.describe( 'certificate name', () => {
 		// Applied: the nudge is gone.
 		await expect( nudge ).toHaveCount( 0 );
 	} );
+
+	test( 'changing the validity keeps the name and every other setting', async ( {
+		page,
+	} ) => {
+		await boot( page );
+
+		// 2.1.2: reminders, email choices, and addon settings were dropped.
+		const kept = {
+			certificate_name: 'Named',
+			reminders_enabled: true,
+			reminder_offsets: [ 30, 7 ],
+			email_template_id: 4,
+			school_program_public: true,
+			unknown_addon_key: 'x',
+		};
+
+		await page.evaluate( ( settings ) => {
+			const harness = ( window as any ).__ppcertHarness;
+			const { template } = harness.getState();
+			window.localStorage.setItem(
+				'ppcert_harness_template',
+				JSON.stringify( {
+					...template,
+					settings: {
+						...settings,
+						validity_mode: 'date',
+						validity_date: '2030-01-31',
+					},
+				} )
+			);
+		}, kept );
+		await page.reload();
+		await page.waitForSelector( '[data-ppcert-canvas-scale]' );
+		await page.getByRole( 'tab', { name: 'Award' } ).click();
+
+		const choose = async ( label: string ) => {
+			await page.click( '[data-ppcert-validity-mode]' );
+			await page
+				.locator(
+					'.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option',
+					{ hasText: label }
+				)
+				.click();
+		};
+
+		await choose( 'After a period' );
+		expect( await getSettings( page ) ).toEqual( {
+			...kept,
+			validity_mode: 'period',
+			validity_amount: 1,
+			validity_unit: 'years',
+		} );
+
+		await choose( 'Never' );
+		expect( await getSettings( page ) ).toEqual( kept );
+	} );
 } );

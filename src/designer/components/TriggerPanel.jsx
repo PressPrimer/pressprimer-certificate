@@ -366,6 +366,14 @@ function CertificateNameSection( { settings, triggers, onChange } ) {
 	);
 }
 
+// The template settings the validity control owns.
+const VALIDITY_KEYS = [
+	'validity_mode',
+	'validity_amount',
+	'validity_unit',
+	'validity_date',
+];
+
 /**
  * Certificate validity - never, a period, or a fixed date.
  *
@@ -377,7 +385,8 @@ function CertificateNameSection( { settings, triggers, onChange } ) {
  *
  * @param {Object}   props          Props.
  * @param {Object}   props.settings Current template settings.
- * @param {Function} props.onChange Receives the full settings object.
+ * @param {Function} props.onChange Receives the validity keys to store (none
+ *                                  for "Never").
  * @return {JSX.Element} Section.
  */
 function ValiditySection( { settings, onChange } ) {
@@ -1434,15 +1443,16 @@ export default function TriggerPanel() {
 			<ValiditySection
 				settings={ state.template?.settings || {} }
 				onChange={ ( validity ) => {
-					// The validity control replaces the whole object; the
-					// certificate name must survive it (1.1-006).
-					const name = state.template?.settings?.certificate_name;
+					// The control owns the validity keys only: every other
+					// setting (the certificate name, reminders and addon
+					// settings) stays (2.1.2; until then they were dropped).
+					const next = { ...( state.template?.settings || {} ) };
+
+					VALIDITY_KEYS.forEach( ( key ) => delete next[ key ] );
 
 					dispatch( {
 						type: 'EDIT_SETTINGS',
-						settings: name
-							? { ...validity, certificate_name: name }
-							: validity,
+						settings: { ...next, ...validity },
 					} );
 				} }
 			/>
