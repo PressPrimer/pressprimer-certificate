@@ -3,7 +3,7 @@ Contributors: pressprimer
 Tags: certificate, certification, lms, learndash, elearning
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -309,6 +309,10 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 
 == Changelog ==
 
+= 2.1.2 =
+* Fixed: With the Educator or School addon active, changing "Certificate validity" on a template and saving cleared that template's addon settings, such as expiry reminders, email choices, the public program page, and the certificate ID format. Those settings now stay as they are. If you changed a template's validity in an earlier version, check its reminders and other addon settings, because settings that were already cleared can't be restored
+* Fixed: Searching the Certificates list for a common word such as "certificate" or "title" listed every one-off certificate, and bulk actions applied to all matching certificates included them. A search now finds one-off certificates by the recipient's name or email address, the certificate name, or the certificate ID
+
 = 2.1.1 =
 * Fixed: Updating to 2.1 while visitors were on the site could log "Duplicate column name" and "Duplicate key name" database errors. The database update now runs once, and page loads that arrive during it wait for it to finish
 * Fixed: The Privacy Policy links next to the email signup forms, on the plugin's Dashboard and in the setup wizard, used an old web address. They now go straight to the PressPrimer privacy policy
@@ -408,6 +412,9 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 * Initial release: certificate designer, credential IDs, QR verification, automatic issuance from PressPrimer Quiz, PressPrimer Assignment, LearnDash, LifterLMS, Tutor LMS, and LearnPress, email delivery, and a public verification page.
 
 == Upgrade Notice ==
+
+= 2.1.2 =
+Changing a template's validity no longer clears its Educator and School settings, and searching the Certificates list no longer matches unrelated one-off certificates. If you use an addon and have changed a template's validity before, check that template's reminders and other addon settings.
 
 = 2.1.1 =
 Stops the "Duplicate column name" database errors some sites logged while updating to 2.1, fixes the Name sort on the My Certificates list, updates the Privacy Policy links, and supports WordPress 7.2. Sites already on 2.1.0 have nothing to repair.
