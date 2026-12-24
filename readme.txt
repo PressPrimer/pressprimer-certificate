@@ -310,8 +310,8 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 == Changelog ==
 
 = 2.1.2 =
-* Fixed: With the Educator or School addon active, changing "Certificate validity" on a template and saving cleared that template's addon settings, such as expiry reminders, email choices, the public program page, and the certificate ID format. Those settings now stay as they are. If you changed a template's validity in an earlier version, check its reminders and other addon settings, because settings that were already cleared can't be restored
-* Fixed: Searching the Certificates list for a common word such as "certificate" or "title" listed every one-off certificate, and bulk actions applied to all matching certificates included them. A search now finds one-off certificates by the recipient's name or email address, the certificate name, or the certificate ID
+* Fixed: Changing a template's certificate validity no longer clears its Educator and School settings
+* Fixed: Searching the Certificates list no longer returns one-off certificates that don't match the search
 
 = 2.1.1 =
 * Fixed: Updating to 2.1 while visitors were on the site could log "Duplicate column name" and "Duplicate key name" database errors. The database update now runs once, and page loads that arrive during it wait for it to finish
@@ -414,7 +414,7 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 == Upgrade Notice ==
 
 = 2.1.2 =
-Changing a template's validity no longer clears its Educator and School settings, and searching the Certificates list no longer matches unrelated one-off certificates. If you use an addon and have changed a template's validity before, check that template's reminders and other addon settings.
+Fixes template settings being cleared when certificate validity changes, and unrelated results in the Certificates list search.
 
 = 2.1.1 =
 Stops the "Duplicate column name" database errors some sites logged while updating to 2.1, fixes the Name sort on the My Certificates list, updates the Privacy Policy links, and supports WordPress 7.2. Sites already on 2.1.0 have nothing to repair.
