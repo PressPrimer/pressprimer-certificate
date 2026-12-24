@@ -1913,7 +1913,7 @@ class PPCert_Fake_WPDB {
 		// credential, title LIKE, one-off email/name (2.1), and UTC date
 		// bounds. args: [table, template_id x2, status x3 + now, status +
 		// now, source_type x2, search, credential_exact, recipient_csv x2,
-		// title_like x2, one_off_like x2, one_off_json, issued_after x2,
+		// title_like x2, one_off_like x2, one_off_name (REGEXP), issued_after x2,
 		// issued_before x2, scoped, scope_csv, issued_by x2, (per_page,
 		// offset) or (limit) for query_ids()].
 		if ( false !== strpos( $query, 'FIND_IN_SET( recipient_id, %s )' ) ) {
@@ -1927,13 +1927,13 @@ class PPCert_Fake_WPDB {
 			$recipient_ids    = array_filter( array_map( 'intval', explode( ',', (string) $args[13] ) ) );
 			$title_needle     = $this->like_to_substring( (string) $args[15] );
 			$email_needle     = $this->like_to_substring( (string) $args[17] );
-			$json_needle      = $this->like_to_substring( (string) $args[19] );
+			$name_pattern     = "\1" . (string) $args[19] . "\1i";
 			$issued_after     = 0 !== (int) $args[20] ? (string) $args[21] : '';
 			$issued_before    = 0 !== (int) $args[22] ? (string) $args[23] : '';
 
 			$matches = $this->filter_rows(
 				$rows,
-				static function ( $row ) use ( $scope, $template_id, $status, $now, $source_type, $search, $credential_exact, $recipient_ids, $title_needle, $email_needle, $json_needle, $issued_after, $issued_before ) {
+				static function ( $row ) use ( $scope, $template_id, $status, $now, $source_type, $search, $credential_exact, $recipient_ids, $title_needle, $email_needle, $name_pattern, $issued_after, $issued_before ) {
 					if ( ! PPCert_Fake_WPDB::scope_allows( $row, $scope ) ) {
 						return false;
 					}
@@ -1970,9 +1970,9 @@ class PPCert_Fake_WPDB {
 							&& false !== stripos( (string) $row['title'], $title_needle );
 						$email_hit      = '' !== $email_needle && isset( $row['recipient_email'] ) && null !== $row['recipient_email']
 							&& false !== stripos( (string) $row['recipient_email'], $email_needle );
-						$name_hit       = '' !== $json_needle && isset( $row['source_type'], $row['merge_data_json'] )
+						$name_hit       = isset( $row['source_type'], $row['merge_data_json'] )
 							&& 'one_off' === $row['source_type']
-							&& false !== stripos( (string) $row['merge_data_json'], $json_needle );
+							&& 1 === preg_match( $name_pattern, (string) $row['merge_data_json'] );
 
 						if ( ! $credential_hit && ! $recipient_hit && ! $title_hit && ! $email_hit && ! $name_hit ) {
 							return false;

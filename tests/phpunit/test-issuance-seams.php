@@ -350,6 +350,25 @@ class Test_Issuance_Seams extends TestCase {
 		// certificate's snapshot never matches by name this way.
 		$this->assertNotContains( $account, $ids( PressPrimer_Certificate_Certificate::query( [ 'search' => 'ppq_quiz' ] ) ) );
 
+		// The name's value only, never the snapshot's keys or its other
+		// values (2.1.2): these words are in every one-off's JSON, and the
+		// bulk actions' "all matching" set uses the same clause.
+		foreach ( [ 'certificate.', 'recipient', 'full_name', 'title', '00eb', 'u00eb', '":"' ] as $term ) {
+			$this->assertNotContains( $one_off, $ids( PressPrimer_Certificate_Certificate::query( [ 'search' => $term ] ) ), $term );
+			$this->assertNotContains( $one_off, PressPrimer_Certificate_Certificate::query_ids( [ 'search' => $term ], null, 100 ), $term );
+		}
+
+		$this->assertSame( [ $one_off ], PressPrimer_Certificate_Certificate::query_ids( [ 'search' => 'brennan' ], null, 100 ), 'Any part of the name, any case' );
+
+		// Quotes, slashes, and pattern characters in a name are plain text.
+		$odd = $this->one_off( [ 'name' => 'Jo "J.R." O\'Neil/Ng (Jr) + 1' ] );
+
+		foreach ( [ '"J.R."', "O'Neil/Ng", '(Jr) +', '+ 1' ] as $term ) {
+			$this->assertSame( [ $odd ], $ids( PressPrimer_Certificate_Certificate::query( [ 'search' => $term ] ) ), $term );
+		}
+
+		$this->assertSame( [], $ids( PressPrimer_Certificate_Certificate::query( [ 'search' => 'J.*N' ] ) ), 'The term is never a pattern' );
+
 		$this->assertTrue( PressPrimer_Certificate_Certificate::has_source_type( 'one_off' ) );
 		$this->assertFalse( PressPrimer_Certificate_Certificate::has_source_type( 'lms_learndash' ) );
 	}

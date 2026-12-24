@@ -164,14 +164,14 @@ class PressPrimer_Certificate_Certificate {
 		// equals what the list shows.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Twenty-eight placeholders, twenty-eight values bound through the args array (table plus list_where_bindings()).
-				"SELECT COUNT(*) FROM %i WHERE ( %d = 0 OR template_id = %d ) AND ( %s = '' OR ( %s = 'revoked' AND status = 'revoked' ) OR ( %s = 'issued' AND status = 'issued' AND ( expires_at IS NULL OR expires_at > %s ) ) OR ( %s = 'expired' AND status = 'issued' AND expires_at IS NOT NULL AND expires_at <= %s ) ) AND ( %s = '' OR source_type = %s ) AND ( %s = '' OR credential_id = %s OR ( %s <> '' AND FIND_IN_SET( recipient_id, %s ) ) OR ( %s <> '' AND title LIKE %s ) OR ( %s <> '' AND ( recipient_email LIKE %s OR ( source_type = 'one_off' AND merge_data_json LIKE %s ) ) ) ) AND ( %d = 0 OR issued_at >= %s ) AND ( %d = 0 OR issued_at <= %s ) AND ( %d = 0 OR FIND_IN_SET( COALESCE( issuer_id, 0 ), %s ) OR ( %d > 0 AND issued_by = %d ) )",
+				"SELECT COUNT(*) FROM %i WHERE ( %d = 0 OR template_id = %d ) AND ( %s = '' OR ( %s = 'revoked' AND status = 'revoked' ) OR ( %s = 'issued' AND status = 'issued' AND ( expires_at IS NULL OR expires_at > %s ) ) OR ( %s = 'expired' AND status = 'issued' AND expires_at IS NOT NULL AND expires_at <= %s ) ) AND ( %s = '' OR source_type = %s ) AND ( %s = '' OR credential_id = %s OR ( %s <> '' AND FIND_IN_SET( recipient_id, %s ) ) OR ( %s <> '' AND title LIKE %s ) OR ( %s <> '' AND ( recipient_email LIKE %s OR ( source_type = 'one_off' AND merge_data_json REGEXP %s ) ) ) ) AND ( %d = 0 OR issued_at >= %s ) AND ( %d = 0 OR issued_at <= %s ) AND ( %d = 0 OR FIND_IN_SET( COALESCE( issuer_id, 0 ), %s ) OR ( %d > 0 AND issued_by = %d ) )",
 				array_merge( [ self::table() ], $bindings )
 			)
 		);
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Thirty placeholders, thirty values bound through the args array (table, list_where_bindings(), limit, offset).
-				"SELECT * FROM %i WHERE ( %d = 0 OR template_id = %d ) AND ( %s = '' OR ( %s = 'revoked' AND status = 'revoked' ) OR ( %s = 'issued' AND status = 'issued' AND ( expires_at IS NULL OR expires_at > %s ) ) OR ( %s = 'expired' AND status = 'issued' AND expires_at IS NOT NULL AND expires_at <= %s ) ) AND ( %s = '' OR source_type = %s ) AND ( %s = '' OR credential_id = %s OR ( %s <> '' AND FIND_IN_SET( recipient_id, %s ) ) OR ( %s <> '' AND title LIKE %s ) OR ( %s <> '' AND ( recipient_email LIKE %s OR ( source_type = 'one_off' AND merge_data_json LIKE %s ) ) ) ) AND ( %d = 0 OR issued_at >= %s ) AND ( %d = 0 OR issued_at <= %s ) AND ( %d = 0 OR FIND_IN_SET( COALESCE( issuer_id, 0 ), %s ) OR ( %d > 0 AND issued_by = %d ) ) ORDER BY issued_at DESC, id DESC LIMIT %d OFFSET %d",
+				"SELECT * FROM %i WHERE ( %d = 0 OR template_id = %d ) AND ( %s = '' OR ( %s = 'revoked' AND status = 'revoked' ) OR ( %s = 'issued' AND status = 'issued' AND ( expires_at IS NULL OR expires_at > %s ) ) OR ( %s = 'expired' AND status = 'issued' AND expires_at IS NOT NULL AND expires_at <= %s ) ) AND ( %s = '' OR source_type = %s ) AND ( %s = '' OR credential_id = %s OR ( %s <> '' AND FIND_IN_SET( recipient_id, %s ) ) OR ( %s <> '' AND title LIKE %s ) OR ( %s <> '' AND ( recipient_email LIKE %s OR ( source_type = 'one_off' AND merge_data_json REGEXP %s ) ) ) ) AND ( %d = 0 OR issued_at >= %s ) AND ( %d = 0 OR issued_at <= %s ) AND ( %d = 0 OR FIND_IN_SET( COALESCE( issuer_id, 0 ), %s ) OR ( %d > 0 AND issued_by = %d ) ) ORDER BY issued_at DESC, id DESC LIMIT %d OFFSET %d",
 				array_merge( [ self::table() ], $bindings, [ $per_page, ( $page - 1 ) * $per_page ] )
 			)
 		);
@@ -207,7 +207,7 @@ class PressPrimer_Certificate_Certificate {
 
 		$ids = $wpdb->get_col(
 			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Twenty-nine placeholders, twenty-nine values bound through the args array (table, list_where_bindings(), limit).
-				"SELECT id FROM %i WHERE ( %d = 0 OR template_id = %d ) AND ( %s = '' OR ( %s = 'revoked' AND status = 'revoked' ) OR ( %s = 'issued' AND status = 'issued' AND ( expires_at IS NULL OR expires_at > %s ) ) OR ( %s = 'expired' AND status = 'issued' AND expires_at IS NOT NULL AND expires_at <= %s ) ) AND ( %s = '' OR source_type = %s ) AND ( %s = '' OR credential_id = %s OR ( %s <> '' AND FIND_IN_SET( recipient_id, %s ) ) OR ( %s <> '' AND title LIKE %s ) OR ( %s <> '' AND ( recipient_email LIKE %s OR ( source_type = 'one_off' AND merge_data_json LIKE %s ) ) ) ) AND ( %d = 0 OR issued_at >= %s ) AND ( %d = 0 OR issued_at <= %s ) AND ( %d = 0 OR FIND_IN_SET( COALESCE( issuer_id, 0 ), %s ) OR ( %d > 0 AND issued_by = %d ) ) ORDER BY id ASC LIMIT %d",
+				"SELECT id FROM %i WHERE ( %d = 0 OR template_id = %d ) AND ( %s = '' OR ( %s = 'revoked' AND status = 'revoked' ) OR ( %s = 'issued' AND status = 'issued' AND ( expires_at IS NULL OR expires_at > %s ) ) OR ( %s = 'expired' AND status = 'issued' AND expires_at IS NOT NULL AND expires_at <= %s ) ) AND ( %s = '' OR source_type = %s ) AND ( %s = '' OR credential_id = %s OR ( %s <> '' AND FIND_IN_SET( recipient_id, %s ) ) OR ( %s <> '' AND title LIKE %s ) OR ( %s <> '' AND ( recipient_email LIKE %s OR ( source_type = 'one_off' AND merge_data_json REGEXP %s ) ) ) ) AND ( %d = 0 OR issued_at >= %s ) AND ( %d = 0 OR issued_at <= %s ) AND ( %d = 0 OR FIND_IN_SET( COALESCE( issuer_id, 0 ), %s ) OR ( %d > 0 AND issued_by = %d ) ) ORDER BY id ASC LIMIT %d",
 				array_merge( [ self::table() ], $bindings, [ $limit ] )
 			)
 		);
@@ -257,15 +257,15 @@ class PressPrimer_Certificate_Certificate {
 		// FR-009): every term matches recipients (name/email via the core
 		// user query) and certificate title (the 2.0 search-only column),
 		// plus one-off certificates by stored email and by the name in
-		// their snapshot (the JSON match is bounded to one-off rows and
-		// encodes the term the way the snapshot stores it). A term shaped
+		// their snapshot (one-off rows only; the name's value, never the
+		// rest of the JSON, since 2.1.2). A term shaped
 		// like a credential ALSO matches that exact credential - both,
 		// never either, so short words are never taken for IDs alone.
 		$credential_exact = '';
 		$recipient_csv    = '';
 		$title_like       = '';
 		$one_off_like     = '';
-		$one_off_json     = '';
+		$one_off_name     = '^$'; // Never empty: MySQL rejects an empty pattern.
 
 		if ( '' !== $search ) {
 			$normalized = PressPrimer_Certificate_Credential_ID_Service::normalize( $search );
@@ -290,7 +290,7 @@ class PressPrimer_Certificate_Certificate {
 			$recipient_csv = implode( ',', array_map( 'absint', (array) $user_ids ) );
 			$title_like    = '%' . $wpdb->esc_like( $search ) . '%';
 			$one_off_like  = $title_like;
-			$one_off_json  = '%' . $wpdb->esc_like( substr( (string) wp_json_encode( $search ), 1, -1 ) ) . '%';
+			$one_off_name  = self::snapshot_name_pattern( $search );
 		}
 
 		// The status pill's read-time expiry semantics, applied in SQL so
@@ -325,7 +325,7 @@ class PressPrimer_Certificate_Certificate {
 			$title_like,
 			$one_off_like,
 			$one_off_like,
-			$one_off_json,
+			$one_off_name,
 			$has_after,
 			$has_after ? $issued_after : '1970-01-01 00:00:00',
 			$has_before,
@@ -335,6 +335,29 @@ class PressPrimer_Certificate_Certificate {
 			$scope_issued_by,
 			$scope_issued_by,
 		];
+	}
+
+	/**
+	 * The REGEXP pattern that finds a term inside a snapshot's recipient
+	 * name
+	 *
+	 * Anchored to the values recipient_name() shows, so a term never
+	 * matches the snapshot's field keys or its other values: before 2.1.2
+	 * "certificate" matched every one-off through the `certificate.title`
+	 * key, and "all matching" bulk actions included them. The term is
+	 * encoded the way the snapshot stores it. The syntax is what MySQL 5.x
+	 * (Spencer), MySQL 8 (ICU), and MariaDB (PCRE) all accept, and escape
+	 * sequences are consumed whole, so a term cannot match half of one.
+	 *
+	 * @since 2.1.2
+	 *
+	 * @param string $search Search term (sanitized, not empty).
+	 * @return string
+	 */
+	private static function snapshot_name_pattern( $search ) {
+		$term = substr( (string) wp_json_encode( $search ), 1, -1 );
+
+		return '"recipient\\.(full_name|display_name)":"([^"\\\\]|\\\\u[0-9a-f]{4}|\\\\[^u])*' . preg_quote( $term, '/' );
 	}
 
 	/**
