@@ -163,8 +163,12 @@ Quiz stores some columns in WordPress local time and others in GMT, which requir
 // CORRECT - writing
 $now = current_time( 'mysql', true ); // GMT/UTC
 
-// CORRECT - displaying
-echo esc_html( get_date_from_gmt( $row->issued_at, get_option( 'date_format' ) ) );
+// CORRECT - displaying (wp_date() translates month and day names)
+echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $row->issued_at . ' UTC' ) ) );
+
+// WRONG for display - get_date_from_gmt() always prints English month and day names.
+// Use it only for numeric or stored values, such as 'Y-m-d'.
+echo esc_html( get_date_from_gmt( $row->issued_at, get_option( 'date_format' ) ) ); // REJECTED
 
 // WRONG - never write local time to a ppcert table
 $now = current_time( 'mysql' ); // REJECTED for ppcert tables
@@ -332,7 +336,7 @@ Same as Quiz. Changelog-worthy: `feat:` (Added), `fix:` (Fixed), `perf:` (Improv
 2. **SQL** - No variable interpolation in ORDER BY; `%i` for field names
 3. **Escaping** - No `phpcs:ignore` for EscapeOutput; verification page fully escaped
 4. **Inline code** - No `<script>`/`<style>` tags in PHP
-5. **Datetime** - No `current_time( 'mysql' )` without the `true` (GMT) argument; no `mysql2date()` on ppcert values
+5. **Datetime** - No `current_time( 'mysql' )` without the `true` (GMT) argument; no `mysql2date()` on ppcert values; no `get_date_from_gmt()` for displayed dates (use `wp_date()`)
 6. **Layout parity** - Playwright canvas-vs-PDF suite passes for all starter templates
 7. **Bundled libraries** - Versions pinned, licenses in asset register, test/example folders stripped
 8. **External services** - None in free 1.0; readme.txt makes no undisclosed connections
