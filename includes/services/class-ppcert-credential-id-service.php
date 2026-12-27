@@ -367,7 +367,9 @@ class PressPrimer_Certificate_Credential_ID_Service {
 
 		return [
 			'id'      => $id,
-			'display' => $display !== $id ? $display : '',
+			// A 12-character ID keeps its form too, or it would be shown
+			// in the core grouping, XXXX-XXXX-XXXX (2.2).
+			'display' => $display !== $id || self::LENGTH === strlen( $id ) ? $display : '',
 		];
 	}
 

@@ -124,7 +124,7 @@ class PressPrimer_Certificate_Issuance_Service {
 			? sanitize_key( (string) $args['source_type'] )
 			: 'manual';
 		$source_ref   = isset( $args['source_ref'] ) && '' !== $args['source_ref'] && null !== $args['source_ref']
-			? substr( sanitize_text_field( (string) $args['source_ref'] ), 0, 191 )
+			? mb_substr( sanitize_text_field( (string) $args['source_ref'] ), 0, 191 )
 			: null;
 		$issued_by    = isset( $args['issued_by'] ) ? absint( $args['issued_by'] ) : 0;
 		$adapter_ctx  = isset( $args['context'] ) && is_array( $args['context'] ) ? $args['context'] : [];
@@ -703,7 +703,7 @@ class PressPrimer_Certificate_Issuance_Service {
 			return null;
 		}
 
-		return substr( sanitize_text_field( (string) $ref ), 0, 191 );
+		return mb_substr( sanitize_text_field( (string) $ref ), 0, 191 );
 	}
 
 	/**

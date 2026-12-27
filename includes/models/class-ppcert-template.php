@@ -250,7 +250,7 @@ class PressPrimer_Certificate_Template {
 		$new_id = self::create(
 			[
 				/* translators: %s: source template title */
-				'title'     => substr( sprintf( __( '%s (Copy)', 'pressprimer-certificate' ), (string) $source->title ), 0, 200 ),
+				'title'     => mb_substr( sprintf( __( '%s (Copy)', 'pressprimer-certificate' ), (string) $source->title ), 0, 200 ),
 				'layout'    => $source->layout,
 				'author_id' => absint( $author_id ),
 				'status'    => 'draft',
@@ -336,7 +336,7 @@ class PressPrimer_Certificate_Template {
 			self::table(),
 			[
 				'uuid'                  => wp_generate_uuid4(),
-				'title'                 => substr( sanitize_text_field( isset( $args['title'] ) ? (string) $args['title'] : '' ), 0, 200 ),
+				'title'                 => mb_substr( sanitize_text_field( isset( $args['title'] ) ? (string) $args['title'] : '' ), 0, 200 ),
 				'status'                => $status,
 				'author_id'             => isset( $args['author_id'] ) ? absint( $args['author_id'] ) : 0,
 				'page_size'             => isset( $layout['page']['size'] ) ? (string) $layout['page']['size'] : 'a4',
@@ -423,7 +423,7 @@ class PressPrimer_Certificate_Template {
 		}
 
 		if ( isset( $args['title'] ) && '' !== trim( (string) $args['title'] ) ) {
-			$data['title'] = substr( sanitize_text_field( (string) $args['title'] ), 0, 200 );
+			$data['title'] = mb_substr( sanitize_text_field( (string) $args['title'] ), 0, 200 );
 			$format[]      = '%s';
 		}
 

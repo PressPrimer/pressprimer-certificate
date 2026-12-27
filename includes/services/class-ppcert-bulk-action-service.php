@@ -203,7 +203,7 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 		$job = [
 			'id'         => $job_id,
 			'action'     => $action,
-			'reason'     => 'revoke' === $action && isset( $args['reason'] ) ? substr( sanitize_text_field( (string) $args['reason'] ), 0, 191 ) : '',
+			'reason'     => 'revoke' === $action && isset( $args['reason'] ) ? mb_substr( sanitize_text_field( (string) $args['reason'] ), 0, 191 ) : '',
 			'created_by' => $user_id,
 			'created_at' => $now,
 			'updated_at' => $now,
@@ -225,6 +225,15 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 		];
 
 		self::save( $job );
+
+		// Not stored: say so now, and leave nothing behind that would
+		// block the next bulk action.
+		if ( null === self::get( $job_id ) ) {
+			self::remove( $job_id );
+			self::release_lock( $job_id );
+
+			return new WP_Error( 'ppcert_bulk_not_saved', __( 'The bulk action could not be started, and no certificates were changed. Please try again.', 'pressprimer-certificate' ), [ 'status' => 500 ] );
+		}
 
 		/**
 		 * Fires when a bulk certificate job is confirmed.

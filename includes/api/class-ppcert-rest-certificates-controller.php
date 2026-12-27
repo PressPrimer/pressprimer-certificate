@@ -601,7 +601,7 @@ class PressPrimer_Certificate_REST_Certificates_Controller {
 
 			$items[] = [
 				'id'    => (int) $user->ID,
-				'name'  => (string) $user->display_name,
+				'name'  => PressPrimer_Certificate_Text::decode( $user->display_name ),
 				'email' => $broad || $term === $email ? (string) $user->user_email : '',
 			];
 		}
@@ -629,7 +629,7 @@ class PressPrimer_Certificate_REST_Certificates_Controller {
 			$recipient_name = PressPrimer_Certificate_Certificate::recipient_name( $certificate );
 		} else {
 			$recipient      = get_userdata( (int) $certificate->recipient_id );
-			$recipient_name = $recipient ? (string) $recipient->display_name : __( '(deleted user)', 'pressprimer-certificate' );
+			$recipient_name = $recipient ? PressPrimer_Certificate_Text::decode( $recipient->display_name ) : __( '(deleted user)', 'pressprimer-certificate' );
 		}
 
 		return [
@@ -651,8 +651,8 @@ class PressPrimer_Certificate_REST_Certificates_Controller {
 			'status'            => PressPrimer_Certificate_Certificate::effective_status( $certificate ),
 			// UTC in, localized out (CLAUDE.md Datetime Standard).
 			'issued_at'         => (string) $certificate->issued_at,
-			'issued_at_display' => get_date_from_gmt(
-				(string) $certificate->issued_at,
+			'issued_at_display' => PressPrimer_Certificate_Text::format_date(
+				$certificate->issued_at,
 				get_option( 'date_format' ) . ' ' . get_option( 'time_format' )
 			),
 		];

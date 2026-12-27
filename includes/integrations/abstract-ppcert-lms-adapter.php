@@ -1008,7 +1008,7 @@ abstract class PressPrimer_Certificate_LMS_Adapter {
 		}
 
 		// src_completed_at is UTC (shared source-context contract).
-		return (string) get_date_from_gmt( (string) $context['src_completed_at'], get_option( 'date_format' ) );
+		return PressPrimer_Certificate_Text::format_date( $context['src_completed_at'] );
 	}
 
 	/**

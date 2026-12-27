@@ -720,7 +720,7 @@ class PressPrimer_Certificate_Addon_Records {
 	 * @return string
 	 */
 	private static function display_datetime( $utc ) {
-		return empty( $utc ) ? '' : (string) wp_date( get_option( 'date_format' ), strtotime( $utc . ' UTC' ) );
+		return PressPrimer_Certificate_Text::format_date( $utc );
 	}
 
 	/**

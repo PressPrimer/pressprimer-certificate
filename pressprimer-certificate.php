@@ -218,6 +218,37 @@ function ppcert_is_held( $result ) {
 }
 
 /**
+ * A stored UTC date, ready to show
+ *
+ * In the site's time zone, with month and day names in the current
+ * language. Escape it where it is printed.
+ *
+ * @since 2.2.0
+ *
+ * @param string|null $utc    UTC datetime (Y-m-d H:i:s).
+ * @param string      $format Date format. Default: the site's date format.
+ * @return string '' for an empty or unreadable date.
+ */
+function ppcert_format_date( $utc, $format = '' ) {
+	return PressPrimer_Certificate_Text::format_date( $utc, $format );
+}
+
+/**
+ * A stored name or title as plain text
+ *
+ * WordPress stores `&` and quotes in site names, people's names, and some
+ * titles as HTML codes. Escape the result where it is printed.
+ *
+ * @since 2.2.0
+ *
+ * @param mixed $text Stored text.
+ * @return string
+ */
+function ppcert_decode_text( $text ) {
+	return PressPrimer_Certificate_Text::decode( $text );
+}
+
+/**
  * Render an issued certificate to a PDF temp file
  *
  * @since 2.0.0

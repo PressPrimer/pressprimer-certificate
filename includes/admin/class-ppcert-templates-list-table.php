@@ -364,8 +364,8 @@ class PressPrimer_Certificate_Templates_List_Table extends WP_List_Table {
 			case 'updated_at':
 				// UTC in, localized out (CLAUDE.md Datetime Standard).
 				return esc_html(
-					get_date_from_gmt(
-						(string) $item->updated_at,
+					PressPrimer_Certificate_Text::format_date(
+						$item->updated_at,
 						get_option( 'date_format' ) . ' ' . get_option( 'time_format' )
 					)
 				);

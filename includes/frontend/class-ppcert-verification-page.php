@@ -428,6 +428,6 @@ class PressPrimer_Certificate_Verification_Page {
 
 		$mysql_utc = str_replace( [ 'T', 'Z' ], [ ' ', '' ], (string) $iso );
 
-		return (string) get_date_from_gmt( $mysql_utc, get_option( 'date_format' ) );
+		return PressPrimer_Certificate_Text::format_date( $mysql_utc );
 	}
 }

@@ -354,7 +354,7 @@ class PressPrimer_Certificate_My_Certificates {
 
 		$output .= '<p class="ppcert-my-certificates__meta">';
 		$output .= '<span>' . esc_html__( 'Earned', 'pressprimer-certificate' ) . ' <strong>'
-			. esc_html( get_date_from_gmt( (string) $certificate->issued_at, get_option( 'date_format' ) ) )
+			. esc_html( PressPrimer_Certificate_Text::format_date( $certificate->issued_at ) )
 			. '</strong></span>';
 
 		if ( ! empty( $certificate->expires_at ) ) {
@@ -364,7 +364,7 @@ class PressPrimer_Certificate_My_Certificates {
 				: __( 'Expires', 'pressprimer-certificate' );
 
 			$output .= '<span>' . esc_html( $expires_label ) . ' <strong>'
-				. esc_html( get_date_from_gmt( (string) $certificate->expires_at, get_option( 'date_format' ) ) )
+				. esc_html( PressPrimer_Certificate_Text::format_date( $certificate->expires_at ) )
 				. '</strong></span>';
 		}
 

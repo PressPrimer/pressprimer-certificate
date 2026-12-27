@@ -229,7 +229,7 @@ class PressPrimer_Certificate_REST_Dashboard_Controller {
 				// One-off certificates (2.1): the name captured at issue.
 				'recipient_name' => PressPrimer_Certificate_Certificate::is_one_off( $certificate )
 					? PressPrimer_Certificate_Certificate::recipient_name( $certificate )
-					: ( $recipient ? (string) $recipient->display_name : '' ),
+					: ( $recipient ? PressPrimer_Certificate_Text::decode( $recipient->display_name ) : '' ),
 				// The certificate's own name when it has one (1.1-006).
 				'template_title' => PressPrimer_Certificate_Certificate::display_title( $certificate, $titles[ $template_id ] ),
 				'status'         => PressPrimer_Certificate_Certificate::effective_status( $certificate ),

@@ -464,10 +464,6 @@ class PressPrimer_Certificate_Privacy {
 	 * @return string
 	 */
 	private static function display_date( $utc ) {
-		if ( empty( $utc ) ) {
-			return '';
-		}
-
-		return (string) get_date_from_gmt( (string) $utc, get_option( 'date_format' ) );
+		return PressPrimer_Certificate_Text::format_date( $utc );
 	}
 }

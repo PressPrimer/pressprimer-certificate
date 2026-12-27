@@ -250,7 +250,7 @@ class PressPrimer_Certificate_Email_Service {
 			if ( $user && '' !== (string) $user->user_email ) {
 				$recipient = [
 					'email' => (string) $user->user_email,
-					'name'  => (string) $user->display_name,
+					'name'  => PressPrimer_Certificate_Text::decode( $user->display_name ),
 				];
 			}
 		} elseif ( PressPrimer_Certificate_Certificate::is_one_off( $certificate ) && ! empty( $certificate->recipient_email ) ) {
@@ -318,7 +318,7 @@ class PressPrimer_Certificate_Email_Service {
 					'certificate_id' => (int) $certificate->id,
 				]
 			),
-			'{site_name}'          => (string) get_bloginfo( 'name' ),
+			'{site_name}'          => PressPrimer_Certificate_Text::site_name(),
 		];
 	}
 
@@ -677,10 +677,15 @@ class PressPrimer_Certificate_Email_Service {
 	 */
 	public static function substitute_html( $text, array $tokens, array $merge = [] ) {
 		$html = [];
+		$urls = [];
 
 		foreach ( $tokens as $token => $value ) {
 			$token = (string) $token;
 			$value = is_scalar( $value ) ? (string) $value : '';
+
+			if ( '{certificate_button}' === $token || '_url}' === substr( $token, -5 ) ) {
+				$urls[ $token ] = esc_url( $value );
+			}
 
 			if ( '{certificate_button}' === $token ) {
 				$html[ $token ] = '' === $value ? '' : self::button_html( $value, __( 'View Certificate', 'pressprimer-certificate' ) );
@@ -700,6 +705,21 @@ class PressPrimer_Certificate_Email_Service {
 		foreach ( $merge as $key => $value ) {
 			$escaped[ $key ] = is_scalar( $value ) ? self::escape_text( (string) $value ) : '';
 		}
+
+		// Inside a link's address a URL token is the bare address, not a
+		// link or button of its own (2.2).
+		$text = (string) preg_replace_callback(
+			'#(\shref\s*=\s*)(["\'])(.*?)\2#is',
+			static function ( $matches ) use ( $urls, $html, $escaped ) {
+				$href = PressPrimer_Certificate_PDF_Renderer::interpolate_tokens( strtr( $matches[3], array_merge( $html, $urls ) ), $escaped );
+
+				// A typed "https://" in front of a token that brings its own.
+				$href = (string) preg_replace( '#^\s*https?://(?=https?://)#i', '', $href );
+
+				return $matches[1] . $matches[2] . $href . $matches[2];
+			},
+			$text
+		);
 
 		return PressPrimer_Certificate_PDF_Renderer::interpolate_tokens( strtr( $text, $html ), $escaped );
 	}
@@ -862,7 +882,7 @@ class PressPrimer_Certificate_Email_Service {
 	 * @return string A <tr> of the card.
 	 */
 	private static function header_html( $email_type, array $context ) {
-		$site = (string) get_bloginfo( 'name' );
+		$site = PressPrimer_Certificate_Text::site_name();
 		$logo = self::logo();
 
 		if ( null !== $logo ) {
@@ -916,7 +936,7 @@ class PressPrimer_Certificate_Email_Service {
 					sprintf(
 						/* translators: %s: site name */
 						__( 'This email was sent from %s', 'pressprimer-certificate' ),
-						(string) get_bloginfo( 'name' )
+						PressPrimer_Certificate_Text::site_name()
 					)
 				)
 				. '</p><p' . $paragraph . '>' . esc_html( home_url() ) . '</p>';
@@ -1123,7 +1143,7 @@ class PressPrimer_Certificate_Email_Service {
 
 		$tokens = array_merge(
 			[
-				'{recipient_name}'     => $user && $user->exists() ? (string) $user->display_name : '',
+				'{recipient_name}'     => $user && $user->exists() ? PressPrimer_Certificate_Text::decode( $user->display_name ) : '',
 				'{subject}'            => isset( $samples['certificate.title'] ) ? (string) $samples['certificate.title'] : ( $template && isset( $template->title ) ? (string) $template->title : '' ),
 				'{credential_id}'      => isset( $samples['certificate.credential_id'] ) ? (string) $samples['certificate.credential_id'] : '',
 				// No credential exists for a test: credential links target
@@ -1137,7 +1157,7 @@ class PressPrimer_Certificate_Email_Service {
 						'test'        => true,
 					]
 				),
-				'{site_name}'          => (string) get_bloginfo( 'name' ),
+				'{site_name}'          => PressPrimer_Certificate_Text::site_name(),
 			],
 			isset( $args['extra_tokens'] ) && is_array( $args['extra_tokens'] ) ? $args['extra_tokens'] : []
 		);
@@ -1237,7 +1257,7 @@ class PressPrimer_Certificate_Email_Service {
 		$samples['certificate.title'] = PressPrimer_Certificate_Merge_Field_Registry::resolve_title(
 			[
 				'template_settings' => $template && isset( $template->settings ) && is_array( $template->settings ) ? $template->settings : [],
-				'template_title'    => $template && isset( $template->title ) ? (string) $template->title : (string) get_bloginfo( 'name' ),
+				'template_title'    => $template && isset( $template->title ) ? (string) $template->title : PressPrimer_Certificate_Text::site_name(),
 			],
 			$samples
 		);
@@ -1392,7 +1412,7 @@ class PressPrimer_Certificate_Email_Service {
 				"Hi {recipient_name},\n\nCongratulations! Your certificate for {subject} is now available.\n\n{certificate_button}\n\nCredential ID: {credential_id}\nVerify it any time: {verification_url}\n\n{issuer_name}",
 				'pressprimer-certificate'
 			),
-			'email_from_name'      => (string) get_bloginfo( 'name' ),
+			'email_from_name'      => PressPrimer_Certificate_Text::site_name(),
 			'email_from_address'   => (string) get_bloginfo( 'admin_email' ),
 			'email_logo_id'        => 0,
 		];
@@ -1405,6 +1425,9 @@ class PressPrimer_Certificate_Email_Service {
 				$stored[ $key ] = $default_value;
 			}
 		}
+
+		// Activation stored the site name with its HTML codes before 2.2.
+		$stored['email_from_name'] = PressPrimer_Certificate_Text::decode( $stored['email_from_name'] );
 
 		return $stored;
 	}

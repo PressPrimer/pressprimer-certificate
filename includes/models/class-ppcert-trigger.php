@@ -244,7 +244,7 @@ class PressPrimer_Certificate_Trigger {
 			}
 
 			$source_ref = isset( $trigger['source_ref'] ) && '' !== $trigger['source_ref']
-				? substr( sanitize_text_field( (string) $trigger['source_ref'] ), 0, 191 )
+				? mb_substr( sanitize_text_field( (string) $trigger['source_ref'] ), 0, 191 )
 				: null;
 
 			$conditions = isset( $trigger['conditions'] ) && is_array( $trigger['conditions'] ) && ! empty( $trigger['conditions'] )

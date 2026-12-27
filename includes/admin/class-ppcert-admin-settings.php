@@ -246,7 +246,7 @@ class PressPrimer_Certificate_Admin_Settings {
 			// What an empty From field falls back to, and the test
 			// email's prefilled Send to address (2.1).
 			'emailPlaceholders' => [
-				'siteName'         => (string) get_bloginfo( 'name' ),
+				'siteName'         => PressPrimer_Certificate_Text::site_name(),
 				'adminEmail'       => (string) get_bloginfo( 'admin_email' ),
 				'currentUserEmail' => (string) wp_get_current_user()->user_email,
 			],

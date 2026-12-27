@@ -454,7 +454,7 @@ class PressPrimer_Certificate_REST_Verification_Controller {
 
 		$user = get_userdata( (int) $certificate->recipient_id );
 
-		return $user ? (string) $user->display_name : '';
+		return $user ? PressPrimer_Certificate_Text::decode( $user->display_name ) : '';
 	}
 
 	/**
@@ -472,7 +472,7 @@ class PressPrimer_Certificate_REST_Verification_Controller {
 			return (string) $merge['certificate.issuer_name'];
 		}
 
-		return (string) get_bloginfo( 'name' );
+		return PressPrimer_Certificate_Text::site_name();
 	}
 
 	/**

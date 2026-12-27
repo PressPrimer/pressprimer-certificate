@@ -522,7 +522,7 @@ class PressPrimer_Certificate_Certificate {
 			return true;
 		}
 
-		$reason = substr( sanitize_text_field( (string) $reason ), 0, 191 );
+		$reason = mb_substr( sanitize_text_field( (string) $reason ), 0, 191 );
 
 		$updated = $wpdb->update(
 			self::table(),
@@ -1065,7 +1065,7 @@ class PressPrimer_Certificate_Certificate {
 			if ( null === $ref || '' === $ref || ! is_scalar( $ref ) ) {
 				$ref = null;
 			} else {
-				$ref = substr( (string) $ref, 0, 191 );
+				$ref = mb_substr( (string) $ref, 0, 191 );
 			}
 
 			if ( ! in_array( $ref, $refs, true ) ) {
@@ -1235,7 +1235,7 @@ class PressPrimer_Certificate_Certificate {
 
 		$user = (int) $row->recipient_id > 0 ? get_userdata( (int) $row->recipient_id ) : false;
 
-		return $user ? (string) $user->display_name : '';
+		return $user ? PressPrimer_Certificate_Text::decode( $user->display_name ) : '';
 	}
 
 	/**
@@ -1307,7 +1307,7 @@ class PressPrimer_Certificate_Certificate {
 			$decoded = json_decode( (string) $row->merge_data_json, true );
 
 			if ( is_array( $decoded ) ) {
-				return $decoded;
+				return PressPrimer_Certificate_Text::decode_values( $decoded );
 			}
 		}
 
@@ -1392,21 +1392,14 @@ class PressPrimer_Certificate_Certificate {
 	 * @return string
 	 */
 	public static function display_title( $row, $fallback = '' ) {
-		$merge = null;
+		$merge = self::merge_snapshot( $row );
 
-		if ( isset( $row->merge_data ) && is_array( $row->merge_data ) ) {
-			$merge = $row->merge_data;
-		} elseif ( ! empty( $row->merge_data_json ) ) {
-			$decoded = json_decode( (string) $row->merge_data_json, true );
-			$merge   = is_array( $decoded ) ? $decoded : null;
-		}
-
-		if ( is_array( $merge ) && isset( $merge['certificate.title'] ) && '' !== trim( (string) $merge['certificate.title'] ) ) {
+		if ( isset( $merge['certificate.title'] ) && '' !== trim( (string) $merge['certificate.title'] ) ) {
 			return (string) $merge['certificate.title'];
 		}
 
 		if ( isset( $row->template_title ) && null !== $row->template_title && '' !== (string) $row->template_title ) {
-			return (string) $row->template_title;
+			return PressPrimer_Certificate_Text::decode( $row->template_title );
 		}
 
 		return (string) $fallback;
@@ -1991,7 +1984,7 @@ class PressPrimer_Certificate_Certificate {
 			$decoded = json_decode( $row->merge_data_json, true );
 
 			if ( is_array( $decoded ) ) {
-				$row->merge_data = $decoded;
+				$row->merge_data = PressPrimer_Certificate_Text::decode_values( $decoded );
 			}
 		}
 

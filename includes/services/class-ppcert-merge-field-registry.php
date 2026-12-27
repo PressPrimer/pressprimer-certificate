@@ -299,6 +299,47 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 	 * @return array<string,string> Map of token key => resolved value.
 	 */
 	public static function resolve( $template_id, array $tokens, array $context ) {
+		return self::in_site_language(
+			static function () use ( $template_id, $tokens, $context ) {
+				return self::resolve_values( $template_id, $tokens, $context );
+			}
+		);
+	}
+
+	/**
+	 * Run a callback in the site's language
+	 *
+	 * An administrator whose profile uses another language must not
+	 * change what is printed on someone's certificate.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param callable $callback Returns the values.
+	 * @return array
+	 */
+	private static function in_site_language( callable $callback ) {
+		$switched = switch_to_locale( get_locale() );
+
+		try {
+			return call_user_func( $callback );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * Resolve tokens (see resolve())
+	 *
+	 * @since 2.2.0 Split from resolve().
+	 *
+	 * @param int      $template_id Template row id.
+	 * @param string[] $tokens      Token keys.
+	 * @param array    $context     Issuance context.
+	 * @return array<string,string>
+	 */
+	private static function resolve_values( $template_id, array $tokens, array $context ) {
 		self::$last_failures    = [];
 		$context['template_id'] = absint( $template_id );
 
@@ -365,6 +406,23 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 	 * @return array<string,string>
 	 */
 	public static function source_values( array $tokens, array $context ) {
+		return self::in_site_language(
+			static function () use ( $tokens, $context ) {
+				return self::resolve_source_values( $tokens, $context );
+			}
+		);
+	}
+
+	/**
+	 * Resolve the source fields (see source_values())
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string[] $tokens  The template's tokens.
+	 * @param array    $context Issuance context.
+	 * @return array<string,string>
+	 */
+	private static function resolve_source_values( array $tokens, array $context ) {
 		$failures = self::$last_failures;
 		$fields   = self::get_fields( 'issue' );
 		$values   = [];
@@ -432,7 +490,7 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 	 * @return string
 	 */
 	public static function resolve_title_fallback( array $context ) {
-		return isset( $context['template_title'] ) ? (string) $context['template_title'] : '';
+		return isset( $context['template_title'] ) ? PressPrimer_Certificate_Text::decode( $context['template_title'] ) : '';
 	}
 
 	/**
@@ -479,7 +537,7 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 			return '';
 		}
 
-		return (string) $value;
+		return PressPrimer_Certificate_Text::decode( $value );
 	}
 
 	/**
@@ -537,7 +595,7 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 			return '';
 		}
 
-		return (string) $value;
+		return PressPrimer_Certificate_Text::decode( $value );
 	}
 
 	/**
@@ -777,7 +835,7 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 			return '';
 		}
 
-		return (string) get_date_from_gmt( $issued_at, get_option( 'date_format' ) );
+		return PressPrimer_Certificate_Text::format_date( $issued_at );
 	}
 
 	/**
@@ -838,15 +896,14 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 		 * @param array  $context template_id, issuer_id (0 for site
 		 *                        templates), and the caller's keys.
 		 */
-		$default = (string) get_bloginfo( 'name' );
+		$default = PressPrimer_Certificate_Text::site_name();
 		$name    = apply_filters( 'ppcert_issuer_name', $default, $context );
 
-		// The unfiltered site name passes through untouched (2.0 output).
 		if ( $name === $default || ! is_string( $name ) ) {
 			return $default;
 		}
 
-		return sanitize_text_field( $name );
+		return PressPrimer_Certificate_Text::decode( sanitize_text_field( $name ) );
 	}
 
 	/**
@@ -866,7 +923,7 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 		}
 
 		// UTC in, localized out (CLAUDE.md Datetime Standard).
-		return (string) get_date_from_gmt( $expires_at, get_option( 'date_format' ) );
+		return PressPrimer_Certificate_Text::format_date( $expires_at );
 	}
 
 	/**

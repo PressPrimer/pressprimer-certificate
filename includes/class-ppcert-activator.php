@@ -205,7 +205,7 @@ class PressPrimer_Certificate_Activator {
 		// Default settings (see docs/architecture/DATABASE.md, Options)
 		$default_settings = [
 			'verification_page_id'  => 0, // Assigned when the verification page is created (Prompt 2.7).
-			'email_from_name'       => get_bloginfo( 'name' ),
+			'email_from_name'       => PressPrimer_Certificate_Text::site_name(),
 			'email_from_address'    => get_bloginfo( 'admin_email' ),
 			'events_retention_days' => 90, // Anonymous event pruning window per DATABASE.md.
 		];

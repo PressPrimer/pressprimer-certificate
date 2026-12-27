@@ -1458,9 +1458,89 @@ if ( ! function_exists( 'wp_date' ) ) {
 	 * @return string
 	 */
 	function wp_date( $format, $timestamp = null, $timezone = null ) {
-		unset( $timezone );
+		// The site's offset, as get_date_from_gmt() above.
+		$offset = null === $timezone && isset( $GLOBALS['ppcert_test_gmt_offset'] ) ? (int) $GLOBALS['ppcert_test_gmt_offset'] : 0;
+		$date   = gmdate( (string) $format, ( null === $timestamp ? time() : (int) $timestamp ) + $offset );
+		$months = isset( $GLOBALS['ppcert_test_months'][ ppcert_tests_locale() ] ) ? $GLOBALS['ppcert_test_months'][ ppcert_tests_locale() ] : [];
 
-		return gmdate( (string) $format, null === $timestamp ? time() : (int) $timestamp );
+		return strtr( $date, $months );
+	}
+}
+
+/**
+ * The language in use: a switched one, else the user's, else the site's.
+ *
+ * @return string
+ */
+function ppcert_tests_locale() {
+	if ( ! empty( $GLOBALS['ppcert_test_locale_stack'] ) ) {
+		return end( $GLOBALS['ppcert_test_locale_stack'] );
+	}
+
+	return isset( $GLOBALS['ppcert_test_user_locale'] ) ? $GLOBALS['ppcert_test_user_locale'] : get_locale();
+}
+
+if ( ! function_exists( 'get_locale' ) ) {
+	/**
+	 * Stub: the site's language.
+	 *
+	 * @return string
+	 */
+	function get_locale() {
+		return isset( $GLOBALS['ppcert_test_site_locale'] ) ? $GLOBALS['ppcert_test_site_locale'] : 'en_US';
+	}
+}
+
+if ( ! function_exists( 'switch_to_locale' ) ) {
+	/**
+	 * Stub: switch language; false when it is already in use, as in core.
+	 *
+	 * @param string $locale Locale.
+	 * @return bool
+	 */
+	function switch_to_locale( $locale ) {
+		if ( ppcert_tests_locale() === $locale ) {
+			return false;
+		}
+
+		$GLOBALS['ppcert_test_locale_stack'][] = $locale;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'restore_previous_locale' ) ) {
+	/**
+	 * Stub: undo the last switch.
+	 *
+	 * @return void
+	 */
+	function restore_previous_locale() {
+		array_pop( $GLOBALS['ppcert_test_locale_stack'] );
+	}
+}
+
+if ( ! function_exists( 'wp_specialchars_decode' ) ) {
+	/**
+	 * Stub: core's decode for ENT_QUOTES.
+	 *
+	 * @param string $text        Text.
+	 * @param int    $quote_style Quote style.
+	 * @return string
+	 */
+	function wp_specialchars_decode( $text, $quote_style = ENT_NOQUOTES ) {
+		unset( $quote_style );
+
+		return strtr(
+			(string) $text,
+			[
+				'&amp;'  => '&',
+				'&lt;'   => '<',
+				'&gt;'   => '>',
+				'&quot;' => '"',
+				'&#039;' => "'",
+				'&#x27;' => "'",
+			]
+		);
 	}
 }
 
@@ -2058,6 +2138,11 @@ if ( ! function_exists( 'update_option' ) ) {
 	 */
 	function update_option( $option, $value, $autoload = null ) {
 		unset( $autoload );
+
+		// A write the database refuses, by option name prefix (2.2).
+		if ( ! empty( $GLOBALS['ppcert_test_option_write_fails'] ) && 0 === strpos( $option, $GLOBALS['ppcert_test_option_write_fails'] ) ) {
+			return false;
+		}
 
 		$options = isset( $GLOBALS['ppcert_test_options'] ) ? (array) $GLOBALS['ppcert_test_options'] : [];
 		$exists  = array_key_exists( $option, $options );
