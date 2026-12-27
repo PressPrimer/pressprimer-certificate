@@ -312,7 +312,11 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 				continue;
 			}
 
-			$values[ $token ] = self::resolve_token( $token, $fields, $context );
+			// Captured when a held award was earned (2.2, Feature 2.2-004
+			// FR-004): the source may have changed since.
+			$values[ $token ] = isset( $context['source_values'][ $token ] ) && is_scalar( $context['source_values'][ $token ] )
+				? (string) $context['source_values'][ $token ]
+				: self::resolve_token( $token, $fields, $context );
 		}
 
 		// Typed values (2.1, Feature 2.1-004 FR-008): merge overrides
@@ -335,8 +339,45 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 
 		/** This filter is documented in docs/architecture/HOOKS.md */
 		$values = apply_filters( 'ppcert_merge_data', $values, $context );
+		$values = is_array( $values ) ? $values : [];
 
-		return is_array( $values ) ? $values : [];
+		// This award's own values, such as a CSV row's columns (2.2,
+		// Feature 2.2-004 FR-005): explicit data wins over everything.
+		if ( ! empty( $context['row_values'] ) && is_array( $context['row_values'] ) ) {
+			$values = array_merge( $values, $context['row_values'] );
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Every source field as it stands now (Feature 2.2-004 FR-004)
+	 *
+	 * For an award held for approval: all registered `source.*` fields,
+	 * not only the ones the template prints today, plus the source meta
+	 * tokens it uses. A field the source doesn't provide is stored empty,
+	 * so it can't change later either.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string[] $tokens  The template's tokens.
+	 * @param array    $context Issuance context.
+	 * @return array<string,string>
+	 */
+	public static function source_values( array $tokens, array $context ) {
+		$failures = self::$last_failures;
+		$fields   = self::get_fields( 'issue' );
+		$values   = [];
+
+		foreach ( array_unique( array_merge( array_map( 'strval', array_keys( $fields ) ), $tokens ) ) as $token ) {
+			if ( 0 === strpos( $token, 'source.' ) ) {
+				$values[ $token ] = self::resolve_token( $token, $fields, $context );
+			}
+		}
+
+		self::$last_failures = $failures;
+
+		return $values;
 	}
 
 	/**

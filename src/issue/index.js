@@ -80,6 +80,13 @@ function IssueApp() {
 				setSubmitting( false );
 				setOpen( false );
 				reset();
+
+				// Held for approval: there is no certificate to show yet.
+				if ( certificate.held ) {
+					message.info( certificate.message );
+					return;
+				}
+
 				message.success(
 					sprintf(
 						/* translators: %s: credential ID */

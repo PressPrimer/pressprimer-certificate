@@ -265,6 +265,10 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 
 		$context = $this->build_course_context( $course, gmdate( 'Y-m-d H:i:s', $completed_ts ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		// Without LearnDash's own completion time there is nothing to go by.
+		$context['occurrence'] = empty( $course_data['course_completed'] ) ? '' : gmdate( 'Y-m-d H:i:s', $completed_ts );
+
 		foreach ( $triggers as $trigger ) {
 			// No conditions in 1.0: every completion issues, and the
 			// engine suppresses duplicates (Feature 003).

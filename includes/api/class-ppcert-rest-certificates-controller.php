@@ -405,6 +405,17 @@ class PressPrimer_Certificate_REST_Certificates_Controller {
 
 		$result = PressPrimer_Certificate_Issuance_Service::issue( $issue_args );
 
+		// Held for approval (2.2): accepted, but there is no certificate yet.
+		if ( PressPrimer_Certificate_Issuance_Service::is_held( $result ) ) {
+			return new WP_REST_Response(
+				[
+					'held'    => true,
+					'message' => __( 'Waiting for approval', 'pressprimer-certificate' ),
+				],
+				202
+			);
+		}
+
 		if ( is_wp_error( $result ) ) {
 			$result->add_data( [ 'status' => 400 ] );
 

@@ -52,6 +52,26 @@ class PPCert_Test_Tutor_Utils { // phpcs:ignore Generic.Files.OneObjectStructure
 	public static $quiz_options = [];
 
 	/**
+	 * Course completion fixtures: 'course:user' => date.
+	 *
+	 * @var array<string,string>
+	 */
+	public static $completed = [];
+
+	/**
+	 * Course completion lookup (mirrors Tutor's utils contract).
+	 *
+	 * @param int $course_id Course id.
+	 * @param int $user_id   User id.
+	 * @return object|false
+	 */
+	public function is_completed_course( $course_id = 0, $user_id = 0 ) {
+		$key = $course_id . ':' . $user_id;
+
+		return isset( self::$completed[ $key ] ) ? (object) [ 'completion_date' => self::$completed[ $key ] ] : false;
+	}
+
+	/**
 	 * Singleton.
 	 *
 	 * @return self

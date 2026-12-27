@@ -1778,6 +1778,17 @@ class PPCert_Fake_WPDB {
 			);
 		}
 
+		// Addon_Records::is_credential_reserved (2.2).
+		if ( false !== strpos( $query, "WHERE credential_id = %s AND status IN ( 'pending', 'processing' )" ) ) {
+			foreach ( $rows as $row ) {
+				if ( $row['credential_id'] === $args[1] && in_array( $row['status'], [ 'pending', 'processing' ], true ) ) {
+					return [ [ 'id' => $row['id'] ] ];
+				}
+			}
+
+			return [];
+		}
+
 		// Certificate::get_by_credential_id.
 		if ( false !== strpos( $query, 'WHERE credential_id = %s' ) ) {
 			return $this->filter_rows(

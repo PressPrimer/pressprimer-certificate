@@ -28,6 +28,13 @@ namespace LearnPress\Models\UserItems {
 			public $graduation = '';
 
 			/**
+			 * End time (UTC), or '' when not recorded.
+			 *
+			 * @var string
+			 */
+			public $end_time = '';
+
+			/**
 			 * Fixture-backed lookup (mirrors the LP model contract).
 			 *
 			 * @param int  $user_id     User id.
@@ -42,6 +49,7 @@ namespace LearnPress\Models\UserItems {
 
 				$item             = new self();
 				$item->graduation = (string) $GLOBALS['ppcert_test_lp_graduations'][ $user_id ][ $course_id ];
+				$item->end_time   = isset( $GLOBALS['ppcert_test_lp_end_times'][ $user_id ][ $course_id ] ) ? (string) $GLOBALS['ppcert_test_lp_end_times'][ $user_id ][ $course_id ] : '';
 
 				return $item;
 			}

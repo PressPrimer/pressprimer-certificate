@@ -240,6 +240,9 @@ class PressPrimer_Certificate_LearnPress_Adapter extends PressPrimer_Certificate
 
 		$context = $this->build_course_context( $course, gmdate( 'Y-m-d H:i:s' ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		$context['occurrence'] = $this->get_course_end_time( $user_id, $course_id );
+
 		foreach ( $triggers as $trigger ) {
 			// No conditions in 1.0: every (non-failed) completion
 			// issues, and the engine suppresses duplicates (Feature 003).
@@ -279,6 +282,32 @@ class PressPrimer_Certificate_LearnPress_Adapter extends PressPrimer_Certificate
 		}
 
 		return is_object( $item ) && isset( $item->graduation ) ? (string) $item->graduation : '';
+	}
+
+	/**
+	 * When LearnPress recorded this finish (a retake gets a new time on
+	 * the same record)
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int $user_id   Learner id.
+	 * @param int $course_id Course post id.
+	 * @return string UTC datetime, or '' when unknown.
+	 */
+	protected function get_course_end_time( $user_id, $course_id ): string {
+		$model_class = '\\LearnPress\\Models\\UserItems\\UserCourseModel';
+
+		if ( ! class_exists( $model_class ) || ! method_exists( $model_class, 'find' ) ) {
+			return '';
+		}
+
+		try {
+			$item = $model_class::find( (int) $user_id, (int) $course_id, true );
+		} catch ( \Throwable $e ) {
+			return '';
+		}
+
+		return is_object( $item ) && ! empty( $item->end_time ) && is_scalar( $item->end_time ) ? (string) $item->end_time : '';
 	}
 
 	/**

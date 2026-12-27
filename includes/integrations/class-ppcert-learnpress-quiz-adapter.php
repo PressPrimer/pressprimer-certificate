@@ -320,6 +320,18 @@ class PressPrimer_Certificate_LearnPress_Quiz_Adapter extends PressPrimer_Certif
 		$course  = get_post( absint( $course_id ) );
 		$context = $this->build_quiz_context( $quiz, $percent, $course, gmdate( 'Y-m-d H:i:s' ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		// A retake reuses LearnPress's record, so its ID alone is not enough.
+		$context['occurrence'] = '';
+
+		if ( method_exists( $user_quiz, 'get_user_item_id' ) && method_exists( $user_quiz, 'get_end_time' ) ) {
+			$ended = $user_quiz->get_end_time( 'Y-m-d H:i:s' );
+
+			if ( is_string( $ended ) && '' !== $ended ) {
+				$context['occurrence'] = absint( $user_quiz->get_user_item_id() ) . ':' . $ended;
+			}
+		}
+
 		// Scope from the hook's course id argument.
 		$fired_scope = [ 'course_id' => absint( $course_id ) > 0 ? (string) absint( $course_id ) : '' ];
 

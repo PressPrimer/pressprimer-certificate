@@ -28,7 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     duplicate_suppressed event (its own event row - TR-004 gives the
  *     implementer the call; a dedicated row keeps issued rows 1:1 with
  *     actual issuances)
- *  3. ppcert_issue_validation filter (WP_Error aborts)
+ *  3. ppcert_issue_validation filter (WP_Error aborts), then
+ *     ppcert_issue_hold: an addon may hold the award for approval (2.2,
+ *     Feature 2.2-004 FR-003); nothing below runs for a held award
  *  4. ppcert_before_issue action
  *  5. Merge resolution / 6. credential ID: interleaved - the candidate
  *     credential ID and issued_at are generated first and passed into the
@@ -99,9 +101,21 @@ class PressPrimer_Certificate_Issuance_Service {
 	 *                                   over the generated ID and the
 	 *                                   ppcert_credential_id filter. A suppressed
 	 *                                   duplicate keeps its own ID.
+	 *     @type array  $row_values      Token => value, applied last, after the
+	 *                                   ppcert_merge_data filter (2.2; Bulk
+	 *                                   Award's CSV columns).
+	 *     @type array  $row_extras      Plain data an addon attaches to the award
+	 *                                   (2.2). Passed on in the context, never
+	 *                                   read here.
+	 *     @type array  $values          Source token => value captured when a held
+	 *                                   award was earned; used instead of asking
+	 *                                   the source again (2.2).
+	 *     @type int    $approved_request Request id when issuing an approved award
+	 *                                   (2.2). Skips no check.
 	 * }
 	 * @return int|WP_Error Certificate row id (existing id when suppressed),
-	 *                      or WP_Error on abort.
+	 *                      or WP_Error on abort. A held award is a WP_Error
+	 *                      that passes ppcert_is_held() (2.2).
 	 */
 	public static function issue( array $args ) {
 		$template_id  = isset( $args['template_id'] ) ? absint( $args['template_id'] ) : 0;
@@ -117,6 +131,7 @@ class PressPrimer_Certificate_Issuance_Service {
 		$force        = ! empty( $args['force'] );
 		$is_one_off   = PressPrimer_Certificate_Certificate::SOURCE_ONE_OFF === $source_type;
 		$scope        = isset( $args['duplicate_scope'] ) && 'template' === $args['duplicate_scope'] ? 'template' : 'source';
+		$approved     = isset( $args['approved_request'] ) ? absint( $args['approved_request'] ) : 0;
 
 		// Step 1: template is published; recipient exists.
 		$template = PressPrimer_Certificate_Template::get( $template_id );
@@ -147,7 +162,11 @@ class PressPrimer_Certificate_Issuance_Service {
 				return $one_off_recipient;
 			}
 
-			$source_ref = wp_generate_uuid4();
+			// An approved one-off keeps the ref it was held with, so an
+			// interrupted approval that is run again finds its certificate.
+			if ( $approved < 1 || null === $source_ref || ! wp_is_uuid( $source_ref ) ) {
+				$source_ref = wp_generate_uuid4();
+			}
 		} elseif ( $recipient_id < 1 || ! get_userdata( $recipient_id ) ) {
 			return new WP_Error(
 				'ppcert_invalid_recipient',
@@ -162,17 +181,21 @@ class PressPrimer_Certificate_Issuance_Service {
 		$context = array_merge(
 			$adapter_ctx,
 			[
-				'template_id'     => $template_id,
-				'recipient_id'    => $recipient_id,
-				'trigger_type'    => $source_type,
-				'source_type'     => $source_type,
-				'source_ref'      => $source_ref,
-				'issued_by'       => $issued_by,
-				'recipient'       => $one_off_recipient,
-				'merge_overrides' => self::clean_merge_overrides(
+				'template_id'      => $template_id,
+				'recipient_id'     => $recipient_id,
+				'trigger_type'     => $source_type,
+				'source_type'      => $source_type,
+				'source_ref'       => $source_ref,
+				'issued_by'        => $issued_by,
+				'recipient'        => $one_off_recipient,
+				'merge_overrides'  => self::clean_merge_overrides(
 					$template,
 					isset( $args['merge_overrides'] ) ? $args['merge_overrides'] : []
 				),
+				'row_values'       => self::clean_token_values( isset( $args['row_values'] ) ? $args['row_values'] : [] ),
+				'row_extras'       => self::plain_data( isset( $args['row_extras'] ) ? $args['row_extras'] : [] ),
+				'source_values'    => self::clean_token_values( isset( $args['values'] ) ? $args['values'] : [], 'source.' ),
+				'approved_request' => $approved,
 			]
 		);
 
@@ -228,6 +251,26 @@ class PressPrimer_Certificate_Issuance_Service {
 			}
 		}
 
+		// An award already waiting for approval suppresses like an existing
+		// certificate, "Issue again" and "Issue anyway" included: there is
+		// one open request per award (2.2, Feature 2.2-004 FR-006).
+		/** This filter is documented in docs/architecture/HOOKS.md */
+		$open = apply_filters(
+			'ppcert_issue_open_request',
+			null,
+			array_merge(
+				$context,
+				[
+					'duplicate_refs'  => $duplicate_refs,
+					'duplicate_scope' => $scope,
+				]
+			)
+		);
+
+		if ( null !== $open ) {
+			return self::is_held( $open ) ? $open : self::hold_failed( $open );
+		}
+
 		// A supplied credential ID (2.1, Feature 2.1-004 FR-017), checked
 		// after suppression (a recipient who holds the certificate keeps it
 		// and its own ID) and before anything announces the issue: it must
@@ -242,7 +285,9 @@ class PressPrimer_Certificate_Issuance_Service {
 				return $supplied;
 			}
 
-			if ( PressPrimer_Certificate_Certificate::get_by_credential_id( $supplied['id'] ) ) {
+			// Another award waiting for approval may have reserved it (2.2).
+			if ( PressPrimer_Certificate_Certificate::get_by_credential_id( $supplied['id'] )
+				|| PressPrimer_Certificate_Addon_Records::is_credential_reserved( $supplied['id'], $approved ) ) {
 				return self::credential_taken();
 			}
 		}
@@ -255,14 +300,10 @@ class PressPrimer_Certificate_Issuance_Service {
 			return $validation;
 		}
 
-		// Step 4: pre-issue lifecycle point.
-		/** This action is documented in docs/architecture/HOOKS.md */
-		do_action( 'ppcert_before_issue', $context );
-
-		// Steps 5-7 inside the pre-insert error boundary. Any caller may
-		// backdate via the validated issued_at override (admin manual
-		// issue, past-completion imports, integrations); without one the
-		// row stamps now (UTC everywhere).
+		// The issue and expiry dates. Any caller may backdate via the
+		// validated issued_at override (admin manual issue, past-completion
+		// imports, integrations); without one the row stamps now (UTC
+		// everywhere).
 		$issued_at = isset( $args['issued_at'] )
 			&& preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string) $args['issued_at'] )
 			? (string) $args['issued_at']
@@ -275,10 +316,52 @@ class PressPrimer_Certificate_Issuance_Service {
 		if ( isset( $args['expires_at'] )
 			&& preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string) $args['expires_at'] ) ) {
 			$expires_at = (string) $args['expires_at'];
+		} elseif ( $approved > 0 && array_key_exists( 'expires_at', $args ) ) {
+			// Fixed when the award was earned: it never expires, whatever
+			// the template's validity says by the time it is approved.
+			$expires_at = null;
 		} else {
 			$expires_at = self::compute_expires_at( $template, $issued_at );
 		}
 
+		// The hold point (2.2, Feature 2.2-004 FR-003): an addon that needs
+		// sign-off stores the request and answers with ppcert_award_held.
+		// Only an unchanged false issues, so a broken answer never does.
+		if ( has_filter( 'ppcert_issue_hold' ) ) {
+			$request = [
+				'template_id'     => $template_id,
+				'recipient_id'    => $recipient_id,
+				'source_type'     => $source_type,
+				'source_ref'      => $source_ref,
+				'issued_by'       => $issued_by,
+				'context'         => self::plain_data( array_merge( $adapter_ctx, [ 'recipient' => $one_off_recipient ] ) ),
+				'force'           => $force,
+				'duplicate_scope' => $scope,
+				'issued_at'       => $issued_at,
+				'expires_at'      => $expires_at,
+				'merge_overrides' => $context['merge_overrides'],
+				'row_values'      => $context['row_values'],
+				'row_extras'      => $context['row_extras'],
+				'credential_id'   => null === $supplied ? '' : ( '' !== $supplied['display'] ? $supplied['display'] : $supplied['id'] ),
+				'values'          => array_merge(
+					PressPrimer_Certificate_Merge_Field_Registry::source_values( self::template_tokens( $template, $context ), $context ),
+					$context['source_values']
+				),
+			];
+
+			/** This filter is documented in docs/architecture/HOOKS.md */
+			$held = apply_filters( 'ppcert_issue_hold', false, $context, $request );
+
+			if ( false !== $held ) {
+				return is_wp_error( $held ) ? $held : self::hold_failed( $held );
+			}
+		}
+
+		// Step 4: pre-issue lifecycle point.
+		/** This action is documented in docs/architecture/HOOKS.md */
+		do_action( 'ppcert_before_issue', $context );
+
+		// Steps 5-7 inside the pre-insert error boundary.
 		try {
 			$certificate_id = self::resolve_and_insert( $template, $context, $issued_at, $expires_at, $supplied );
 		} catch ( \Throwable $e ) {
@@ -314,6 +397,89 @@ class PressPrimer_Certificate_Issuance_Service {
 		}
 
 		return $certificate_id;
+	}
+
+	/**
+	 * Whether an issue() result is an award waiting for approval
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param mixed $result What issue() returned.
+	 * @return bool
+	 */
+	public static function is_held( $result ) {
+		return is_wp_error( $result ) && 'ppcert_award_held' === $result->get_error_code();
+	}
+
+	/**
+	 * The error for an answer the hold filters don't allow
+	 *
+	 * An addon's own WP_Error (its request could not be stored) passes
+	 * through; anything else is a bug in the callback. Neither issues.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param mixed $answer The filter's result.
+	 * @return WP_Error
+	 */
+	private static function hold_failed( $answer ) {
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		return new WP_Error(
+			'ppcert_hold_failed',
+			__( 'The award could not be sent for approval; no certificate was created.', 'pressprimer-certificate' )
+		);
+	}
+
+	/**
+	 * Clean a token => text map
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param mixed  $values Raw map.
+	 * @param string $prefix Keep only tokens that start with this.
+	 * @return array<string,string>
+	 */
+	private static function clean_token_values( $values, $prefix = '' ) {
+		$clean = [];
+
+		foreach ( is_array( $values ) ? $values : [] as $token => $value ) {
+			$token = trim( str_replace( [ '{{', '}}' ], '', (string) $token ) );
+
+			if ( '' === $token || ! is_scalar( $value ) || ( '' !== $prefix && 0 !== strpos( $token, $prefix ) ) ) {
+				continue;
+			}
+
+			$clean[ $token ] = sanitize_text_field( (string) $value );
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Keep only what can be stored and read back: text, numbers,
+	 * booleans, null, and arrays of them
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param mixed $data  Raw array.
+	 * @param int   $depth Levels left.
+	 * @return array
+	 */
+	private static function plain_data( $data, $depth = 5 ) {
+		$plain = [];
+
+		foreach ( is_array( $data ) ? $data : [] as $key => $value ) {
+			if ( null === $value || is_scalar( $value ) ) {
+				$plain[ $key ] = $value;
+			} elseif ( is_array( $value ) && $depth > 1 ) {
+				$plain[ $key ] = self::plain_data( $value, $depth - 1 );
+			}
+		}
+
+		return $plain;
 	}
 
 	/**
@@ -582,6 +748,15 @@ class PressPrimer_Certificate_Issuance_Service {
 			list( $credential_id, $credential_display ) = null !== $supplied
 				? [ $supplied['id'], $supplied['display'] ]
 				: self::credential_for_attempt( $template, $context, $issued_at, $attempt );
+
+			// An addon's numbered ID may be one a waiting award reserved
+			// (2.2): draw the next, as after a collision.
+			if ( null === $supplied
+				&& $attempt < self::MAX_INSERT_ATTEMPTS
+				&& ! PressPrimer_Certificate_Credential_ID_Service::is_core( $credential_id )
+				&& PressPrimer_Certificate_Addon_Records::is_credential_reserved( $credential_id ) ) {
+				continue;
+			}
 
 			// Step 5: merge resolution with the candidate credential in
 			// context (Feature 002 FR-005); a pattern ID's display form

@@ -320,6 +320,11 @@ class PressPrimer_Certificate_LifterLMS_Quiz_Adapter extends PressPrimer_Certifi
 
 		$context = $this->build_quiz_context( $quiz, $percent, $course, gmdate( 'Y-m-d H:i:s' ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		$context['occurrence'] = is_object( $attempt ) && method_exists( $attempt, 'get' ) && absint( $attempt->get( 'id' ) ) > 0
+			? (string) absint( $attempt->get( 'id' ) )
+			: '';
+
 		// The course resolves from the attempt's lesson parent; when it
 		// cannot be proven, a scoped 'any' trigger never fires.
 		$fired_scope = [ 'course_id' => is_object( $course ) && ! empty( $course->ID ) ? (string) $course->ID : '' ];

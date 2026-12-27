@@ -378,6 +378,9 @@ class PressPrimer_Certificate_TutorLMS_Quiz_Adapter extends PressPrimer_Certific
 
 		$context = $this->build_quiz_context( $quiz, $percent, $course, $completed_at );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		$context['occurrence'] = (string) absint( $attempt_id );
+
 		// Scope from the attempt row's course id (authoritative even
 		// when the course post cannot be loaded).
 		$fired_scope = [ 'course_id' => isset( $attempt->course_id ) && absint( $attempt->course_id ) > 0 ? (string) absint( $attempt->course_id ) : '' ];

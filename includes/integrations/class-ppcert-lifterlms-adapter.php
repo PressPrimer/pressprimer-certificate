@@ -238,6 +238,12 @@ class PressPrimer_Certificate_LifterLMS_Adapter extends PressPrimer_Certificate_
 
 		$context = $this->build_course_context( $course, gmdate( 'Y-m-d H:i:s' ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		$student               = function_exists( 'llms_get_student' ) ? llms_get_student( $user_id ) : null;
+		$context['occurrence'] = is_object( $student ) && method_exists( $student, 'get_completion_date' )
+			? (string) $student->get_completion_date( $course_id, 'Y-m-d H:i:s' )
+			: '';
+
 		foreach ( $triggers as $trigger ) {
 			// No conditions in 1.0: every completion issues, and the
 			// engine suppresses duplicates (Feature 003).

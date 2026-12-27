@@ -193,10 +193,28 @@ function ppcert_verification_page_url() {
  *                                template's validity settings, or never.
  * }
  * @return int|WP_Error Certificate row id (the existing id when
- *                      duplicate-suppressed), or WP_Error on abort.
+ *                      duplicate-suppressed), or WP_Error on abort. Since
+ *                      2.2.0 an award held for approval is a WP_Error that
+ *                      passes ppcert_is_held().
  */
 function ppcert_issue_certificate( array $args ) {
 	return PressPrimer_Certificate_Issuance_Service::issue( $args );
+}
+
+/**
+ * Whether an award is waiting for approval
+ *
+ * An addon can hold an award until someone approves it. Then
+ * ppcert_issue_certificate() returns a WP_Error that passes this test:
+ * no certificate exists yet, and the award has not failed.
+ *
+ * @since 2.2.0
+ *
+ * @param mixed $result What ppcert_issue_certificate() returned.
+ * @return bool
+ */
+function ppcert_is_held( $result ) {
+	return PressPrimer_Certificate_Issuance_Service::is_held( $result );
 }
 
 /**

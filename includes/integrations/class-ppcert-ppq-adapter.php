@@ -368,6 +368,8 @@ class PressPrimer_Certificate_PPQ_Adapter extends PressPrimer_Certificate_LMS_Ad
 			'src_score_display' => $this->format_percent_display( $score ),
 			'src_grade_display' => __( 'Passed', 'pressprimer-certificate' ),
 			'src_completed_at'  => '' !== $finished_local ? (string) get_gmt_from_date( $finished_local ) : '',
+			// Which completion this is, for an award that needs approval (2.2).
+			'occurrence'        => empty( $attempt->id ) ? '' : (string) $attempt->id,
 		];
 
 		foreach ( $triggers as $trigger ) {

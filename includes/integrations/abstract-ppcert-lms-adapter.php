@@ -848,6 +848,39 @@ abstract class PressPrimer_Certificate_LMS_Adapter {
 	}
 
 	/**
+	 * When LearnDash recorded a lesson or topic as completed
+	 *
+	 * Its completion events carry no time, but the activity record is
+	 * written before they fire.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int    $user_id   Learner id.
+	 * @param int    $course_id Course post id (0 when the event had none).
+	 * @param int    $step_id   Lesson or topic post id.
+	 * @param string $type      'lesson' or 'topic'.
+	 * @return string UTC datetime, or '' when LearnDash has no record.
+	 */
+	protected function step_completed_at( int $user_id, int $course_id, int $step_id, string $type ): string {
+		if ( ! function_exists( 'learndash_get_user_activity' ) ) {
+			return '';
+		}
+
+		$activity = learndash_get_user_activity(
+			[
+				'user_id'       => $user_id,
+				'course_id'     => $course_id,
+				'post_id'       => $step_id,
+				'activity_type' => $type,
+			]
+		);
+
+		return is_object( $activity ) && ! empty( $activity->activity_completed )
+			? gmdate( 'Y-m-d H:i:s', (int) $activity->activity_completed )
+			: '';
+	}
+
+	/**
 	 * The shared quiz merge-field set: quiz fields plus parent-course
 	 * context (used by every LMS quiz adapter)
 	 *

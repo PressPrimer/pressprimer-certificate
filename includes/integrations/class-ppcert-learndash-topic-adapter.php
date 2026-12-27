@@ -295,6 +295,9 @@ class PressPrimer_Certificate_LearnDash_Topic_Adapter extends PressPrimer_Certif
 			'lms_instructor'   => $this->author_display_name( $course ? $course : $topic ),
 		];
 
+		// Which completion this is, for an award that needs approval (2.2).
+		$context['occurrence'] = $this->step_completed_at( $user_id, $course ? (int) $course->ID : 0, (int) $topic->ID, 'topic' );
+
 		$fired_scope = [
 			'course_id' => $course && ! empty( $course->ID ) ? (string) $course->ID : '',
 			'lesson_id' => $lesson && ! empty( $lesson->ID ) ? (string) $lesson->ID : '',

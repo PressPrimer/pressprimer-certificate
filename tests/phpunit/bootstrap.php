@@ -206,6 +206,18 @@ function ppcert_tests_hook_callbacks( $hook_name ) {
 	return $callbacks;
 }
 
+if ( ! function_exists( 'has_filter' ) ) {
+	/**
+	 * Stub: Whether a hook has any callback.
+	 *
+	 * @param string $hook_name Hook name.
+	 * @return bool
+	 */
+	function has_filter( $hook_name ) {
+		return [] !== ppcert_tests_hook_callbacks( $hook_name );
+	}
+}
+
 if ( ! function_exists( 'apply_filters' ) ) {
 	/**
 	 * Stub: Run a value through registered filter callbacks.
@@ -1753,6 +1765,33 @@ if ( ! function_exists( 'ppcert_addon_manager' ) ) {
 		}
 
 		return PressPrimer_Certificate_Addon_Manager::get_instance();
+	}
+}
+
+if ( ! function_exists( 'wp_is_uuid' ) ) {
+	/**
+	 * Stub: whether a string is a UUID.
+	 *
+	 * @param mixed    $uuid    Value.
+	 * @param int|null $version Unused.
+	 * @return bool
+	 */
+	function wp_is_uuid( $uuid, $version = null ) {
+		unset( $version );
+
+		return is_string( $uuid ) && 1 === preg_match( '/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/', $uuid );
+	}
+}
+
+if ( ! function_exists( 'ppcert_is_held' ) ) {
+	/**
+	 * Mirror: whether an award is waiting for approval.
+	 *
+	 * @param mixed $result Issue result.
+	 * @return bool
+	 */
+	function ppcert_is_held( $result ) {
+		return PressPrimer_Certificate_Issuance_Service::is_held( $result );
 	}
 }
 

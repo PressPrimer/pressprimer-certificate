@@ -234,6 +234,12 @@ class PressPrimer_Certificate_TutorLMS_Adapter extends PressPrimer_Certificate_L
 
 		$context = $this->build_course_context( $course, gmdate( 'Y-m-d H:i:s' ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		$completion            = function_exists( 'tutor_utils' ) && method_exists( tutor_utils(), 'is_completed_course' )
+			? tutor_utils()->is_completed_course( $course_id, $user_id, false )
+			: null;
+		$context['occurrence'] = is_object( $completion ) && ! empty( $completion->completion_date ) ? (string) $completion->completion_date : '';
+
 		foreach ( $triggers as $trigger ) {
 			// No conditions in 1.0: every completion issues, and the
 			// engine suppresses duplicates (Feature 003).

@@ -393,6 +393,8 @@ class PressPrimer_Certificate_PPA_Adapter extends PressPrimer_Certificate_LMS_Ad
 			// in PressPrimer_Assignment_Grading_Service::grade()) - the
 			// shared contract's expectation, no conversion needed.
 			'src_completed_at'         => isset( $submission->graded_at ) ? (string) $submission->graded_at : '',
+			// Which completion this is, for an award that needs approval (2.2).
+			'occurrence'               => (string) absint( $submission_id ),
 		];
 
 		foreach ( $triggers as $trigger ) {

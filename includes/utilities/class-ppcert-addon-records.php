@@ -117,6 +117,29 @@ class PressPrimer_Certificate_Addon_Records {
 	}
 
 	/**
+	 * Whether an award waiting for approval has reserved a credential ID
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $credential_id Stored-form ID.
+	 * @param int    $except        Request id to ignore: the one being approved.
+	 * @return bool
+	 */
+	public static function is_credential_reserved( $credential_id, $except = 0 ) {
+		global $wpdb;
+
+		$request_id = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM %i WHERE credential_id = %s AND status IN ( 'pending', 'processing' )",
+				self::approvals_table(),
+				(string) $credential_id
+			)
+		);
+
+		return $request_id > 0 && $request_id !== (int) $except;
+	}
+
+	/**
 	 * Absolute path of an outside certificate's file
 	 *
 	 * The key is checked before it becomes part of a path: 32 to 64

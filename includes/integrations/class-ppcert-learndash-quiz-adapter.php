@@ -326,6 +326,18 @@ class PressPrimer_Certificate_LearnDash_Quiz_Adapter extends PressPrimer_Certifi
 
 		$context = $this->build_quiz_context( $quiz, $percent, $course, gmdate( 'Y-m-d H:i:s', $completed_ts ) );
 
+		// Which completion this is, for an award that needs approval (2.2).
+		// LearnDash's attempts have no ID of their own; their times are kept
+		// with the attempt and come back unchanged when it is sent again.
+		$context['occurrence'] = '';
+
+		foreach ( [ 'completed', 'time' ] as $key ) {
+			if ( ! empty( $quizdata[ $key ] ) && is_numeric( $quizdata[ $key ] ) ) {
+				$context['occurrence'] = (string) (int) $quizdata[ $key ];
+				break;
+			}
+		}
+
 		// Global quizzes may complete without a course - a scoped 'any'
 		// trigger then never fires (fail closed).
 		$fired_scope = [ 'course_id' => $course && ! empty( $course->ID ) ? (string) $course->ID : '' ];
