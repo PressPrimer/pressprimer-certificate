@@ -1036,6 +1036,17 @@ if ( ! function_exists( 'trailingslashit' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_temp_dir' ) ) {
+	/**
+	 * Stub: The temporary folder.
+	 *
+	 * @return string
+	 */
+	function get_temp_dir() {
+		return trailingslashit( sys_get_temp_dir() );
+	}
+}
+
 if ( ! function_exists( 'wp_upload_dir' ) ) {
 	/**
 	 * Stub: Uploads directory under the system temp dir.
@@ -1043,7 +1054,7 @@ if ( ! function_exists( 'wp_upload_dir' ) ) {
 	 * @return array
 	 */
 	function wp_upload_dir() {
-		$base = sys_get_temp_dir() . '/ppcert-test-uploads';
+		$base = isset( $GLOBALS['ppcert_test_uploads_dir'] ) ? $GLOBALS['ppcert_test_uploads_dir'] : sys_get_temp_dir() . '/ppcert-test-uploads';
 
 		if ( ! is_dir( $base ) ) {
 			mkdir( $base, 0777, true );

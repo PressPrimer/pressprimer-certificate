@@ -602,7 +602,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 
 		foreach ( array_filter( array_unique( $ids ) ) as $id ) {
 			$file = get_attached_file( $id );
-			$info = $file && file_exists( $file ) ? @getimagesize( $file ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Non-image files return false and are skipped, as when drawing.
+			$info = $file && PressPrimer_Certificate_PDF_Document::is_allowed_file( $file ) ? @getimagesize( $file ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Non-image files return false and are skipped, as when drawing.
 
 			if ( $info ) {
 				// Every decoder but JPEG's holds the picture twice.
@@ -724,7 +724,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 		$height      = (float) $layout['page']['height'];
 		$orientation = $width >= $height ? 'L' : 'P';
 
-		$pdf = new TCPDF( $orientation, 'pt', [ $width, $height ], true, 'UTF-8', false );
+		$pdf = new PressPrimer_Certificate_PDF_Document( $orientation, 'pt', [ $width, $height ], true, 'UTF-8', false );
 
 		// Document metadata (FR-006), filterable (2.0, Enterprise contract
 		// item 10 - white-label PDF metadata). Producer is TCPDF's own
@@ -1129,7 +1129,7 @@ class PressPrimer_Certificate_PDF_Renderer {
 	/**
 	 * Place an attachment image into a box per fit mode
 	 *
-	 * Local files only: attachment IDs resolve via get_attached_file()
+	 * Local files only: attachment IDs resolve via attachment_path()
 	 * with the MIME re-checked (Security Requirements). A missing or
 	 * non-image attachment skips the element with a warning - never a
 	 * fatal (Edge Cases).
@@ -1147,10 +1147,9 @@ class PressPrimer_Certificate_PDF_Renderer {
 	 * @param string $element_id    Element id (for warnings).
 	 */
 	private function place_attachment_image( $pdf, $attachment_id, $box_x, $box_y, $box_w, $box_h, $fit, $opacity, $element_id ) {
-		$file = $attachment_id > 0 ? get_attached_file( $attachment_id ) : false;
+		$file = $this->attachment_path( $attachment_id, $element_id );
 
-		if ( ! $file || ! file_exists( $file ) ) {
-			$this->warn( $element_id, 'attachment_missing' );
+		if ( '' === $file ) {
 			return;
 		}
 
@@ -1221,6 +1220,32 @@ class PressPrimer_Certificate_PDF_Renderer {
 		if ( $opacity < 1 ) {
 			$pdf->SetAlpha( 1 );
 		}
+	}
+
+	/**
+	 * The file behind an attachment, when a render may open it
+	 *
+	 * Shared by the PDF and preview paths, so both skip the same images.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int    $attachment_id Attachment id.
+	 * @param string $element_id    Element id (for warnings).
+	 * @return string '' when the image is skipped, with a warning noted.
+	 */
+	private function attachment_path( $attachment_id, $element_id ) {
+		$file = $attachment_id > 0 ? (string) get_attached_file( $attachment_id ) : '';
+
+		if ( PressPrimer_Certificate_PDF_Document::is_allowed_file( $file ) ) {
+			return $file;
+		}
+
+		// An address is never looked up, not even to see if it exists.
+		$refused = false !== strpos( $file, '://' ) || ( '' !== $file && file_exists( $file ) );
+
+		$this->warn( $element_id, $refused ? 'attachment_not_allowed' : 'attachment_missing' );
+
+		return '';
 	}
 
 	/**
@@ -2178,10 +2203,9 @@ class PressPrimer_Certificate_PDF_Renderer {
 	 * @param float            $scale         Pixels per point.
 	 */
 	private function gd_image( $canvas, $attachment_id, $box_x, $box_y, $box_w, $box_h, $fit, $opacity, $element_id, $scale ) {
-		$file = $attachment_id > 0 ? get_attached_file( $attachment_id ) : false;
+		$file = $this->attachment_path( $attachment_id, $element_id );
 
-		if ( ! $file || ! file_exists( $file ) ) {
-			$this->warn( $element_id, 'attachment_missing' );
+		if ( '' === $file ) {
 			return;
 		}
 
