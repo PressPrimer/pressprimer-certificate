@@ -31,6 +31,9 @@ export const initialState = {
 	// one also puts its selection back (2.2).
 	duplicates: [],
 	dirty: false,
+	// Counts edits, so a save can tell whether anything changed while it
+	// was running (2.2).
+	revision: 0,
 	triggers: [],
 	// Trigger edits live outside the undo stack (FR-008) and save with
 	// the toolbar Save alongside the layout (FR-007).
@@ -110,6 +113,11 @@ export function designerReducer( state, action ) {
 				// document is always current-version and saves persist it.
 				layout: migrateLayout( action.layout ),
 				triggers: action.triggers || [],
+				revision: state.revision + 1,
+				// Undo and redo keep counting up across a reload: a count
+				// that started over would match one extensions already
+				// heard, and they would miss the first undo (2.2).
+				historyEvent: state.historyEvent,
 			};
 
 		case 'APPLY_LAYOUT':
@@ -120,6 +128,7 @@ export function designerReducer( state, action ) {
 				layout: action.layout,
 				history: pushHistory( state.history, state.layout ),
 				dirty: true,
+				revision: state.revision + 1,
 			};
 
 		case 'DUPLICATE':
@@ -135,6 +144,7 @@ export function designerReducer( state, action ) {
 					{ from: state.selection, to: action.to },
 				].slice( -HISTORY_LIMIT ),
 				dirty: true,
+				revision: state.revision + 1,
 			};
 
 		case 'REPLACE_LAYOUT':
@@ -158,6 +168,7 @@ export function designerReducer( state, action ) {
 					'boolean' === typeof action.dirty
 						? action.dirty
 						: state.dirty,
+				revision: state.revision + ( true === action.dirty ? 1 : 0 ),
 			};
 
 		case 'SET_SELECTION':
@@ -170,6 +181,7 @@ export function designerReducer( state, action ) {
 				...state,
 				template: { ...state.template, title: action.title },
 				dirty: true,
+				revision: state.revision + 1,
 			};
 
 		case 'EDIT_SETTINGS':
@@ -179,6 +191,7 @@ export function designerReducer( state, action ) {
 				...state,
 				template: { ...state.template, settings: action.settings },
 				dirty: true,
+				revision: state.revision + 1,
 			};
 
 		case 'EDIT_ISSUER':
@@ -191,6 +204,7 @@ export function designerReducer( state, action ) {
 					issuer_id: parseInt( action.issuerId, 10 ) || 0,
 				},
 				dirty: true,
+				revision: state.revision + 1,
 			};
 
 		case 'SET_TRIGGERS':
@@ -267,6 +281,7 @@ export function designerReducer( state, action ) {
 					stepState
 				),
 				dirty: true,
+				revision: state.revision + 1,
 			};
 		}
 
@@ -298,6 +313,7 @@ export function designerReducer( state, action ) {
 					stepState
 				),
 				dirty: true,
+				revision: state.revision + 1,
 			};
 		}
 
@@ -318,6 +334,21 @@ export function designerReducer( state, action ) {
 				layout: action.layout,
 				template: action.template || state.template,
 				dirty: false,
+			};
+
+		case 'KEEP_EDITS':
+			// A successful save, but the template was edited (or another
+			// page opened) while it ran: what is on screen stays, and only
+			// the server's own details are taken (2.2).
+			return {
+				...state,
+				template: {
+					...action.template,
+					title: state.template.title,
+					settings: state.template.settings,
+					issuer_id: state.template.issuer_id,
+				},
+				dirty: state.revision !== action.revision,
 			};
 
 		default:

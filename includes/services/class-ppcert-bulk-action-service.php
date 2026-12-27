@@ -308,8 +308,15 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 
 		self::$current_job = self::public_view( $job );
 
+		$ended = false;
+
 		try {
 			while ( $job['cursor'] < $job['total'] ) {
+				if ( self::ended_elsewhere( $job['id'] ) ) {
+					$ended = true;
+					break;
+				}
+
 				$chunk = array_slice( $job['ids'], $job['cursor'], $size );
 
 				foreach ( $chunk as $id ) {
@@ -330,6 +337,13 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 				}
 
 				$job['updated_at'] = current_time( 'mysql', true );
+
+				// Discarded during this chunk: saving would bring it back.
+				if ( self::ended_elsewhere( $job['id'] ) ) {
+					$ended = true;
+					break;
+				}
+
 				self::save( $job );
 				self::acquire_lock( $job['id'], $user_id, $job['action'] );
 
@@ -340,6 +354,20 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 		} finally {
 			self::$current_job = null;
 			delete_transient( $run_key );
+		}
+
+		if ( $ended ) {
+			// Keep it discarded, with the counts this run reached. A job
+			// removed altogether stays removed.
+			$job['status'] = 'discarded';
+
+			if ( null !== self::get( $job['id'] ) ) {
+				self::save( $job );
+			}
+
+			self::release_lock( $job['id'] );
+
+			return self::public_view( $job );
 		}
 
 		if ( $job['cursor'] >= $job['total'] ) {
@@ -740,6 +768,25 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 	 */
 	public static function is_job_id( $job_id ) {
 		return is_string( $job_id ) && (bool) preg_match( '/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/', $job_id );
+	}
+
+	/**
+	 * Whether another request discarded or removed a job this one is running
+	 *
+	 * Reads past the options this request already loaded.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $job_id Job id.
+	 * @return bool
+	 */
+	private static function ended_elsewhere( $job_id ) {
+		wp_cache_delete( self::JOB_PREFIX . $job_id, 'options' );
+		wp_cache_delete( self::INDEX_OPTION, 'options' );
+
+		$job = self::get( $job_id );
+
+		return null === $job || 'discarded' === $job['status'];
 	}
 
 	/**

@@ -252,4 +252,98 @@ test.describe( 'extension bridge', () => {
 			)
 		).toBe( false );
 	} );
+
+	test( 'an addon text field keeps every character and the caret', async ( {
+		page,
+	} ) => {
+		await boot( page );
+		await page.evaluate( () =>
+			( window as any ).__ppcertMountAddonField()
+		);
+
+		const field = page.locator( '#addon-field' );
+		await field.fill( 'AC-{NUMBER}' );
+		await field.evaluate( ( node: any ) => node.setSelectionRange( 2, 2 ) );
+		await page.keyboard.type( 'MEINC' );
+		await expect( field ).toHaveValue( 'ACMEINC-{NUMBER}' );
+
+		// Faster than any redraw: several keys in one go.
+		await field.evaluate( ( node: any ) => {
+			for ( const key of [ '1', '2', '3' ] ) {
+				node.setRangeText( key, 7, 7, 'end' );
+				node.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			}
+		} );
+		await expect( field ).toHaveValue( 'ACMEINC321-{NUMBER}' );
+		expect(
+			await page.evaluate(
+				() =>
+					( window as any ).__ppcertHarness.getState().template
+						.settings.id_format
+			)
+		).toBe( 'ACMEINC321-{NUMBER}' );
+	} );
+
+	test( 'two settings edits in one event both count', async ( { page } ) => {
+		await boot( page );
+		await page.evaluate( () =>
+			( window as any ).__ppcertMountAddonField()
+		);
+
+		// Inside an event React handles, redraws wait until it ends.
+		await page.evaluate( () => {
+			const api = ( window as any ).ppcert_designer_api;
+			const editSettings = api.editSettings;
+
+			api.editSettings = ( settings: any ) => {
+				editSettings( settings );
+				editSettings( { ...api.getTemplate().settings, second: 1 } );
+			};
+		} );
+		await page.locator( '#addon-field' ).fill( 'ACME' );
+
+		const settings = await page.evaluate(
+			() => ( window as any ).__ppcertHarness.getState().template.settings
+		);
+		expect( settings ).toMatchObject( { id_format: 'ACME', second: 1 } );
+	} );
+
+	test( 'the first undo after the template reloads reaches subscribers', async ( {
+		page,
+	} ) => {
+		await boot( page );
+
+		const undo = () =>
+			page.evaluate( async () => {
+				const api = ( window as any ).ppcert_designer_api;
+				const { dispatch, getState } = ( window as any )
+					.__ppcertHarness;
+				const pause = () =>
+					new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+				const heard: any[] = [];
+				const stop = api.subscribe( ( change: any ) => {
+					if ( change.historyDirection ) {
+						heard.push( change.historyState );
+					}
+				} );
+
+				dispatch( {
+					type: 'LOAD_TEMPLATE',
+					template: getState().template,
+					layout: getState().layout,
+				} );
+				await pause();
+				api.applyLayout( { ...api.getLayout() } );
+				api.attachHistoryState( 'pages' );
+				await pause();
+				dispatch( { type: 'UNDO' } );
+				await pause();
+				stop();
+
+				return heard;
+			} );
+
+		expect( await undo() ).toEqual( [ 'pages' ] );
+		expect( await undo() ).toEqual( [ 'pages' ] );
+	} );
 } );

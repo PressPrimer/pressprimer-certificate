@@ -10,7 +10,7 @@
  * rebuild is asserted server-side in test-templates-rest.php).
  */
 
-import { render, useEffect, useState } from '@wordpress/element';
+import { createRoot, render, useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { addFilter, removeAllFilters } from '@wordpress/hooks';
 import manifest from '../../../../fonts/manifest.json';
@@ -178,6 +178,12 @@ function mimicRebuild( layout ) {
 		if ( el.props ) {
 			const props = { ...el.props };
 			delete props.injected;
+
+			// sanitize_textarea_field() trims.
+			if ( 'string' === typeof props.content ) {
+				props.content = props.content.trim();
+			}
+
 			el.props = props;
 		}
 
@@ -390,7 +396,9 @@ apiFetch.use( ( options, next ) => {
 			const rows = ( options.data.triggers || [] ).map( enrichTrigger );
 			window.localStorage.setItem( TRIGGERS_KEY, JSON.stringify( rows ) );
 			window.__ppcertLastTriggersPut = options.data.triggers;
-			return Promise.resolve( rows );
+			return Promise.resolve( window.__ppcertHoldTriggers ).then(
+				() => rows
+			);
 		}
 
 		const raw = window.localStorage.getItem( TRIGGERS_KEY );
@@ -437,7 +445,10 @@ apiFetch.use( ( options, next ) => {
 			JSON.stringify( nextTemplate )
 		);
 
-		return Promise.resolve( nextTemplate );
+		// A slow server: the spec sets a promise to wait for.
+		return Promise.resolve( window.__ppcertHoldSave ).then(
+			() => nextTemplate
+		);
 	}
 
 	// GET load.
@@ -470,6 +481,41 @@ function Bridge() {
 
 	return null;
 }
+
+/**
+ * A settings field the way School's Organization tab has one: its own
+ * React root, showing what the designer API says.
+ *
+ * @return {JSX.Element} Field.
+ */
+function AddonField() {
+	const api = window.ppcert_designer_api;
+	const [ template, setTemplate ] = useState( api.getTemplate() );
+
+	useEffect(
+		() => api.subscribe( ( change ) => setTemplate( change.template ) ),
+		[ api ]
+	);
+
+	return (
+		<input
+			id="addon-field"
+			value={ template.settings?.id_format || '' }
+			onChange={ ( event ) =>
+				api.editSettings( {
+					...( api.getTemplate().settings || {} ),
+					id_format: event.target.value,
+				} )
+			}
+		/>
+	);
+}
+
+window.__ppcertMountAddonField = () => {
+	const host = document.createElement( 'div' );
+	document.body.prepend( host );
+	createRoot( host ).render( <AddonField /> );
+};
 
 render(
 	<DesignerProvider>

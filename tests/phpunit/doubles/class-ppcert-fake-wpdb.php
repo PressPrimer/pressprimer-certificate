@@ -647,6 +647,37 @@ class PPCert_Fake_WPDB {
 			return isset( $GLOBALS['ppcert_test_options'][ $name ] ) ? [ [ 'option_value' => $GLOBALS['ppcert_test_options'][ $name ] ] ] : [];
 		}
 
+		// Certificate::find_for_occurrence - the newest non-revoked
+		// certificate whose issued event records the occurrence (2.2).
+		if ( false !== strpos( $query, "AND e.event_type = 'issued' AND e.meta_json LIKE %s ORDER BY c.id DESC" ) ) {
+			$needle = stripslashes( trim( (string) $args[6], '%' ) );
+			$ids    = [];
+
+			foreach ( $this->rows( (string) $args[1] ) as $event ) {
+				if ( 'issued' === $event['event_type'] && false !== strpos( (string) $event['meta_json'], $needle ) ) {
+					$ids[] = (int) $event['certificate_id'];
+				}
+			}
+
+			return array_slice(
+				array_reverse(
+					$this->filter_rows(
+						$rows,
+						static function ( $row ) use ( $args, $ids ) {
+							return in_array( (int) $row['id'], $ids, true )
+								&& (int) $row['recipient_id'] === (int) $args[2]
+								&& (int) $row['template_id'] === (int) $args[3]
+								&& (string) $row['source_type'] === (string) $args[4]
+								&& (string) $row['source_ref'] === (string) $args[5]
+								&& 'revoked' !== $row['status'];
+						}
+					)
+				),
+				0,
+				1
+			);
+		}
+
 		// Database write ceiling (Educator batch storage guard, 2.0.1).
 		if ( 'SELECT @@max_allowed_packet' === $query ) {
 			return [ [ 'max_allowed_packet' => isset( $GLOBALS['ppcert_test_max_allowed_packet'] ) ? (int) $GLOBALS['ppcert_test_max_allowed_packet'] : 1073741824 ] ];

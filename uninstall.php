@@ -43,7 +43,13 @@ if ( ! defined( 'PPCERT_PLUGIN_DIR' ) ) {
  */
 function ppcert_uninstall() {
 	if ( is_multisite() ) {
-		$site_ids    = get_sites( array( 'fields' => 'ids' ) );
+		$site_ids    = get_sites(
+			array(
+				'fields' => 'ids',
+				// Every site: the default stops at 100.
+				'number' => 0,
+			)
+		);
 		$any_removed = false;
 
 		foreach ( $site_ids as $site_id ) {

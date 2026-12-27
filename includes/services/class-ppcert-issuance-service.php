@@ -218,11 +218,19 @@ class PressPrimer_Certificate_Issuance_Service {
 				: self::clean_ref( $duplicate_refs )
 		);
 
+		$existing = null;
+
 		if ( ! $force && self::trigger_allows_reissue( $template_id, $source_type, $source_ref ) ) {
 			$force = true;
-		}
 
-		if ( ! $force ) {
+			// "Issue again" means once per completion: a grade saved again
+			// on the same submission or attempt is not a new one (2.2).
+			$occurrence = self::single_occurrence( $context );
+
+			if ( '' !== $occurrence ) {
+				$existing = PressPrimer_Certificate_Certificate::find_for_occurrence( $recipient_id, $template_id, $source_type, $source_ref, $occurrence );
+			}
+		} elseif ( ! $force ) {
 			// duplicate_scope 'template' (2.1, Feature 2.1-004 FR-010):
 			// any certificate from this template held by this person
 			// suppresses, whatever its source. Never for one-offs, which
@@ -235,20 +243,20 @@ class PressPrimer_Certificate_Issuance_Service {
 					$source_type,
 					$duplicate_refs
 				);
+		}
 
-			if ( $existing ) {
-				PressPrimer_Certificate_Certificate::record_event(
-					(int) $existing->id,
-					'duplicate_suppressed',
-					$issued_by,
-					[
-						'source_type' => $source_type,
-						'source_ref'  => $source_ref,
-					]
-				);
+		if ( $existing ) {
+			PressPrimer_Certificate_Certificate::record_event(
+				(int) $existing->id,
+				'duplicate_suppressed',
+				$issued_by,
+				[
+					'source_type' => $source_type,
+					'source_ref'  => $source_ref,
+				]
+			);
 
-				return (int) $existing->id;
-			}
+			return (int) $existing->id;
 		}
 
 		// An award already waiting for approval suppresses like an existing
@@ -382,7 +390,7 @@ class PressPrimer_Certificate_Issuance_Service {
 				$certificate_id,
 				'issued',
 				$issued_by,
-				self::issued_event_meta( $is_one_off )
+				self::issued_event_meta( $is_one_off, self::single_occurrence( $context ) )
 			);
 
 			self::dispatch_email( $certificate_id, $context );
@@ -1058,12 +1066,18 @@ class PressPrimer_Certificate_Issuance_Service {
 	 *
 	 * @since 1.0.0
 	 * @since 2.1.0 The one-off marker.
+	 * @since 2.2.0 The occurrence, for find_for_occurrence().
 	 *
-	 * @param bool $is_one_off Whether the certificate is a one-off.
+	 * @param bool   $is_one_off Whether the certificate is a one-off.
+	 * @param string $occurrence The submission or attempt it was issued for, or ''.
 	 * @return array
 	 */
-	private static function issued_event_meta( $is_one_off = false ) {
+	private static function issued_event_meta( $is_one_off = false, $occurrence = '' ) {
 		$meta = [];
+
+		if ( '' !== $occurrence ) {
+			$meta['occurrence'] = $occurrence;
+		}
 
 		if ( $is_one_off ) {
 			$meta['source_type'] = PressPrimer_Certificate_Certificate::SOURCE_ONE_OFF;
@@ -1074,6 +1088,23 @@ class PressPrimer_Certificate_Issuance_Service {
 		}
 
 		return $meta;
+	}
+
+	/**
+	 * The submission or attempt an award may be issued for only once
+	 *
+	 * Set by adapters whose event fires again when a grade is saved again
+	 * (`single_per_occurrence` in the context). '' for every other award.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param array $context Issuance context.
+	 * @return string
+	 */
+	private static function single_occurrence( array $context ) {
+		return ! empty( $context['single_per_occurrence'] ) && isset( $context['occurrence'] ) && is_scalar( $context['occurrence'] )
+			? substr( sanitize_text_field( (string) $context['occurrence'] ), 0, 100 )
+			: '';
 	}
 
 	/**

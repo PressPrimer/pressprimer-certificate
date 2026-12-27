@@ -426,6 +426,36 @@ class Test_PPA_Adapter extends TestCase { // phpcs:ignore Generic.Files.OneObjec
 	}
 
 	/**
+	 * "Issue again on repeat completion" gives one certificate per
+	 * submission: saving a grade again is not a new completion, a new
+	 * submission is (2.2, F6).
+	 *
+	 * @return void
+	 */
+	public function test_issue_again_once_per_submission() {
+		$this->seed_trigger( [ 'reissue' => true ] );
+
+		$this->fire_graded( 86.5 );
+		$first = array_key_last( PressPrimer_Assignment_Submission::$fixtures );
+
+		do_action( 'pressprimer_assignment_submission_graded', $first, 90 );
+		do_action( 'pressprimer_assignment_submission_graded', $first, 95 );
+		$this->assertCount( 1, $this->wpdb->rows( 'wp_ppcert_certificates' ), 'The same submission, saved three times' );
+
+		$this->fire_graded( 91.0 );
+		$this->assertCount( 2, $this->wpdb->rows( 'wp_ppcert_certificates' ), 'A new submission' );
+
+		do_action( 'pressprimer_assignment_submission_graded', $first, 97 );
+		$this->assertCount( 2, $this->wpdb->rows( 'wp_ppcert_certificates' ), 'The older submission again' );
+
+		// Revoked certificates never hold back a new one.
+		$rows = $this->wpdb->rows( 'wp_ppcert_certificates' );
+		PressPrimer_Certificate_Certificate::revoke( (int) reset( $rows )['id'], 'Test', 1 );
+		do_action( 'pressprimer_assignment_submission_graded', $first, 98 );
+		$this->assertCount( 3, $this->wpdb->rows( 'wp_ppcert_certificates' ), 'After a revocation' );
+	}
+
+	/**
 	 * Sources: published assignments, searchable by title.
 	 *
 	 * @return void

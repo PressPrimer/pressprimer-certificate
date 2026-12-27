@@ -60,6 +60,14 @@ class PressPrimer_Certificate_REST_Cache_Guard {
 	const NOCACHE_REASON = 'PressPrimer Certificate REST response';
 
 	/**
+	 * The same for certificate and verification pages
+	 *
+	 * @since 2.2.0
+	 * @var string
+	 */
+	const PAGE_REASON = 'PressPrimer Certificate status page';
+
+	/**
 	 * Register the dispatch filter
 	 *
 	 * @since 2.0.2
@@ -78,6 +86,28 @@ class PressPrimer_Certificate_REST_Cache_Guard {
 	 */
 	public static function is_suite_route( $route ) {
 		return 1 === preg_match( self::ROUTE_PATTERN, (string) $route );
+	}
+
+	/**
+	 * Tell browsers, page cache plugins, and hosts not to store this page
+	 *
+	 * For pages showing a certificate's current status, which a stored
+	 * copy would keep showing after it is revoked. Call before output.
+	 *
+	 * @since 2.2.0
+	 */
+	public static function mark_page_uncacheable() {
+		// The constant most page cache plugins check.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Shared convention of page cache plugins.
+		}
+
+		if ( ! headers_sent() ) {
+			nocache_headers();
+			header( 'X-LiteSpeed-Cache-Control: no-cache' );
+		}
+
+		do_action( 'litespeed_control_set_nocache', self::PAGE_REASON ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's documented control action, not a hook this plugin defines.
 	}
 
 	/**

@@ -2234,6 +2234,82 @@ if ( ! function_exists( 'rest_sanitize_boolean' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_cache_delete' ) ) {
+	/**
+	 * Stub: object cache delete (the harness reads options straight from
+	 * its store), recorded for tests.
+	 *
+	 * @param string $key   Cache key.
+	 * @param string $group Cache group.
+	 * @return bool
+	 */
+	function wp_cache_delete( $key, $group = '' ) {
+		$GLOBALS['ppcert_test_cache_deletes'][] = [ (string) $key, (string) $group ];
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'add_option' ) ) {
+	/**
+	 * Stub: add an option unless it exists.
+	 *
+	 * @param string $option Option name.
+	 * @param mixed  $value  Value.
+	 * @return bool
+	 */
+	function add_option( $option, $value = '' ) {
+		if ( isset( $GLOBALS['ppcert_test_options'][ $option ] ) ) {
+			return false;
+		}
+
+		$GLOBALS['ppcert_test_options'][ $option ] = $value;
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_sites' ) ) {
+	/**
+	 * Stub: a network's site ids ($GLOBALS['ppcert_test_sites']), at most
+	 * 100 unless `number` says otherwise, as in core.
+	 *
+	 * @param array $args Query args.
+	 * @return int[]
+	 */
+	function get_sites( $args = [] ) {
+		$sites  = isset( $GLOBALS['ppcert_test_sites'] ) ? $GLOBALS['ppcert_test_sites'] : [ 1 ];
+		$number = isset( $args['number'] ) ? (int) $args['number'] : 100;
+
+		return $number > 0 ? array_slice( $sites, 0, $number ) : $sites;
+	}
+}
+
+if ( ! function_exists( 'switch_to_blog' ) ) {
+	/**
+	 * Stub: record the switch.
+	 *
+	 * @param int $site_id Site id.
+	 * @return bool
+	 */
+	function switch_to_blog( $site_id ) {
+		$GLOBALS['ppcert_test_switched'][] = (int) $site_id;
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'restore_current_blog' ) ) {
+	/**
+	 * Stub: nothing to restore.
+	 *
+	 * @return bool
+	 */
+	function restore_current_blog() {
+		return true;
+	}
+}
+
 if ( ! function_exists( 'delete_option' ) ) {
 	/**
 	 * Stub: Remove an option.

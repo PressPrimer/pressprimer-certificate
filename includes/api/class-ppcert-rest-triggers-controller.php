@@ -422,11 +422,19 @@ class PressPrimer_Certificate_REST_Triggers_Controller {
 				$source_label = $source_maps[ $type_id ][ $source ];
 				$source_found = true;
 			} elseif ( '' !== $source && $available ) {
-				// Fall back to a direct post lookup (large catalogs where
-				// the picker's unfiltered page misses the source).
-				$post = is_numeric( $source ) ? get_post( (int) $source ) : null;
+				// Large catalogs, where the picker's unfiltered page misses
+				// the source. The type names its own sources: a quiz or
+				// assignment ID may also be some unrelated post's ID.
+				if ( null !== $types[ $type_id ]['source_title'] ) {
+					$source_label = (string) call_user_func( $types[ $type_id ]['source_title'], $source );
+					$source_found = '' !== $source_label;
+				}
 
-				if ( $post ) {
+				$post = ! $source_found && is_numeric( $source ) ? get_post( (int) $source ) : null;
+
+				// A post counts when the type can't name its sources, or
+				// when it is one of them but has no title.
+				if ( $post && ( null === $types[ $type_id ]['source_title'] || in_array( $post->post_type, $types[ $type_id ]['source_post_types'], true ) ) ) {
 					$source_label = (string) $post->post_title;
 					$source_found = true;
 				}

@@ -162,6 +162,10 @@ class PressPrimer_Certificate_View_Page {
 			return $posts;
 		}
 
+		// Its status can change at any time, so no answer here may be
+		// stored by a page cache (2.2).
+		PressPrimer_Certificate_REST_Cache_Guard::mark_page_uncacheable();
+
 		// Per-visitor limit before the lookup (2.1, Feature 2.1-004
 		// FR-009), shared with the public PDF route: a misses-only walk
 		// through IDs is exactly what it stops.
@@ -169,7 +173,6 @@ class PressPrimer_Certificate_View_Page {
 			self::$rate_limited = true;
 
 			status_header( 429 );
-			nocache_headers();
 
 			if ( ! headers_sent() ) {
 				header( 'Retry-After: ' . self::rate_window() );
@@ -196,7 +199,6 @@ class PressPrimer_Certificate_View_Page {
 		if ( ! $certificate ) {
 			$query->set_404();
 			status_header( 404 );
-			nocache_headers();
 
 			return [];
 		}

@@ -381,6 +381,9 @@ class PressPrimer_Certificate_TutorLMS_Quiz_Adapter extends PressPrimer_Certific
 		// Which completion this is, for an award that needs approval (2.2).
 		$context['occurrence'] = (string) absint( $attempt_id );
 
+		// Every saved review of an attempt fires its event again.
+		$context['single_per_occurrence'] = true;
+
 		// Scope from the attempt row's course id (authoritative even
 		// when the course post cannot be loaded).
 		$fired_scope = [ 'course_id' => isset( $attempt->course_id ) && absint( $attempt->course_id ) > 0 ? (string) absint( $attempt->course_id ) : '' ];

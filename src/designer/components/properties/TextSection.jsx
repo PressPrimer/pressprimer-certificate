@@ -134,7 +134,25 @@ export default function TextSection( { element } ) {
 	// caret history the token appends instead.
 	const caretRef = useRef( null );
 
+	const textArea = () => contentRef.current?.resizableTextArea?.textArea;
+
+	// What this field last sent to the design, and for which element.
+	const sentRef = useRef( { id: element.id, text: p.content || '' } );
+
 	useEffect( () => {
+		const sameElement = sentRef.current.id === element.id;
+
+		// A save can return the text slightly changed while it is still
+		// being typed: leave the field alone until it loses focus (2.2).
+		if (
+			sameElement &&
+			textArea() &&
+			textArea() === textArea().ownerDocument.activeElement
+		) {
+			return;
+		}
+
+		sentRef.current = { id: element.id, text: p.content || '' };
 		setDraft( p.content || '' );
 	}, [ element.id, p.content ] );
 
@@ -143,7 +161,7 @@ export default function TextSection( { element } ) {
 	}, [ element.id ] );
 
 	const rememberCaret = () => {
-		const node = contentRef.current?.resizableTextArea?.textArea;
+		const node = textArea();
 
 		if ( node && 'number' === typeof node.selectionStart ) {
 			caretRef.current = [ node.selectionStart, node.selectionEnd ];
@@ -176,6 +194,7 @@ export default function TextSection( { element } ) {
 		const next = draft.slice( 0, start ) + token + draft.slice( end );
 
 		setDraft( next );
+		sentRef.current.text = next;
 		patch( { content: next } );
 
 		const caret = start + token.length;
@@ -183,7 +202,7 @@ export default function TextSection( { element } ) {
 		caretRef.current = [ caret, caret ];
 
 		window.requestAnimationFrame( () => {
-			const el = contentRef.current?.resizableTextArea?.textArea;
+			const el = textArea();
 
 			if ( el ) {
 				el.focus();
@@ -235,7 +254,17 @@ export default function TextSection( { element } ) {
 						onClick={ rememberCaret }
 						onBlur={ () => {
 							rememberCaret();
-							if ( draft !== p.content ) {
+
+							if ( draft === p.content ) {
+								return;
+							}
+
+							if ( draft === sentRef.current.text ) {
+								// Already sent; the save changed it.
+								sentRef.current.text = p.content || '';
+								setDraft( p.content || '' );
+							} else {
+								sentRef.current.text = draft;
 								patch( { content: draft } );
 							}
 						} }

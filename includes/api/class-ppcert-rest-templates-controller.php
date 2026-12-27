@@ -851,6 +851,43 @@ class PressPrimer_Certificate_REST_Templates_Controller {
 	}
 
 	/**
+	 * Remove previews older than a day (the daily cleanup)
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return int Files removed.
+	 */
+	public static function prune_previews() {
+		$uploads = wp_upload_dir( null, false );
+
+		return ! empty( $uploads['error'] ) || empty( $uploads['basedir'] )
+			? 0
+			: self::sweep_previews( trailingslashit( $uploads['basedir'] ) . 'ppcert-previews', DAY_IN_SECONDS );
+	}
+
+	/**
+	 * Remove preview PDFs older than an age
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $dir     Previews directory.
+	 * @param int    $max_age Age in seconds.
+	 * @return int Files removed.
+	 */
+	private static function sweep_previews( $dir, $max_age ) {
+		$removed = 0;
+
+		foreach ( (array) glob( $dir . '/preview-*.pdf' ) as $old ) {
+			if ( is_file( $old ) && filemtime( $old ) < time() - $max_age ) {
+				wp_delete_file( $old );
+				++$removed;
+			}
+		}
+
+		return $removed;
+	}
+
+	/**
 	 * Move a rendered preview into the short-lived previews directory
 	 *
 	 * Files land in uploads/ppcert-previews/ under unguessable names;
@@ -893,11 +930,7 @@ class PressPrimer_Certificate_REST_Templates_Controller {
 		}
 
 		// Sweep stale previews (older than an hour).
-		foreach ( (array) glob( $dir . '/preview-*.pdf' ) as $old ) {
-			if ( filemtime( $old ) < time() - HOUR_IN_SECONDS ) {
-				wp_delete_file( $old );
-			}
-		}
+		self::sweep_previews( $dir, HOUR_IN_SECONDS );
 
 		$name   = sprintf( 'preview-%d-%s.pdf', $template_id, wp_generate_password( 20, false, false ) );
 		$target = $dir . '/' . $name;

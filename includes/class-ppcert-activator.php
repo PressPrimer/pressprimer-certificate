@@ -105,12 +105,38 @@ class PressPrimer_Certificate_Activator {
 	 */
 	private static function activate_for_network() {
 		// Get all site IDs
-		$site_ids = get_sites( [ 'fields' => 'ids' ] );
+		$site_ids = get_sites(
+			[
+				'fields' => 'ids',
+				// Every site: the default stops at 100.
+				'number' => 0,
+			]
+		);
 
 		foreach ( $site_ids as $site_id ) {
 			switch_to_blog( $site_id );
 			self::activate_single_site();
 			restore_current_blog();
+		}
+	}
+
+	/**
+	 * Set up a site network activation never reached
+	 *
+	 * Before 2.2 it stopped after the first 100 sites, leaving the rest
+	 * without a verification page, certificate links, or daily cleanup.
+	 *
+	 * @since 2.2.0
+	 */
+	public static function maybe_setup_site() {
+		if ( ! is_multisite() || false !== get_option( 'ppcert_version' ) ) {
+			return;
+		}
+
+		// add_option() succeeds for one request only, so two visits at once
+		// can't create two verification pages.
+		if ( add_option( 'ppcert_version', PPCERT_VERSION ) ) {
+			self::activate_single_site();
 		}
 	}
 

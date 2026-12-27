@@ -395,6 +395,8 @@ class PressPrimer_Certificate_PPA_Adapter extends PressPrimer_Certificate_LMS_Ad
 			'src_completed_at'         => isset( $submission->graded_at ) ? (string) $submission->graded_at : '',
 			// Which completion this is, for an award that needs approval (2.2).
 			'occurrence'               => (string) absint( $submission_id ),
+			// Saving the grade again fires this event again.
+			'single_per_occurrence'    => true,
 		];
 
 		foreach ( $triggers as $trigger ) {

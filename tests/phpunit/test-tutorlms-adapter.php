@@ -385,6 +385,25 @@ class Test_TutorLMS_Adapter extends TestCase { // phpcs:ignore Generic.Files.One
 	}
 
 	/**
+	 * "Issue again on repeat completion" gives one certificate per attempt,
+	 * however often its review is saved (2.2, F6).
+	 *
+	 * @return void
+	 */
+	public function test_issue_again_once_per_attempt() {
+		( new PressPrimer_Certificate_TutorLMS_Quiz_Adapter() )->register();
+		$this->seed_trigger( 'lms_tutorlms_quiz', '503', [ 'reissue' => true ] );
+
+		$attempt_id = $this->fire_attempt( 45.0, 50.0 );
+		do_action( 'tutor_quiz/attempt/submitted/feedback', $attempt_id );
+		do_action( 'tutor_quiz/attempt/submitted/feedback', $attempt_id );
+		$this->assertCount( 1, $this->wpdb->rows( 'wp_ppcert_certificates' ) );
+
+		$this->fire_attempt( 48.0, 50.0 );
+		$this->assertCount( 2, $this->wpdb->rows( 'wp_ppcert_certificates' ), 'A new attempt' );
+	}
+
+	/**
 	 * The quiz cascade walks Tutor's post hierarchy: course -> topics ->
 	 * quizzes.
 	 *

@@ -649,6 +649,7 @@ abstract class PressPrimer_Certificate_LMS_Adapter {
 			'source_label'      => $this->get_source_group_label(),
 			// Value-only types (2.0): no picker, no source step.
 			'source_picker'     => $this->has_sources() ? [ $this, 'get_sources' ] : null,
+			'source_title'      => $this->has_sources() ? [ $this, 'get_source_title' ] : null,
 			'has_sources'       => $this->has_sources(),
 			'source_levels'     => $this->get_source_levels(),
 			'level_picker'      => [ $this, 'get_level_options' ],

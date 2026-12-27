@@ -19,7 +19,7 @@
  */
 
 import { useEffect, useRef } from '@wordpress/element';
-import { useDesignerStore } from '../hooks/useDesignerStore';
+import { designerReducer, useDesignerStore } from '../hooks/useDesignerStore';
 import { getBoot } from '../boot';
 import { scaleElements } from '../schema/geometry';
 import { applyPageResize } from '../pageResize';
@@ -42,7 +42,29 @@ export default function ExtensionBridge() {
 	// The last undo/redo already delivered to subscribers.
 	const deliveredRef = useRef( 0 );
 
+	// Tell every subscriber about a state.
+	const notify = ( next, event = null ) =>
+		listenersRef.current.forEach( ( callback ) =>
+			callback( {
+				layout: next.layout,
+				selection: next.selection,
+				dirty: next.dirty,
+				template: next.template,
+				historyState: event ? event.state : null,
+				historyDirection: event ? event.direction : null,
+			} )
+		);
+
 	useEffect( () => {
+		// Settings edits reach getTemplate() and subscribers at once, not
+		// after the next redraw: an addon's text field lost characters
+		// typed in between (2.2).
+		const editNow = ( action ) => {
+			stateRef.current = designerReducer( stateRef.current, action );
+			dispatch( action );
+			notify( stateRef.current );
+		};
+
 		window.ppcert_designer_api = {
 			/**
 			 * Read-only boot data (fonts, element types, presets…).
@@ -117,7 +139,7 @@ export default function ExtensionBridge() {
 			 * @param {Object} settings Next full settings object.
 			 */
 			editSettings: ( settings ) =>
-				dispatch( { type: 'EDIT_SETTINGS', settings } ),
+				editNow( { type: 'EDIT_SETTINGS', settings } ),
 
 			/**
 			 * Set the template's issuer assignment (2.0, School
@@ -128,7 +150,7 @@ export default function ExtensionBridge() {
 			 * @param {number} issuerId Issuer id (0 = site template).
 			 */
 			editIssuer: ( issuerId ) =>
-				dispatch( { type: 'EDIT_ISSUER', issuerId } ),
+				editNow( { type: 'EDIT_ISSUER', issuerId } ),
 
 			/**
 			 * The host element for an addon's Award-tab section (2.2),
@@ -201,31 +223,17 @@ export default function ExtensionBridge() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [] );
 
+	const { layout, selection, dirty, template, historyEvent: event } = state;
+
 	useEffect( () => {
-		const event = state.historyEvent;
 		const fresh = event && event.seq !== deliveredRef.current;
 
 		if ( fresh ) {
 			deliveredRef.current = event.seq;
 		}
 
-		listenersRef.current.forEach( ( callback ) =>
-			callback( {
-				layout: state.layout,
-				selection: state.selection,
-				dirty: state.dirty,
-				template: state.template,
-				historyState: fresh ? event.state : null,
-				historyDirection: fresh ? event.direction : null,
-			} )
-		);
-	}, [
-		state.layout,
-		state.selection,
-		state.dirty,
-		state.template,
-		state.historyEvent,
-	] );
+		notify( { layout, selection, dirty, template }, fresh ? event : null );
+	}, [ layout, selection, dirty, template, event ] );
 
 	return null;
 }

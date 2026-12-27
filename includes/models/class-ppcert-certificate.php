@@ -1023,6 +1023,40 @@ class PressPrimer_Certificate_Certificate {
 	}
 
 	/**
+	 * The recipient's non-revoked certificate for one submission or attempt
+	 *
+	 * Read from the issued event, which records the occurrence. Awards made
+	 * before 2.2 have none recorded and never match.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int         $recipient_id Recipient user id.
+	 * @param int         $template_id  Template row id.
+	 * @param string      $source_type  Source type slug.
+	 * @param string|null $source_ref   Source reference.
+	 * @param string      $occurrence   Submission or attempt id.
+	 * @return object|null
+	 */
+	public static function find_for_occurrence( $recipient_id, $template_id, $source_type, $source_ref, $occurrence ) {
+		global $wpdb;
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT c.* FROM %i c INNER JOIN %i e ON e.certificate_id = c.id WHERE c.recipient_id = %d AND c.template_id = %d AND c.source_type = %s AND c.source_ref = %s AND c.status != 'revoked' AND e.event_type = 'issued' AND e.meta_json LIKE %s ORDER BY c.id DESC LIMIT 1",
+				self::table(),
+				self::events_table(),
+				absint( $recipient_id ),
+				absint( $template_id ),
+				sanitize_key( $source_type ),
+				(string) $source_ref,
+				'%' . $wpdb->esc_like( '"occurrence":' . wp_json_encode( (string) $occurrence ) ) . '%'
+			)
+		);
+
+		return $row ? self::hydrate( $row ) : null;
+	}
+
+	/**
 	 * The recipient's newest non-revoked certificate from a template, from
 	 * any source (Feature 2.1-004 FR-010)
 	 *

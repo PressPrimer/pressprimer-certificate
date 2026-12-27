@@ -443,6 +443,14 @@ class PressPrimer_Certificate_Plugin {
 	private function init_cron() {
 		PressPrimer_Certificate_Event_Pruner::init();
 
+		// Sites activation missed are set up now (2.2); any site that lost
+		// its daily cleanup gets it back.
+		add_action( 'init', [ 'PressPrimer_Certificate_Activator', 'maybe_setup_site' ], 99 );
+		add_action( 'init', [ 'PressPrimer_Certificate_Event_Pruner', 'schedule' ], 100 );
+
+		// Designer previews left behind (2.2).
+		add_action( PressPrimer_Certificate_Event_Pruner::CRON_HOOK, [ 'PressPrimer_Certificate_REST_Templates_Controller', 'prune_previews' ] );
+
 		// Finished bulk jobs are removed with the daily pruner (2.1).
 		PressPrimer_Certificate_Bulk_Action_Service::init();
 	}

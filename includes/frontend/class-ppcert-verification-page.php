@@ -39,6 +39,22 @@ class PressPrimer_Certificate_Verification_Page {
 		add_shortcode( 'ppcert_verify', [ __CLASS__, 'render_shortcode' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'register_assets' ] );
 		add_action( 'admin_notices', [ __CLASS__, 'maybe_deleted_page_notice' ] );
+		add_action( 'template_redirect', [ __CLASS__, 'prevent_result_caching' ], 0 );
+	}
+
+	/**
+	 * Keep page caches from storing a verification result
+	 *
+	 * Only links that carry a credential ID show a result; the empty form
+	 * can be cached like any other page.
+	 *
+	 * @since 2.2.0
+	 */
+	public static function prevent_result_caching() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Presence check on a public lookup parameter.
+		if ( isset( $_GET['ppcert_id'] ) ) {
+			PressPrimer_Certificate_REST_Cache_Guard::mark_page_uncacheable();
+		}
 	}
 
 	/**

@@ -121,6 +121,51 @@ function isTextField( node ) {
 }
 
 /**
+ * Finish the edit in the text field being typed in, then run a callback.
+ *
+ * Most fields save what was typed when they lose focus, so the field
+ * loses it for a moment and gets it back with the caret where it was.
+ *
+ * @param {Element}  field    Element with the focus.
+ * @param {Function} callback Runs once the edit is in the store.
+ */
+function commitTyping( field, callback ) {
+	// A dropdown's search box holds no value, and would close.
+	if (
+		! isTextField( field ) ||
+		'combobox' === field.getAttribute( 'role' )
+	) {
+		callback();
+		return;
+	}
+
+	const caret =
+		'number' === typeof field.selectionStart
+			? [ field.selectionStart, field.selectionEnd ]
+			: null;
+
+	field.blur();
+
+	// After the redraw, so the callback sees the edit.
+	setTimeout( () => {
+		callback();
+
+		// Gone (the title field closes), or another field has the focus.
+		const { activeElement, body } = field.ownerDocument;
+
+		if ( ! field.isConnected || activeElement !== body ) {
+			return;
+		}
+
+		field.focus( { preventScroll: true } );
+
+		if ( caret ) {
+			field.setSelectionRange( ...caret );
+		}
+	}, 0 );
+}
+
+/**
  * The shell.
  *
  * @param {Object} props      Props.
@@ -129,6 +174,9 @@ function isTextField( node ) {
  */
 export default function DesignerApp( { boot } ) {
 	const { state, dispatch } = useDesignerStore();
+	// What is on screen when a save's response arrives.
+	const latestRef = useRef( state );
+	latestRef.current = state;
 	// Premium touchpoints for this surface, resolved server-side by the
 	// touchpoint registry (empty for non-admins or when the tier is active).
 	const touchpoints = ( boot && boot.touchpoints ) || {};
@@ -199,26 +247,47 @@ export default function DesignerApp( { boot } ) {
 			...extra,
 		} )
 			.then( ( template ) => {
-				// Adopt the validator's rebuilt document (FR-007);
-				// extensions re-project their working page from it.
-				dispatch( {
-					type: 'ADOPT_SAVED',
-					template,
-					layout: applyFilters(
-						'ppcert.designer.adoptSavedLayout',
-						template.layout
-					),
-				} );
+				const latest = latestRef.current;
+
+				if (
+					latest.revision === state.revision &&
+					latest.layout === state.layout
+				) {
+					// Adopt the validator's rebuilt document (FR-007);
+					// extensions re-project their working page from it.
+					dispatch( {
+						type: 'ADOPT_SAVED',
+						template,
+						layout: applyFilters(
+							'ppcert.designer.adoptSavedLayout',
+							template.layout
+						),
+					} );
+				} else {
+					// Edited while the save ran: adopting it would undo
+					// those edits (2.2).
+					dispatch( {
+						type: 'KEEP_EDITS',
+						template,
+						revision: state.revision,
+					} );
+				}
 
 				// Triggers persist alongside the layout (FR-007): the
 				// replace-set response is the enriched server truth.
 				if ( state.triggersDirty ) {
 					return saveTriggers( template.id, state.triggers ).then(
 						( rows ) => {
-							dispatch( {
-								type: 'SET_TRIGGERS',
-								triggers: rows,
-							} );
+							// Changed again meanwhile: keep the change,
+							// still unsaved.
+							if (
+								latestRef.current.triggers === state.triggers
+							) {
+								dispatch( {
+									type: 'SET_TRIGGERS',
+									triggers: rows,
+								} );
+							}
 							return template;
 						}
 					);
@@ -317,7 +386,9 @@ export default function DesignerApp( { boot } ) {
 						danger
 						onClick={ () => {
 							notification.destroy( 'ppcert-template-conflict' );
-							doSave( { ...extra, force: true } );
+							// The latest edits, not those from when the
+							// notice opened.
+							doSaveRef.current( { ...extra, force: true } );
 						} }
 					>
 						{ __( 'Save anyway', 'pressprimer-certificate' ) }
@@ -521,11 +592,11 @@ export default function DesignerApp( { boot } ) {
 
 			if ( 's' === key ) {
 				// Save works even from a field: users expect Cmd+S
-				// everywhere, and it never destroys typing state.
+				// everywhere, including what they are typing (2.2).
 				event.preventDefault();
 
-				if ( doSaveRef.current ) {
-					doSaveRef.current();
+				if ( ! event.repeat ) {
+					commitTyping( target, () => doSaveRef.current() );
 				}
 				return;
 			}

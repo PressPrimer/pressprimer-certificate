@@ -349,4 +349,161 @@ test.describe( 'save flow', () => {
 		await expect( page.getByText( 'Template saved.' ) ).toBeVisible();
 		expect( await guardArmed() ).toBe( false );
 	} );
+
+	test( 'the save shortcut includes the text being typed and keeps the caret', async ( {
+		page,
+	} ) => {
+		await boot( page );
+		await page.locator( `[data-ppcert-el="${ TITLE_ID }"]` ).click();
+
+		const content = page.locator( 'textarea[data-ppcert-prop="content"]' );
+		await content.fill( 'Certificate of Merit' );
+		await content.evaluate( ( node: any ) =>
+			node.setSelectionRange( 11, 11 )
+		);
+		await page.keyboard.press( 'ControlOrMeta+s' );
+		await expect( page.getByText( 'Template saved.' ) ).toBeVisible();
+
+		const saved = await page.evaluate(
+			( id ) =>
+				JSON.parse(
+					window.localStorage.getItem( 'ppcert_harness_template' )!
+				).layout.elements.find( ( el: any ) => el.id === id ).props
+					.content,
+			TITLE_ID
+		);
+		expect( saved ).toBe( 'Certificate of Merit' );
+		expect( await isDirty( page ) ).toBe( false );
+
+		await expect( content ).toBeFocused();
+		await page.keyboard.type( 's' );
+		await expect( content ).toHaveValue( 'Certificates of Merit' );
+	} );
+
+	test( 'typing on after the shortcut survives the save, trailing space included', async ( {
+		page,
+	} ) => {
+		await boot( page );
+		await page.locator( `[data-ppcert-el="${ TITLE_ID }"]` ).click();
+
+		const content = page.locator( 'textarea[data-ppcert-prop="content"]' );
+		await content.fill( 'Certificate ' );
+		await page.keyboard.press( 'ControlOrMeta+s' );
+		await expect( page.getByText( 'Template saved.' ) ).toBeVisible();
+		await expect( content ).toBeFocused();
+		await expect( content ).toHaveValue( 'Certificate ' );
+
+		// Leaving without another change does not count as an edit.
+		await content.blur();
+		await expect( content ).toHaveValue( 'Certificate' );
+		expect( await isDirty( page ) ).toBe( false );
+
+		await content.focus();
+		await page.keyboard.press( 'End' );
+		await page.keyboard.type( ' of Merit' );
+		await content.blur();
+		expect( ( await getElement( page, TITLE_ID ) ).props.content ).toBe(
+			'Certificate of Merit'
+		);
+		expect( await isDirty( page ) ).toBe( true );
+	} );
+
+	test( 'edits made while a save runs are kept and still unsaved', async ( {
+		page,
+	} ) => {
+		await boot( page );
+		await selectAndNudge( page, TITLE_ID );
+		await page.evaluate( () => {
+			const w = window as any;
+			w.__ppcertHoldSave = new Promise( ( resolve ) => {
+				w.__release = resolve;
+			} );
+		} );
+
+		const saveButton = page.locator( '[data-ppcert-action="save"]' );
+		await saveButton.click();
+
+		await selectAndNudge( page, TITLE_ID );
+		await page.evaluate( () => {
+			const { dispatch, getState } = ( window as any ).__ppcertHarness;
+			dispatch( { type: 'RENAME_TEMPLATE', title: 'Renamed' } );
+			dispatch( {
+				type: 'EDIT_SETTINGS',
+				settings: {
+					...getState().template.settings,
+					validity: 'kept',
+				},
+			} );
+		} );
+		const x = ( await getElement( page, TITLE_ID ) ).x;
+
+		await page.evaluate( () => {
+			( window as any ).__release();
+			( window as any ).__ppcertHoldSave = undefined;
+		} );
+		await expect( page.getByText( 'Template saved.' ) ).toBeVisible();
+
+		const after = await page.evaluate(
+			() => ( window as any ).__ppcertHarness.getState().template
+		);
+		expect( ( await getElement( page, TITLE_ID ) ).x ).toBe( x );
+		expect( after.title ).toBe( 'Renamed' );
+		expect( after.settings.validity ).toBe( 'kept' );
+		expect( await isDirty( page ) ).toBe( true );
+		await expect( saveButton ).toBeEnabled();
+
+		// The next save is not a conflict, and stores them.
+		await saveButton.click();
+		await expect.poll( () => isDirty( page ) ).toBe( false );
+		await page.reload();
+		await page.waitForSelector( '[data-ppcert-canvas-scale]' );
+		expect( ( await getElement( page, TITLE_ID ) ).x ).toBe( x );
+	} );
+
+	test( 'trigger edits made while a save runs are kept and still unsaved', async ( {
+		page,
+	} ) => {
+		await boot( page );
+
+		const row = ( source: string ) => ( {
+			trigger_type: 'double_lms',
+			source_ref: source,
+			conditions: {},
+			is_active: true,
+		} );
+		const edit = ( source: string ) =>
+			page.evaluate(
+				( triggers ) =>
+					( window as any ).__ppcertHarness.dispatch( {
+						type: 'EDIT_TRIGGERS',
+						triggers,
+					} ),
+				[ row( source ) ]
+			);
+
+		await edit( '101' );
+		await page.evaluate( () => {
+			const w = window as any;
+			w.__ppcertHoldTriggers = new Promise( ( resolve ) => {
+				w.__release = resolve;
+			} );
+		} );
+		await page.locator( '[data-ppcert-action="save"]' ).click();
+		await expect
+			.poll( () =>
+				page.evaluate(
+					() => !! ( window as any ).__ppcertLastTriggersPut
+				)
+			)
+			.toBe( true );
+		await edit( '102' );
+		await page.evaluate( () => ( window as any ).__release() );
+		await expect( page.getByText( 'Template saved.' ) ).toBeVisible();
+
+		const state = await page.evaluate( () => {
+			const s = ( window as any ).__ppcertHarness.getState();
+			return { ref: s.triggers[ 0 ].source_ref, dirty: s.triggersDirty };
+		} );
+		expect( state ).toEqual( { ref: '102', dirty: true } );
+	} );
 } );

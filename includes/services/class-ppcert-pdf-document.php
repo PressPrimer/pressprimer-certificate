@@ -127,6 +127,91 @@ class PressPrimer_Certificate_PDF_Document extends TCPDF {
 	}
 
 	/**
+	 * Place a PNG that has transparency
+	 *
+	 * Without Imagick, TCPDF blends the picture onto black before adding its
+	 * transparency, so half-transparent edges print too dark. This writes
+	 * the same two files (colors, and transparency) with the colors kept.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $file     Image path.
+	 * @param mixed  $x        See TCPDF::ImagePngAlpha().
+	 * @param mixed  $y        See TCPDF::ImagePngAlpha().
+	 * @param mixed  $wpx      Width in pixels.
+	 * @param mixed  $hpx      Height in pixels.
+	 * @param mixed  $w        See TCPDF::ImagePngAlpha().
+	 * @param mixed  $h        See TCPDF::ImagePngAlpha().
+	 * @param mixed  $type     See TCPDF::ImagePngAlpha().
+	 * @param mixed  $link     See TCPDF::ImagePngAlpha().
+	 * @param mixed  $align    See TCPDF::ImagePngAlpha().
+	 * @param mixed  $resize   See TCPDF::ImagePngAlpha().
+	 * @param mixed  $dpi      See TCPDF::ImagePngAlpha().
+	 * @param mixed  $palign   See TCPDF::ImagePngAlpha().
+	 * @param string $filehash Hash naming the temporary files.
+	 */
+	protected function ImagePngAlpha( $file, $x, $y, $wpx, $hpx, $w, $h, $type, $link, $align, $resize, $dpi, $palign, $filehash = '' ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Overrides TCPDF's method.
+		$image = ! extension_loaded( 'imagick' ) && function_exists( 'imagecreatefrompng' ) && self::is_allowed_file( $file )
+			? imagecreatefrompng( $file )
+			: false;
+
+		if ( ! $image ) {
+			parent::ImagePngAlpha( $file, $x, $y, $wpx, $hpx, $w, $h, $type, $link, $align, $resize, $dpi, $palign, $filehash );
+			return;
+		}
+
+		// The names TCPDF uses, so it removes both files with its own.
+		$hash   = '' === (string) $filehash ? md5( $file ) : $filehash;
+		$colors = K_PATH_CACHE . '__tcpdf_' . $this->file_id . '_imgmask_plain_' . $hash;
+		$mask   = K_PATH_CACHE . '__tcpdf_' . $this->file_id . '_imgmask_alpha_' . $hash;
+
+		$this->split_transparency( $image, (int) $wpx, (int) $hpx, $colors, $mask );
+
+		$placed_mask = $this->Image( $mask, $x, $y, $w, $h, 'PNG', '', '', $resize, $dpi, '', true, false );
+		$this->Image( $colors, $x, $y, $w, $h, $type, $link, $align, $resize, $dpi, $palign, false, $placed_mask );
+	}
+
+	/**
+	 * Write a picture's colors and its transparency as two PNG files
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param resource|GdImage $image  Picture.
+	 * @param int              $width  Width in pixels.
+	 * @param int              $height Height in pixels.
+	 * @param string           $colors Path for the opaque colors.
+	 * @param string           $mask   Path for the grayscale transparency.
+	 */
+	private function split_transparency( $image, $width, $height, $colors, $mask ) {
+		$plain = imagecreatetruecolor( $width, $height );
+		$alpha = imagecreate( $width, $height );
+
+		for ( $gray = 0; $gray < 256; $gray++ ) {
+			imagecolorallocate( $alpha, $gray, $gray, $gray );
+		}
+
+		// A palette picture's pixels are palette numbers, not colors.
+		if ( ! imageistruecolor( $image ) ) {
+			imagepalettetotruecolor( $image );
+		}
+
+		for ( $px = 0; $px < $width; $px++ ) {
+			for ( $py = 0; $py < $height; $py++ ) {
+				$pixel = imagecolorat( $image, $px, $py );
+
+				// GD's transparency runs from 0 (solid) to 127 (clear).
+				$clear = ( $pixel >> 24 ) & 0x7F;
+
+				imagesetpixel( $plain, $px, $py, $pixel & 0xFFFFFF );
+				imagesetpixel( $alpha, $px, $py, (int) round( ( 127 - $clear ) * 255 / 127 ) );
+			}
+		}
+
+		imagepng( $plain, $colors );
+		imagepng( $alpha, $mask );
+	}
+
+	/**
 	 * Load a font from a named file only when it is a real local file
 	 *
 	 * Fonts are not limited to the folders images are: a font's path comes
