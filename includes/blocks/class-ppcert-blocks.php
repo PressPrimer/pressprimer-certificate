@@ -205,12 +205,23 @@ class PressPrimer_Certificate_Blocks {
 	 * handler's output (which enqueues the front-end assets itself).
 	 *
 	 * @since 1.0.0
+	 * @since 2.2.0 Block settings reach addon sections as shortcode
+	 *              attributes, with yes and no for switches.
 	 *
+	 * @param array $attributes Block attributes.
 	 * @return string Rendered block HTML.
 	 */
-	public function render_my_certificates_block() {
+	public function render_my_certificates_block( $attributes = [] ) {
+		$atts = [];
+
+		foreach ( is_array( $attributes ) ? $attributes : [] as $name => $value ) {
+			if ( is_scalar( $value ) ) {
+				$atts[ $name ] = is_bool( $value ) ? ( $value ? 'yes' : 'no' ) : (string) $value;
+			}
+		}
+
 		return '<div class="wp-block-pressprimer-certificate-my-certificates">'
-			. PressPrimer_Certificate_My_Certificates::render_shortcode()
+			. PressPrimer_Certificate_My_Certificates::render_shortcode( $atts )
 			. '</div>';
 	}
 

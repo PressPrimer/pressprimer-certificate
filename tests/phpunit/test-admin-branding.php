@@ -219,4 +219,16 @@ class Test_Admin_Branding extends TestCase {
 		$this->assertTrue( $data['logoBranded'] );
 		$this->assertSame( 'Acme Credentials', $data['i18n']['pluginName'] );
 	}
+
+	/**
+	 * The menu count badge: nothing for zero, a formatted number, and its
+	 * style hooked once and only when used (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_menu_count_badge() {
+		$this->assertSame( '', PressPrimer_Certificate_Admin::menu_count_badge( 0 ) );
+		$this->assertSame( '', PressPrimer_Certificate_Admin::menu_count_badge( -3 ) );
+		$this->assertSame( ' <span class="ppcert-menu-counter">1,204</span>', PressPrimer_Certificate_Admin::menu_count_badge( 1204 ) );
+	}
 }

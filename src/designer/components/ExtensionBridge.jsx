@@ -23,6 +23,7 @@ import { useDesignerStore } from '../hooks/useDesignerStore';
 import { getBoot } from '../boot';
 import { scaleElements } from '../schema/geometry';
 import { applyPageResize } from '../pageResize';
+import { awardSectionHost } from '../awardSections';
 
 /**
  * The bridge. Renders nothing; the extension rail slot lives in
@@ -128,6 +129,17 @@ export default function ExtensionBridge() {
 			 */
 			editIssuer: ( issuerId ) =>
 				dispatch( { type: 'EDIT_ISSUER', issuerId } ),
+
+			/**
+			 * The host element for an addon's Award-tab section (2.2),
+			 * placed by position. Mount a React root in it.
+			 *
+			 * @param {string} id       Section id, unique per section.
+			 * @param {number} position 1 to 49, lowest first.
+			 * @return {HTMLElement|null} Host; null until the Award tab
+			 *                            has been opened.
+			 */
+			awardSection: awardSectionHost,
 
 			/**
 			 * Resize the page (2.1): a registry size, or `custom` with

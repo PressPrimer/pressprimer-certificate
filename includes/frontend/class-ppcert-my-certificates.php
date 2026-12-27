@@ -47,14 +47,16 @@ class PressPrimer_Certificate_My_Certificates {
 	}
 
 	/**
-	 * Render the list
+	 * Render the list, with any addon sections before and after it
 	 *
 	 * @since 1.0.0
+	 * @since 2.2.0 Addon sections.
 	 *
-	 * @param array $atts Shortcode attributes (none in 1.0).
+	 * @param array|string $atts Shortcode attributes, passed on to addon
+	 *                           sections ('' when the shortcode has none).
 	 * @return string
 	 */
-	public static function render_shortcode( $atts = [] ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Shortcode signature; attributes arrive in a later version.
+	public static function render_shortcode( $atts = [] ) {
 		wp_enqueue_style( 'ppcert-frontend' );
 
 		$user_id = get_current_user_id();
@@ -65,14 +67,82 @@ class PressPrimer_Certificate_My_Certificates {
 				. '</p></div>';
 		}
 
+		$sections = self::render_sections( $user_id, is_array( $atts ) ? $atts : [] );
+
+		return '<div class="ppcert-my-certificates">'
+			. $sections['before'] . self::render_list( $user_id ) . $sections['after']
+			. '</div>';
+	}
+
+	/**
+	 * Addon sections, ready to place around the list
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int   $user_id The person viewing their certificates.
+	 * @param array $atts    Shortcode or block attributes.
+	 * @return array{before:string,after:string}
+	 */
+	private static function render_sections( $user_id, array $atts ) {
+		$output = [
+			'before' => '',
+			'after'  => '',
+		];
+
+		/**
+		 * Filters the addon sections shown around My Certificates.
+		 *
+		 * Also runs for people with no certificates; never for visitors
+		 * who are logged out. Each entry's HTML is placed as given (forms
+		 * included), so the addon escapes it: build it with esc_*() and
+		 * finish with wp_kses() and an explicit tag list.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param array $sections List of [ 'id' => string, 'position' =>
+		 *                        'before'|'after' (default), 'html' =>
+		 *                        string ], shown in list order.
+		 * @param int   $user_id  The person viewing their certificates.
+		 * @param array $atts     Shortcode attributes as written, unsanitized.
+		 *                        The block's settings arrive the same way,
+		 *                        with yes and no for switches.
+		 */
+		$sections = apply_filters( 'ppcert_my_certificates_sections', [], $user_id, $atts );
+
+		foreach ( is_array( $sections ) ? $sections : [] as $section ) {
+			$id   = is_array( $section ) && isset( $section['id'] ) && is_string( $section['id'] ) ? sanitize_key( $section['id'] ) : '';
+			$html = '' !== $id && isset( $section['html'] ) && is_string( $section['html'] ) ? $section['html'] : '';
+
+			if ( '' === trim( $html ) ) {
+				continue;
+			}
+
+			$position = isset( $section['position'] ) && 'before' === $section['position'] ? 'before' : 'after';
+
+			$output[ $position ] .= '<div class="ppcert-my-certificates__section ppcert-my-certificates__section--' . $position
+				. '" data-ppcert-section="' . esc_attr( $id ) . '">' . $html . '</div>';
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Render the certificate list itself
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int $user_id The person viewing their certificates.
+	 * @return string
+	 */
+	private static function render_list( $user_id ) {
 		// The controls render whenever the recipient has ANY
 		// certificates; the empty message below reflects the filter.
 		$overall = PressPrimer_Certificate_Certificate::count_for_recipient( $user_id );
 
 		if ( $overall < 1 ) {
-			return '<div class="ppcert-my-certificates"><p class="ppcert-my-certificates__empty">'
+			return '<p class="ppcert-my-certificates__empty">'
 				. esc_html__( 'No certificates yet. Certificates you earn will appear here.', 'pressprimer-certificate' )
-				. '</p></div>';
+				. '</p>';
 		}
 
 		// Visitor-driven view state; read-only display parameters with
@@ -86,14 +156,12 @@ class PressPrimer_Certificate_My_Certificates {
 
 		$total = PressPrimer_Certificate_Certificate::count_list_for_recipient( $user_id, $status );
 
-		$output = '<div class="ppcert-my-certificates">';
-
-		$output .= self::render_controls( $status, $sort );
+		$output = self::render_controls( $status, $sort );
 
 		if ( $total < 1 ) {
 			$output .= '<p class="ppcert-my-certificates__empty">'
 				. esc_html__( 'No certificates match this view.', 'pressprimer-certificate' )
-				. '</p></div>';
+				. '</p>';
 
 			return $output;
 		}
@@ -122,7 +190,6 @@ class PressPrimer_Certificate_My_Certificates {
 
 		$output .= '</ul>';
 		$output .= self::render_pagination( $page, $total_pages );
-		$output .= '</div>';
 
 		// Return-time allowlist pass (shortcode/block returns are
 		// rendered by WordPress; every value is escaped at build time

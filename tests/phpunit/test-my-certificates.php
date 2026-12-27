@@ -424,4 +424,98 @@ class Test_My_Certificates extends TestCase {
 		$this->assertStringNotContainsString( 'wallet card', $links, 'Never among the buttons' );
 		$this->assertStringContainsString( 'Download PDF', $links );
 	}
+
+	/**
+	 * Addon sections sit before and after the list, also for someone with
+	 * no certificates, and with their forms intact (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_addon_sections() {
+		$plain = PressPrimer_Certificate_My_Certificates::render_shortcode();
+		$calls = [];
+
+		add_filter(
+			'ppcert_my_certificates_sections',
+			static function ( $sections, $user_id, $atts ) use ( &$calls ) {
+				$calls[]    = [ $user_id, $atts ];
+				$sections[] = [
+					'id'   => 'outside',
+					'html' => '<form method="post"><input type="file" name="ppcert_file"></form>',
+				];
+				$sections[] = [
+					'id'       => 'print<address>',
+					'position' => 'before',
+					'html'     => '<p>Address</p>',
+				];
+				$sections[] = [ 'html' => 'no id' ];
+				$sections[] = [
+					'id'   => 'blank',
+					'html' => ' ',
+				];
+				$sections[] = 'junk';
+				return $sections;
+			},
+			10,
+			3
+		);
+
+		$before = '<div class="ppcert-my-certificates__section ppcert-my-certificates__section--before" data-ppcert-section="printaddress"><p>Address</p></div>';
+		$after  = '<div class="ppcert-my-certificates__section ppcert-my-certificates__section--after" data-ppcert-section="outside"><form method="post"><input type="file" name="ppcert_file"></form></div>';
+		$open   = '<div class="ppcert-my-certificates">';
+		$inner  = substr( $plain, strlen( $open ), -6 );
+
+		$this->assertSame( $open . $before . $inner . $after . '</div>', PressPrimer_Certificate_My_Certificates::render_shortcode( '' ) );
+
+		$this->seed_certificate();
+		$html = PressPrimer_Certificate_My_Certificates::render_shortcode( [ 'outside' => 'no' ] );
+
+		$this->assertStringContainsString( $before . '<div class="ppcert-my-certificates__controls">', $html );
+		$this->assertStringEndsWith( $after . '</div>', $html );
+		$this->assertSame( [ [ 7, [] ], [ 7, [ 'outside' => 'no' ] ] ], $calls );
+
+		// Logged out: sections are never asked for.
+		$GLOBALS['ppcert_test_current_user'] = 0;
+		$this->assertStringNotContainsString( '__section', PressPrimer_Certificate_My_Certificates::render_shortcode() );
+		$this->assertCount( 2, $calls );
+	}
+
+	/**
+	 * Block settings reach sections in the shortcode's form (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_block_settings_reach_sections() {
+		$seen = null;
+
+		add_filter(
+			'ppcert_my_certificates_sections',
+			static function ( $sections, $user_id, $atts ) use ( &$seen ) {
+				$seen = $atts;
+				return 'broken answer';
+			},
+			10,
+			3
+		);
+
+		$blocks = ( new ReflectionClass( 'PressPrimer_Certificate_Blocks' ) )->newInstanceWithoutConstructor();
+		$html   = $blocks->render_my_certificates_block(
+			[
+				'outside' => false,
+				'other'   => true,
+				'align'   => 'wide',
+				'style'   => [ 'nested' => 1 ],
+			]
+		);
+
+		$this->assertSame(
+			[
+				'outside' => 'no',
+				'other'   => 'yes',
+				'align'   => 'wide',
+			],
+			$seen
+		);
+		$this->assertStringContainsString( 'ppcert-my-certificates__empty', $html );
+	}
 }

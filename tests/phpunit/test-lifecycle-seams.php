@@ -390,6 +390,48 @@ class Test_Lifecycle_Seams extends TestCase {
 	}
 
 	/**
+	 * An addon can keep a setting that the person saving may not change,
+	 * and a copy never brings it along (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_addon_sanitizer_sees_stored_settings() {
+		PressPrimer_Certificate_Addon_Manager::get_instance()->register_addon( 'school', '2.2.0' );
+
+		$allowed = true;
+		add_filter(
+			'ppcert_template_sanitize_settings',
+			static function ( $clean, $raw, $stored ) use ( &$allowed ) {
+				$from = $allowed ? $raw : $stored;
+
+				if ( ! empty( $from['school_print'] ) ) {
+					$clean['school_print'] = sanitize_key( $from['school_print'] );
+				}
+
+				return $clean;
+			},
+			10,
+			3
+		);
+
+		$save = function ( $settings ) {
+			PressPrimer_Certificate_Template::update( $this->template_id, [ 'settings' => $settings ] );
+			$row = PressPrimer_Certificate_Template::get( $this->template_id );
+
+			return isset( $row->settings['school_print'] ) ? $row->settings['school_print'] : null;
+		};
+
+		$this->assertSame( 'letter', $save( [ 'school_print' => 'letter' ] ) );
+
+		$allowed = false;
+		$this->assertSame( 'letter', $save( [ 'school_print' => 'a3' ] ), 'Not theirs to change' );
+		$this->assertSame( 'letter', $save( [] ), 'Nor to clear' );
+
+		$copy = PressPrimer_Certificate_Template::get( PressPrimer_Certificate_Template::duplicate( $this->template_id, 5 ) );
+		$this->assertArrayNotHasKey( 'school_print', (array) ( isset( $copy->settings ) ? $copy->settings : [] ) );
+	}
+
+	/**
 	 * Email mapping keys: each must name an existing row of its own
 	 * context.
 	 *

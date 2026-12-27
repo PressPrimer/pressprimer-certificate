@@ -35,6 +35,7 @@ test.describe( 'extension bridge', () => {
 			[
 				'applyLayout',
 				'attachHistoryState',
+				'awardSection',
 				'editIssuer',
 				'editSettings',
 				'getBoot',

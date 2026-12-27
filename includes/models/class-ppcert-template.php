@@ -433,10 +433,8 @@ class PressPrimer_Certificate_Template {
 		}
 
 		if ( isset( $args['settings'] ) && is_array( $args['settings'] ) ) {
-			$settings              = self::carry_over_settings(
-				self::sanitize_settings( $args['settings'] ),
-				isset( $row->settings ) && is_array( $row->settings ) ? $row->settings : []
-			);
+			$stored                = isset( $row->settings ) && is_array( $row->settings ) ? $row->settings : [];
+			$settings              = self::carry_over_settings( self::sanitize_settings( $args['settings'], $stored ), $stored );
 			$data['settings_json'] = empty( $settings ) ? null : wp_json_encode( $settings );
 			$format[]              = '%s';
 		}
@@ -674,10 +672,14 @@ class PressPrimer_Certificate_Template {
 	 *
 	 * @since 1.0.0
 	 *
+	 * @since 2.2.0 The $stored parameter.
+	 *
 	 * @param mixed $settings Raw settings (decoded array).
+	 * @param array $stored   Settings already saved on the template; empty
+	 *                        for a new one, a copy included.
 	 * @return array Sanitized settings.
 	 */
-	public static function sanitize_settings( $settings ) {
+	public static function sanitize_settings( $settings, array $stored = [] ) {
 		$settings = is_array( $settings ) ? $settings : [];
 		$clean    = [];
 
@@ -779,11 +781,16 @@ class PressPrimer_Certificate_Template {
 		 * the clean array. Keys nobody claims never reach storage.
 		 *
 		 * @since 2.0.0
+		 * @since 2.2.0 The $stored parameter: an addon whose setting only
+		 *              some people may change keeps the saved value when
+		 *              anyone else saves the template.
 		 *
 		 * @param array $clean    Sanitized settings.
 		 * @param array $settings Raw submitted settings.
+		 * @param array $stored   Settings already saved on the template;
+		 *                        empty for a new one, a copy included.
 		 */
-		return (array) apply_filters( 'ppcert_template_sanitize_settings', $clean, $settings );
+		return (array) apply_filters( 'ppcert_template_sanitize_settings', $clean, $settings, $stored );
 	}
 
 	/**

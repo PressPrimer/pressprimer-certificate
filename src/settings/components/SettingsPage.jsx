@@ -28,6 +28,7 @@ import {
 	ShareAltOutlined,
 	TeamOutlined,
 	SafetyCertificateOutlined,
+	PrinterOutlined,
 } from '@ant-design/icons';
 
 import GeneralTab from './GeneralTab';
@@ -52,6 +53,8 @@ const ADDON_ICONS = {
 	directory: <TeamOutlined />,
 	// Enterprise Open Badges (2.1).
 	'open-badges': <SafetyCertificateOutlined />,
+	// School printed certificates (2.2).
+	print: <PrinterOutlined />,
 	default: <SettingOutlined />,
 };
 

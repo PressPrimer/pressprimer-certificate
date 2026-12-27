@@ -422,4 +422,67 @@ test.describe( 'addon seams', () => {
 			)
 		);
 	} );
+
+	test( 'award sections keep their order however the addons load', async ( {
+		page,
+	} ) => {
+		await boot( page );
+
+		// Before the Award tab opens there is nowhere to put a section.
+		expect(
+			await page.evaluate( () =>
+				( window as any ).ppcert_designer_api.awardSection( 'x', 1 )
+			)
+		).toBeNull();
+
+		await page.getByRole( 'tab', { name: 'Award' } ).click();
+		await expect(
+			page.locator( '#ppcert-designer-award-extension' )
+		).toHaveCount( 1 );
+
+		const order = await page.evaluate( () => {
+			const slot = document.getElementById(
+				'ppcert-designer-award-extension'
+			) as HTMLElement;
+			const api = ( window as any ).ppcert_designer_api;
+			const plain = ( name: string ) => {
+				const host = document.createElement( 'div' );
+				host.textContent = name;
+				slot.appendChild( host );
+			};
+			const section = ( name: string, position?: number ) => {
+				api.awardSection( name, position ).textContent = name;
+			};
+
+			// 2.1 addons append plain hosts; 2.2 sections arrive in
+			// between, print before approval, one with no usable position.
+			plain( 'reminders' );
+			section( 'print', 20 );
+			section( 'late', 999 );
+			plain( 'badge' );
+			section( 'approval', 10 );
+			section( 'also-20', 20 );
+			section( 'none' );
+
+			const again = api.awardSection( 'print', 1 ) === slot.children[ 1 ];
+
+			return {
+				again,
+				names: Array.from( slot.children ).map(
+					( child ) => child.textContent
+				),
+			};
+		} );
+
+		expect( order.again ).toBe( true );
+		expect( order.names ).toEqual( [
+			'approval',
+			'print',
+			'also-20',
+			'late',
+			'none',
+			'reminders',
+			'badge',
+		] );
+	} );
 } );

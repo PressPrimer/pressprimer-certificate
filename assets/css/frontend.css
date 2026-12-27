@@ -577,6 +577,15 @@
 	flex-wrap: wrap;
 }
 
+/* Addon sections (2.2): "before" ones come first, "after" ones last. */
+.ppcert-my-certificates__section--before {
+	margin-bottom: var(--ppcert-space-xl);
+}
+
+.ppcert-my-certificates__section--after {
+	margin-top: var(--ppcert-space-xl);
+}
+
 .ppcert-my-certificates__pagination {
 	margin-top: var(--ppcert-space-lg);
 	display: flex;

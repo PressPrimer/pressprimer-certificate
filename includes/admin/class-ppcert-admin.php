@@ -412,6 +412,62 @@ class PressPrimer_Certificate_Admin {
 	}
 
 	/**
+	 * A count badge for an addon's menu label
+	 *
+	 * Owns its styling, like PressPrimer Assignment's grading badge:
+	 * WordPress 7.0 drops the core bubble's background on hover. The
+	 * style loads on every admin page, but only when a badge is used.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int $count How many are waiting.
+	 * @return string Markup to append to the menu label; '' for zero.
+	 */
+	public static function menu_count_badge( $count ) {
+		$count = (int) $count;
+
+		if ( $count < 1 ) {
+			return '';
+		}
+
+		if ( ! has_filter( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_menu_badge_style' ] ) ) {
+			add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_menu_badge_style' ] );
+		}
+
+		return ' <span class="ppcert-menu-counter">' . esc_html( number_format_i18n( $count ) ) . '</span>';
+	}
+
+	/**
+	 * Style the menu count badge
+	 *
+	 * @since 2.2.0
+	 */
+	public static function enqueue_menu_badge_style() {
+		wp_register_style( 'ppcert-menu-counter', false, [], PPCERT_VERSION );
+		wp_enqueue_style( 'ppcert-menu-counter' );
+
+		// Static literal CSS only.
+		wp_add_inline_style(
+			'ppcert-menu-counter',
+			'#adminmenu .ppcert-menu-counter {'
+			. 'display: inline-block;'
+			. 'vertical-align: top;'
+			. 'box-sizing: border-box;'
+			. 'margin: 1px 0 -1px 4px;'
+			. 'padding: 0 6px;'
+			. 'min-width: 18px;'
+			. 'height: 18px;'
+			. 'border-radius: 9px;'
+			. 'background-color: #2271b1;'
+			. 'color: #fff;'
+			. 'font-size: 11px;'
+			. 'line-height: 18px;'
+			. 'text-align: center;'
+			. '}'
+		);
+	}
+
+	/**
 	 * Announce the core menu to addons
 	 *
 	 * Runs on admin_menu at priority 25, after Dashboard and Templates
