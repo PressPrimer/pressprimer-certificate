@@ -74,6 +74,7 @@ class PressPrimer_Certificate_Schema {
 			'ppcert_audit',
 			'ppcert_approvals',
 			'ppcert_uploads',
+			'ppcert_orders',
 		];
 	}
 
@@ -105,6 +106,7 @@ class PressPrimer_Certificate_Schema {
 			$wpdb->prefix . 'ppcert_audit'           => self::get_audit_table( $charset_collate ),
 			$wpdb->prefix . 'ppcert_approvals'       => self::get_approvals_table( $charset_collate ),
 			$wpdb->prefix . 'ppcert_uploads'         => self::get_uploads_table( $charset_collate ),
+			$wpdb->prefix . 'ppcert_orders'          => self::get_orders_table( $charset_collate ),
 		];
 	}
 
@@ -528,6 +530,61 @@ class PressPrimer_Certificate_Schema {
 			PRIMARY KEY  (id),
 			UNIQUE KEY file_key (file_key),
 			KEY user_id (user_id)
+		) $charset_collate;\n";
+	}
+
+	/**
+	 * Get print orders table schema (School writes it)
+	 *
+	 * One row per printed copy, for any printing company. The unique
+	 * origin_key is what stops one request from being printed twice, so
+	 * a writer inserts first and acts only if the insert worked.
+	 * recipient_email is set for one-off recipients, who have no account.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $charset_collate Character set and collation.
+	 * @return string SQL for print orders table.
+	 */
+	private static function get_orders_table( $charset_collate ) {
+		global $wpdb;
+
+		return "CREATE TABLE {$wpdb->prefix}ppcert_orders (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			origin VARCHAR(20) NOT NULL,
+			origin_key VARCHAR(64) NOT NULL,
+			certificate_id BIGINT UNSIGNED DEFAULT NULL,
+			template_id BIGINT UNSIGNED NOT NULL,
+			user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			recipient_email VARCHAR(190) DEFAULT NULL,
+			provider VARCHAR(20) NOT NULL,
+			mode VARCHAR(20) NOT NULL DEFAULT 'test',
+			product VARCHAR(100) NOT NULL DEFAULT '',
+			status VARCHAR(30) NOT NULL DEFAULT 'waiting',
+			status_reason VARCHAR(190) DEFAULT NULL,
+			address_json LONGTEXT DEFAULT NULL,
+			provider_order_id VARCHAR(100) DEFAULT NULL,
+			provider_asset_id VARCHAR(100) DEFAULT NULL,
+			cost DECIMAL(10,2) DEFAULT NULL,
+			currency CHAR(3) DEFAULT NULL,
+			tracking_json LONGTEXT DEFAULT NULL,
+			attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+			next_run_at DATETIME DEFAULT NULL,
+			last_error TEXT DEFAULT NULL,
+			created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			submitted_at DATETIME DEFAULT NULL,
+			finished_at DATETIME DEFAULT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY origin_key (origin_key),
+			KEY status_next_run (status,next_run_at),
+			KEY certificate_id (certificate_id),
+			KEY template_id (template_id),
+			KEY user_id (user_id),
+			KEY recipient_email (recipient_email),
+			KEY provider_order_id (provider_order_id),
+			KEY mode_submitted (mode,submitted_at)
 		) $charset_collate;\n";
 	}
 

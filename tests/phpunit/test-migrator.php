@@ -163,12 +163,12 @@ class Test_Migrator extends TestCase {
 		$this->assertContains( 'recipient_email', $this->wpdb->table_columns( 'wp_ppcert_certificates' ) );
 		$this->assertContains( 'settings_json', $this->wpdb->table_columns( 'wp_ppcert_issuers' ) );
 		$this->assertSame( PPCERT_DB_VERSION, get_option( 'ppcert_db_version' ) );
-		$this->assertSame( '2.2.0', PPCERT_DB_VERSION );
+		$this->assertSame( '2.2.1', PPCERT_DB_VERSION );
 	}
 
 	/**
 	 * A site already at the head version whose head-step targets fail
-	 * verification (here: the uploads table is missing) heals on the next
+	 * verification (here: the print orders table is missing) heals on the next
 	 * day's load: the step re-runs, the table is created, the version is
 	 * untouched. A
 	 * healthy head site runs no migration callback.
@@ -180,17 +180,17 @@ class Test_Migrator extends TestCase {
 		$this->assertSame( PPCERT_DB_VERSION, get_option( 'ppcert_db_version' ) );
 
 		// Simulate the broken site: at the head version without the table.
-		$this->wpdb->drop_table( 'wp_ppcert_uploads' );
+		$this->wpdb->drop_table( 'wp_ppcert_orders' );
 
 		// Verified today: no re-check yet (one verification per day).
 		PressPrimer_Certificate_Migrator::maybe_migrate();
-		$this->assertEmpty( $this->wpdb->table_columns( 'wp_ppcert_uploads' ), 'A same-day load trusts the daily verification' );
+		$this->assertEmpty( $this->wpdb->table_columns( 'wp_ppcert_orders' ), 'A same-day load trusts the daily verification' );
 
 		// The next day.
 		ppcert_tests_reset_transients();
 		PressPrimer_Certificate_Migrator::maybe_migrate();
 
-		$this->assertContains( 'file_key', $this->wpdb->table_columns( 'wp_ppcert_uploads' ), 'The head step re-ran and created the table' );
+		$this->assertContains( 'origin_key', $this->wpdb->table_columns( 'wp_ppcert_orders' ), 'The head step re-ran and created the table' );
 		$this->assertSame( PPCERT_DB_VERSION, get_option( 'ppcert_db_version' ), 'Healing never changes the stored version' );
 	}
 
@@ -369,13 +369,13 @@ class Test_Migrator extends TestCase {
 	}
 
 	/**
-	 * The 2.1.0-to-2.2.0 upgrade on a populated fixture: the approvals
-	 * and uploads tables appear, every existing table keeps its columns
+	 * The upgrade from 2.1.0 on a populated fixture: the approvals,
+	 * uploads, and print orders tables appear, every existing table keeps its columns
 	 * and rows, and the result matches a fresh install.
 	 *
 	 * @return void
 	 */
-	public function test_upgrade_from_2_1_adds_two_tables_only() {
+	public function test_upgrade_from_2_1_adds_new_tables_only() {
 		PressPrimer_Certificate_Migrator::maybe_migrate();
 		$fresh = $this->schema_snapshot();
 
@@ -411,7 +411,10 @@ class Test_Migrator extends TestCase {
 			'A reserved ID is stored exactly as a certificate stores it'
 		);
 
-		unset( $before['ppcert_approvals'], $before['ppcert_uploads'], $after['ppcert_approvals'], $after['ppcert_uploads'] );
+		foreach ( [ 'ppcert_approvals', 'ppcert_uploads', 'ppcert_orders' ] as $table ) {
+			unset( $before[ $table ], $after[ $table ] );
+		}
+
 		$this->assertSame( $before, $after, 'No existing table changes' );
 	}
 
@@ -433,6 +436,27 @@ class Test_Migrator extends TestCase {
 		PressPrimer_Certificate_Migrator::maybe_migrate();
 		$this->assertSame( PPCERT_DB_VERSION, get_option( 'ppcert_db_version' ) );
 		$this->assertContains( 'file_key', $this->wpdb->table_columns( 'wp_ppcert_uploads' ) );
+	}
+
+	/**
+	 * Print orders have a step of their own: when it fails, the site
+	 * stays at 2.2.0 with its other tables, and the next load finishes.
+	 *
+	 * @return void
+	 */
+	public function test_print_orders_step_stands_alone() {
+		dbDelta( (string) file_get_contents( __DIR__ . '/fixtures/schema-2.1.0.sql' ) );
+		update_option( 'ppcert_db_version', '2.1.0' );
+
+		$GLOBALS['ppcert_test_dbdelta_skip_tables'] = [ 'wp_ppcert_orders' ];
+		PressPrimer_Certificate_Migrator::maybe_migrate();
+		$this->assertSame( '2.2.0', get_option( 'ppcert_db_version' ) );
+		$this->assertContains( 'pending_key', $this->wpdb->table_columns( 'wp_ppcert_approvals' ) );
+
+		unset( $GLOBALS['ppcert_test_dbdelta_skip_tables'] );
+		PressPrimer_Certificate_Migrator::maybe_migrate();
+		$this->assertSame( '2.2.1', get_option( 'ppcert_db_version' ) );
+		$this->assertContains( 'origin_key', $this->schema_snapshot()['ppcert_orders']['indexes'] );
 	}
 
 	/**
@@ -608,21 +632,21 @@ class Test_Migrator extends TestCase {
 	public function test_head_heal_respects_the_lock() {
 		PressPrimer_Certificate_Migrator::maybe_migrate();
 
-		$this->wpdb->drop_table( 'wp_ppcert_uploads' );
+		$this->wpdb->drop_table( 'wp_ppcert_orders' );
 		ppcert_tests_reset_transients();
 
 		$GLOBALS['ppcert_test_options']['ppcert_migration_lock'] = (string) time();
 
 		PressPrimer_Certificate_Migrator::maybe_migrate();
 
-		$this->assertEmpty( $this->wpdb->table_columns( 'wp_ppcert_uploads' ) );
+		$this->assertEmpty( $this->wpdb->table_columns( 'wp_ppcert_orders' ) );
 		$this->assertFalse( get_transient( 'ppcert_db_head_verified' ), 'The daily check is not stamped while the step is unhealed' );
 
 		unset( $GLOBALS['ppcert_test_options']['ppcert_migration_lock'] );
 
 		PressPrimer_Certificate_Migrator::maybe_migrate();
 
-		$this->assertContains( 'file_key', $this->wpdb->table_columns( 'wp_ppcert_uploads' ) );
+		$this->assertContains( 'origin_key', $this->wpdb->table_columns( 'wp_ppcert_orders' ) );
 		$this->assertSame( PPCERT_DB_VERSION, get_option( 'ppcert_db_version' ) );
 		$this->assertArrayNotHasKey( 'ppcert_migration_lock', $GLOBALS['ppcert_test_options'] );
 	}

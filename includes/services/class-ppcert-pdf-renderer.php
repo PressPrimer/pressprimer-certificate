@@ -39,6 +39,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PressPrimer_Certificate_PDF_Renderer {
 
 	/**
+	 * Longest side of a print image, in pixels (A3 at 900 DPI)
+	 *
+	 * @since 2.2.0
+	 * @var int
+	 */
+	const MAX_IMAGE_SIDE = 15000;
+
+	/**
 	 * Render warnings collected during the last render
 	 *
 	 * Callers note these in issuance/preview event meta.
@@ -303,25 +311,16 @@ class PressPrimer_Certificate_PDF_Renderer {
 			);
 		}
 
-		$template = PressPrimer_Certificate_Template::get( (int) $certificate->template_id );
-		$merge    = is_array( $certificate->merge_data ) ? $certificate->merge_data : [];
-
 		$renderer = new self();
 
 		$path = $renderer->render_pdf(
 			$certificate->layout_snapshot,
-			$merge,
-			[
-				'context'        => in_array( $context, [ 'download', 'email', 'preview' ], true ) ? $context : 'download',
-				'certificate_id' => (int) $certificate->id,
-				'credential_id'  => (string) $certificate->credential_id,
-				'title'          => PressPrimer_Certificate_Certificate::display_title(
-					$certificate,
-					$template ? (string) $template->title : ''
-				),
-				'recipient_name' => PressPrimer_Certificate_Certificate::recipient_name( $certificate ),
-				'variant'        => isset( $args['variant'] ) ? sanitize_key( (string) $args['variant'] ) : '',
-			]
+			is_array( $certificate->merge_data ) ? $certificate->merge_data : [],
+			self::certificate_args(
+				$certificate,
+				in_array( $context, [ 'download', 'email', 'preview' ], true ) ? $context : 'download',
+				isset( $args['variant'] ) ? sanitize_key( (string) $args['variant'] ) : ''
+			)
 		);
 
 		if ( is_wp_error( $path ) ) {
@@ -358,6 +357,290 @@ class PressPrimer_Certificate_PDF_Renderer {
 		);
 
 		return $friendly;
+	}
+
+	/**
+	 * Render arguments for an issued certificate
+	 *
+	 * @since 2.2.0 Split from render_certificate().
+	 *
+	 * @param object $certificate Hydrated certificate row.
+	 * @param string $context     Render context.
+	 * @param string $variant     Addon render variant, or ''.
+	 * @return array
+	 */
+	private static function certificate_args( $certificate, $context, $variant = '' ) {
+		$template = PressPrimer_Certificate_Template::get( (int) $certificate->template_id );
+
+		return [
+			'context'        => $context,
+			'certificate_id' => (int) $certificate->id,
+			'credential_id'  => (string) $certificate->credential_id,
+			'title'          => PressPrimer_Certificate_Certificate::display_title(
+				$certificate,
+				$template ? (string) $template->title : ''
+			),
+			'recipient_name' => PressPrimer_Certificate_Certificate::recipient_name( $certificate ),
+			'variant'        => $variant,
+		];
+	}
+
+	/**
+	 * Render an issued certificate as an image for printing (Feature
+	 * 2.2-004 FR-010)
+	 *
+	 * Page 1, front side, from the certificate's own snapshot. The image
+	 * is the largest that fits the given size without changing the
+	 * certificate's shape; a size given the other way around (portrait
+	 * for a landscape certificate) is turned to match. Memory is checked
+	 * before anything large is made, so a server that is too small gets
+	 * an error it can report instead of a dead page.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int   $certificate_id Certificate row id.
+	 * @param array $args {
+	 *     @type int    $width   Most pixels across. With no width or height,
+	 *     @type int    $height  or down, the size comes from `dpi`.
+	 *     @type int    $dpi     Pixels per inch at the page's real size
+	 *                           (36 to 1200). Default 300.
+	 *     @type string $format  'png' (default) or 'jpg'.
+	 *     @type int    $quality JPG quality, 60 to 100. Default 95.
+	 *     @type bool   $strict  Fail when anything is missing or cut off (an
+	 *                           image, a font, the QR code, long text)
+	 *                           instead of leaving it out. For orders that
+	 *                           cost money.
+	 * }
+	 * @return string|WP_Error Absolute path to a temp file the caller owns.
+	 */
+	public static function render_certificate_image( $certificate_id, array $args = [] ) {
+		$certificate = PressPrimer_Certificate_Certificate::get( absint( $certificate_id ) );
+
+		if ( ! $certificate || ! is_array( $certificate->layout_snapshot ) ) {
+			return new WP_Error(
+				'ppcert_invalid_certificate',
+				__( 'Certificate not found.', 'pressprimer-certificate' )
+			);
+		}
+
+		if ( 'revoked' === PressPrimer_Certificate_Certificate::effective_status( $certificate ) ) {
+			return new WP_Error(
+				'ppcert_certificate_revoked',
+				__( 'This certificate has been revoked, so it can\'t be printed.', 'pressprimer-certificate' )
+			);
+		}
+
+		$renderer = new self();
+
+		return $renderer->render_image(
+			$certificate->layout_snapshot,
+			is_array( $certificate->merge_data ) ? $certificate->merge_data : [],
+			self::certificate_args( $certificate, 'print' ),
+			$args
+		);
+	}
+
+	/**
+	 * Render page 1 of a layout at an exact pixel size
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param array $layout     Layout document.
+	 * @param array $merge_data Resolved merge data.
+	 * @param array $args       Render arguments.
+	 * @param array $image      Size, format, quality, and strict (see
+	 *                          render_certificate_image()).
+	 * @return string|WP_Error Temp file path.
+	 */
+	private function render_image( array $layout, array $merge_data, array $args, array $image ) {
+		$layout    = $this->render_layout( $layout, $merge_data, $args );
+		$structure = $this->verify_structure( $layout );
+
+		if ( is_wp_error( $structure ) ) {
+			return $structure;
+		}
+
+		$target = self::image_target( $layout['page'], $image );
+
+		if ( is_wp_error( $target ) ) {
+			return $target;
+		}
+
+		$pages    = PressPrimer_Certificate_Layout_Validator::layout_pages( $layout );
+		$elements = $pages[0];
+		$path     = null;
+
+		if ( extension_loaded( 'imagick' ) ) {
+			// Imagick keeps the finished image outside PHP's memory; only
+			// the PDF's own pictures count here.
+			$memory = self::check_image_memory( $layout, $elements, null );
+
+			if ( is_wp_error( $memory ) ) {
+				return $memory;
+			}
+
+			$pdf_path = $this->render_document( $layout, $merge_data, $args );
+
+			if ( is_wp_error( $pdf_path ) ) {
+				return $pdf_path;
+			}
+
+			$path = $this->imagick_raster( $pdf_path, $target['dpi'], 1, $target );
+			wp_delete_file( $pdf_path );
+		}
+
+		if ( null === $path ) {
+			$memory = self::check_image_memory( $layout, $elements, $target );
+
+			if ( is_wp_error( $memory ) ) {
+				return $memory;
+			}
+
+			$this->warnings = [];
+
+			$path = $this->gd_rasterize( $layout, $merge_data, $args, $target['dpi'], $elements, $target );
+			$this->cleanup_temp_files();
+		}
+
+		if ( is_wp_error( $path ) ) {
+			return $path;
+		}
+
+		// A style the family never had is drawn the same way everywhere,
+		// so it is the one warning that isn't a fault in the print.
+		$faults = array_filter(
+			$this->warnings,
+			static function ( $warning ) {
+				return ! isset( $warning['warning'] ) || 'font_variant_fallback' !== $warning['warning'];
+			}
+		);
+
+		if ( ! empty( $image['strict'] ) && ! empty( $faults ) ) {
+			wp_delete_file( $path );
+
+			return new WP_Error(
+				'ppcert_image_incomplete',
+				__( 'Part of the certificate could not be drawn: an image or font is missing, or text does not fit. Open its PDF to see what is affected.', 'pressprimer-certificate' ),
+				[ 'warnings' => array_values( $faults ) ]
+			);
+		}
+
+		return $path;
+	}
+
+	/**
+	 * Work out an image's exact size and format
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param array $page  Layout page (width and height in points).
+	 * @param array $image Requested size, format, and quality.
+	 * @return array|WP_Error { width, height, dpi, format, quality }
+	 */
+	private static function image_target( array $page, array $image ) {
+		$page_w = (float) $page['width'];
+		$page_h = (float) $page['height'];
+		$width  = isset( $image['width'] ) ? absint( $image['width'] ) : 0;
+		$height = isset( $image['height'] ) ? absint( $image['height'] ) : 0;
+
+		if ( $width > 0 && $height > 0 && ( $width - $height ) * ( $page_w - $page_h ) < 0 ) {
+			list( $width, $height ) = [ $height, $width ];
+		}
+
+		if ( $width > 0 || $height > 0 ) {
+			$scale = min(
+				$width > 0 ? $width / $page_w : INF,
+				$height > 0 ? $height / $page_h : INF
+			);
+		} else {
+			$dpi   = isset( $image['dpi'] ) ? absint( $image['dpi'] ) : 300;
+			$scale = min( 1200, max( 36, $dpi ) ) / 72;
+		}
+
+		$target = [
+			'width'   => (int) round( $page_w * $scale ),
+			'height'  => (int) round( $page_h * $scale ),
+			'dpi'     => $scale * 72,
+			'format'  => isset( $image['format'] ) && in_array( $image['format'], [ 'jpg', 'jpeg' ], true ) ? 'jpg' : 'png',
+			'quality' => isset( $image['quality'] ) ? min( 100, max( 60, absint( $image['quality'] ) ) ) : 95,
+		];
+
+		if ( min( $target['width'], $target['height'] ) < 1 || max( $target['width'], $target['height'] ) > self::MAX_IMAGE_SIDE ) {
+			return new WP_Error(
+				'ppcert_invalid_image_size',
+				__( 'That image size is not supported.', 'pressprimer-certificate' )
+			);
+		}
+
+		return $target;
+	}
+
+	/**
+	 * Check that an image fits in PHP's memory before making it
+	 *
+	 * GD holds 4 bytes a pixel, plus the largest picture on the page
+	 * while it is drawn, or a second copy of the page while a PNG is
+	 * written, whichever is bigger.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param array      $layout   Layout document.
+	 * @param array      $elements Page 1's elements.
+	 * @param array|null $target   Image target; null when PHP doesn't hold
+	 *                             the finished image.
+	 * @return true|WP_Error
+	 */
+	private static function check_image_memory( array $layout, array $elements, $target ) {
+		$ids     = [ isset( $layout['background']['attachment_id'] ) ? absint( $layout['background']['attachment_id'] ) : 0 ];
+		$picture = 0;
+
+		foreach ( $elements as $element ) {
+			if ( isset( $element['props']['attachment_id'] ) ) {
+				$ids[] = absint( $element['props']['attachment_id'] );
+			}
+		}
+
+		foreach ( array_filter( array_unique( $ids ) ) as $id ) {
+			$file = get_attached_file( $id );
+			$info = $file && file_exists( $file ) ? @getimagesize( $file ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Non-image files return false and are skipped, as when drawing.
+
+			if ( $info ) {
+				// Every decoder but JPEG's holds the picture twice.
+				$picture = max( $picture, $info[0] * $info[1] * ( 'image/jpeg' === $info['mime'] ? 4 : 8 ) );
+			}
+		}
+
+		$needed = $picture;
+
+		if ( null !== $target ) {
+			$pixels = $target['width'] * $target['height'];
+			$needed = ( $pixels * 4 ) + max( $picture, 'png' === $target['format'] ? $pixels * 4 : 0 );
+		}
+
+		// Room for row tables, fonts, and everything else a page needs.
+		$needed = (int) ( $needed * 1.05 ) + ( 12 * MB_IN_BYTES );
+
+		wp_raise_memory_limit( 'image' );
+
+		$limit = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+
+		if ( $limit <= 0 || $needed <= $limit - memory_get_usage() ) {
+			return true;
+		}
+
+		return new WP_Error(
+			'ppcert_image_memory',
+			sprintf(
+				/* translators: 1: memory needed, e.g. "160 MB", 2: the server's limit, e.g. "128 MB" */
+				__( 'This server doesn\'t have enough memory to make this image. It needs about %1$s, and PHP\'s limit is %2$s.', 'pressprimer-certificate' ),
+				size_format( $needed + memory_get_usage() ),
+				size_format( $limit )
+			),
+			[
+				'needed' => $needed + memory_get_usage(),
+				'limit'  => $limit,
+			]
+		);
 	}
 
 	/**
@@ -1383,7 +1666,9 @@ class PressPrimer_Certificate_PDF_Renderer {
 					break;
 				}
 
-				$radius = (float) $props['radius'];
+				// Half the shorter side at most, as on the canvas: TCPDF
+				// draws a larger radius as a broken shape (2.2).
+				$radius = min( (float) $props['radius'], $w / 2, $h / 2 );
 
 				if ( $radius > 0 ) {
 					$pdf->RoundedRect( $x, $y, $w, $h, $radius, '1111', $style );
@@ -1477,20 +1762,34 @@ class PressPrimer_Certificate_PDF_Renderer {
 	 *
 	 * @since 1.0.0
 	 * @since 2.0.0 Accepts the 1-based page number (v3 multi-page).
+	 * @since 2.2.0 Accepts an image target.
 	 *
-	 * @param string $pdf_path PDF file path.
-	 * @param int    $dpi      Target resolution.
-	 * @param int    $page     1-based page number. Default 1.
-	 * @return string|null PNG temp path, or null when Imagick cannot read PDFs.
+	 * @param string     $pdf_path PDF file path.
+	 * @param float      $dpi      Target resolution.
+	 * @param int        $page     1-based page number. Default 1.
+	 * @param array|null $target   Exact size and format (image_target());
+	 *                             null writes a PNG at the resolution.
+	 * @return string|null Temp path, or null when Imagick cannot read PDFs.
 	 */
-	private function imagick_raster( $pdf_path, $dpi, $page = 1 ) {
+	private function imagick_raster( $pdf_path, $dpi, $page = 1, $target = null ) {
 		try {
 			$imagick = new \Imagick();
 			$imagick->setResolution( $dpi, $dpi );
 			$imagick->readImage( $pdf_path . '[' . ( max( 1, (int) $page ) - 1 ) . ']' );
 			$imagick->setImageBackgroundColor( '#ffffff' );
 			$imagick->setImageAlphaChannel( \Imagick::ALPHACHANNEL_REMOVE );
-			$imagick->setImageFormat( 'png24' );
+
+			if ( null !== $target && ( $imagick->getImageWidth() !== $target['width'] || $imagick->getImageHeight() !== $target['height'] ) ) {
+				// Ghostscript rounds the page up or down by a pixel.
+				$imagick->resizeImage( $target['width'], $target['height'], \Imagick::FILTER_LANCZOS, 1 );
+			}
+
+			if ( null !== $target && 'jpg' === $target['format'] ) {
+				$imagick->setImageFormat( 'jpeg' );
+				$imagick->setImageCompressionQuality( $target['quality'] );
+			} else {
+				$imagick->setImageFormat( 'png24' );
+			}
 
 			self::load_file_api();
 
@@ -1500,7 +1799,22 @@ class PressPrimer_Certificate_PDF_Renderer {
 				return null;
 			}
 
-			$imagick->writeImage( $png_path );
+			if ( null === $target ) {
+				$imagick->writeImage( $png_path );
+			} else {
+				$imagick->setImageUnits( \Imagick::RESOLUTION_PIXELSPERINCH );
+				$imagick->setImageResolution( $dpi, $dpi );
+
+				// The temp file's name has no image extension, so the
+				// format is named here.
+				$written = $imagick->writeImage( ( 'jpg' === $target['format'] ? 'jpeg:' : 'png24:' ) . $png_path );
+
+				if ( ! $written || ! filesize( $png_path ) ) {
+					wp_delete_file( $png_path );
+					$png_path = null;
+				}
+			}
+
 			$imagick->clear();
 
 			return $png_path;
@@ -1514,16 +1828,19 @@ class PressPrimer_Certificate_PDF_Renderer {
 	 *
 	 * @since 1.0.0
 	 * @since 2.0.0 Accepts the page's element array (v3 multi-page).
+	 * @since 2.2.0 Accepts an image target.
 	 *
 	 * @param array      $layout     Layout document.
 	 * @param array      $merge_data Resolved merge data.
 	 * @param array      $args       Render arguments.
-	 * @param int        $dpi        Target resolution.
+	 * @param float      $dpi        Target resolution.
 	 * @param array|null $elements   The page's elements; null renders the
 	 *                               document's first page.
-	 * @return string|WP_Error PNG temp path.
+	 * @param array|null $target     Exact size and format (image_target());
+	 *                               null writes a PNG at the resolution.
+	 * @return string|WP_Error Temp path.
 	 */
-	private function gd_rasterize( $layout, $merge_data, $args, $dpi, $elements = null ) {
+	private function gd_rasterize( $layout, $merge_data, $args, $dpi, $elements = null, $target = null ) {
 		// Hosts without Imagick land here from front-end requests (the
 		// certificate page's preview, Educator's social image, Enterprise's
 		// badge image), which never load wp_tempnam() (2.1 fix: the page
@@ -1655,9 +1972,28 @@ class PressPrimer_Certificate_PDF_Renderer {
 			);
 		}
 
-		imagepng( $canvas, $png_path );
+		if ( null === $target ) {
+			$written = imagepng( $canvas, $png_path );
+		} else {
+			// Stored with its resolution, so it prints at its real size.
+			imageresolution( $canvas, (int) round( $dpi ), (int) round( $dpi ) );
+
+			$written = 'jpg' === $target['format']
+				? imagejpeg( $canvas, $png_path, $target['quality'] )
+				: imagepng( $canvas, $png_path );
+		}
+
 		if ( PHP_VERSION_ID < 80000 ) {
 			imagedestroy( $canvas ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated, PHPCompatibility.FunctionUse.RemovedFunctions.imagedestroyDeprecated -- Guarded: needed on PHP 7.x, no-op 8.0+, deprecated 8.5.
+		}
+
+		if ( null !== $target && ! $written ) {
+			wp_delete_file( $png_path );
+
+			return new WP_Error(
+				'ppcert_raster_failed',
+				__( 'The image could not be saved. The server may be out of disk space.', 'pressprimer-certificate' )
+			);
 		}
 
 		return $png_path;
@@ -1901,6 +2237,14 @@ class PressPrimer_Certificate_PDF_Renderer {
 			return;
 		}
 
+		if ( $opacity < 1 ) {
+			// Fade the picture itself, so its own transparent parts stay
+			// transparent (2.2; until then GD drew it at full strength).
+			imagepalettetotruecolor( $source );
+			imagealphablending( $source, false );
+			imagefilter( $source, IMG_FILTER_COLORIZE, 0, 0, 0, (int) round( 127 * ( 1 - max( 0, $opacity ) ) ) );
+		}
+
 		$iw = (float) $info[0];
 		$ih = (float) $info[1];
 
@@ -1929,13 +2273,6 @@ class PressPrimer_Certificate_PDF_Renderer {
 				(int) $iw,
 				(int) $ih
 			);
-		}
-
-		// Opacity below 1 is approximated in the GD path (imagecopymerge
-		// composites without alpha nuance); the PDF path applies exact
-		// alpha. Parity-sensitive designs keep opacity at 1.
-		if ( $opacity < 1 ) {
-			$this->warn( $element_id, 'gd_opacity_approximate' );
 		}
 
 		if ( PHP_VERSION_ID < 80000 ) {
@@ -1993,15 +2330,26 @@ class PressPrimer_Certificate_PDF_Renderer {
 					imagefilledellipse( $canvas, (int) round( $x + ( $w / 2 ) ), (int) round( $y + ( $h / 2 ) ), (int) round( $w ), (int) round( $h ), $fill_color );
 				}
 				if ( $has_stroke ) {
-					imageellipse( $canvas, (int) round( $x + ( $w / 2 ) ), (int) round( $y + ( $h / 2 ) ), (int) round( $w ), (int) round( $h ), $stroke_color );
+					// imageellipse() ignores the line thickness (2.2).
+					$this->gd_outline( $canvas, $x, $y, $w, $h, null, max( 1, $stroke_px ), $stroke_color );
 				}
 				break;
 
 			case 'rect':
 			default:
-				// Corner radius approximates as square in the GD path for
-				// radii below a module of practical visibility; larger
-				// radii draw arc corners.
+				$radius = min( (float) $props['radius'] * $scale, $w / 2, $h / 2 );
+
+				if ( $radius >= 1 ) {
+					// Rounded corners (2.2; square until then).
+					if ( $has_fill ) {
+						self::gd_polygon( $canvas, self::rounded_points( $x, $y, $w, $h, $radius ), $fill_color );
+					}
+					if ( $has_stroke ) {
+						$this->gd_outline( $canvas, $x, $y, $w, $h, $radius, max( 1, $stroke_px ), $stroke_color );
+					}
+					break;
+				}
+
 				if ( $has_fill ) {
 					imagefilledrectangle( $canvas, $x, $y, $x + $w, $y + $h, $fill_color );
 				}
@@ -2025,6 +2373,110 @@ class PressPrimer_Certificate_PDF_Renderer {
 		}
 
 		imagesetthickness( $canvas, 1 );
+	}
+
+	/**
+	 * GD: draw an ellipse or rounded rectangle's outline at its thickness
+	 *
+	 * One polygon around the outer edge and back along the inner one, with
+	 * the line centered on the shape's edge as in the PDF.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param resource|GdImage $canvas    GD canvas.
+	 * @param float            $x         Left, in pixels.
+	 * @param float            $y         Top.
+	 * @param float            $w         Width.
+	 * @param float            $h         Height.
+	 * @param float|null       $radius    Corner radius; null for an ellipse.
+	 * @param int              $thickness Line thickness.
+	 * @param int              $color     Color.
+	 */
+	private function gd_outline( $canvas, $x, $y, $w, $h, $radius, $thickness, $color ) {
+		// The same pixels as the square outline: GD fills both edges of a
+		// polygon, so the inner edge steps in by one.
+		$out    = (int) floor( $thickness / 2 );
+		$in     = $thickness - $out - 1;
+		$half   = $thickness / 2;
+		$outer  = self::rounded_points( $x - $out, $y - $out, $w + $out + $in, $h + $out + $in, null === $radius ? null : $radius + $half );
+		$hole_w = $w - $out - $in;
+		$hole_h = $h - $out - $in;
+
+		if ( $hole_w < 1 || $hole_h < 1 ) {
+			self::gd_polygon( $canvas, $outer, $color );
+			return;
+		}
+
+		$inner = self::rounded_points( $x + $in, $y + $in, $hole_w, $hole_h, null === $radius ? null : max( 0, $radius - $half ) );
+
+		self::gd_polygon(
+			$canvas,
+			array_merge( $outer, [ $outer[0] ], [ $inner[0] ], array_reverse( $inner ) ),
+			$color
+		);
+	}
+
+	/**
+	 * Points along an ellipse or rounded rectangle
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param float      $x      Left.
+	 * @param float      $y      Top.
+	 * @param float      $w      Width.
+	 * @param float      $h      Height.
+	 * @param float|null $radius Corner radius; null for an ellipse.
+	 * @return array[] [ x, y ] pairs, clockwise from the right-hand side.
+	 */
+	private static function rounded_points( $x, $y, $w, $h, $radius ) {
+		$rx    = null === $radius ? $w / 2 : min( $radius, $w / 2, $h / 2 );
+		$ry    = null === $radius ? $h / 2 : $rx;
+		$steps = (int) min( 256, max( 8, ceil( max( $rx, $ry ) / 3 ) ) );
+
+		// Corner centers: bottom right, bottom left, top left, top right.
+		$centers = [
+			[ $x + $w - $rx, $y + $h - $ry ],
+			[ $x + $rx, $y + $h - $ry ],
+			[ $x + $rx, $y + $ry ],
+			[ $x + $w - $rx, $y + $ry ],
+		];
+		$points  = [];
+
+		foreach ( $centers as $quarter => $center ) {
+			for ( $step = 0; $step <= $steps; $step++ ) {
+				$angle    = ( $quarter + ( $step / $steps ) ) * M_PI / 2;
+				$points[] = [ $center[0] + ( $rx * cos( $angle ) ), $center[1] + ( $ry * sin( $angle ) ) ];
+			}
+		}
+
+		return $points;
+	}
+
+	/**
+	 * GD: fill a polygon
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param resource|GdImage $canvas GD canvas.
+	 * @param array[]          $points [ x, y ] pairs.
+	 * @param int              $color  Color.
+	 */
+	private static function gd_polygon( $canvas, array $points, $color ) {
+		$flat = [];
+
+		foreach ( $points as $point ) {
+			$flat[] = (int) round( $point[0] );
+			$flat[] = (int) round( $point[1] );
+		}
+
+		// GD draws a filled polygon's edges at the current line thickness.
+		imagesetthickness( $canvas, 1 );
+
+		if ( PHP_VERSION_ID < 80000 ) {
+			imagefilledpolygon( $canvas, $flat, count( $points ), $color ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctionParameters.imagefilledpolygon_num_pointsDeprecated -- Guarded: required on PHP 7.x, deprecated 8.1.
+		} else {
+			imagefilledpolygon( $canvas, $flat, $color ); // phpcs:ignore PHPCompatibility.FunctionUse.OptionalToRequiredFunctionParameters, PHPCompatibility.FunctionUse.RequiredToOptionalFunctionParameters -- Guarded: the point count is optional from 8.0.
+		}
 	}
 
 	/**

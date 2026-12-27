@@ -462,6 +462,20 @@ class PressPrimer_Certificate_Migrator {
 					],
 				],
 			],
+			// 2.2.1 (Feature 2.2-004 FR-002): the print orders table
+			// (School), in a step of its own. New table only.
+			[
+				'version'  => '2.2.1',
+				'callback' => [ __CLASS__, 'migrate_to_2_2_1' ],
+				'targets'  => [
+					'ppcert_orders' => [
+						'origin_key'      => 'varchar(64)',
+						'recipient_email' => 'varchar(190)',
+						'cost'            => 'decimal(10,2)',
+						'finished_at'     => 'datetime',
+					],
+				],
+			],
 		];
 	}
 
@@ -536,6 +550,20 @@ class PressPrimer_Certificate_Migrator {
 	 * @since 2.2.0
 	 */
 	public static function migrate_to_2_2_0() {
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta( PressPrimer_Certificate_Schema::get_schema() );
+	}
+
+	/**
+	 * Migration step 2.2.1: print orders table
+	 *
+	 * Runs dbDelta over the full schema, which creates the table. No data
+	 * changes. Idempotent.
+	 *
+	 * @since 2.2.0
+	 */
+	public static function migrate_to_2_2_1() {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( PressPrimer_Certificate_Schema::get_schema() );

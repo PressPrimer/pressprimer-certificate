@@ -31,7 +31,7 @@ if ( ! defined( 'PPCERT_VERSION' ) ) {
 // The migration chain's head, mirroring the production constant (the
 // migrator tests drive maybe_migrate() against it).
 if ( ! defined( 'PPCERT_DB_VERSION' ) ) {
-	define( 'PPCERT_DB_VERSION', '2.2.0' );
+	define( 'PPCERT_DB_VERSION', '2.2.1' );
 }
 
 // TCPDF font lookup roots in the plugin's converted-fonts directory,
@@ -249,6 +249,29 @@ if ( ! function_exists( 'wp_raise_memory_limit' ) ) {
 	function wp_raise_memory_limit( $context = 'admin' ) {
 		$GLOBALS['ppcert_test_memory_raises'][] = $context;
 		return false;
+	}
+}
+
+if ( ! defined( 'MB_IN_BYTES' ) ) {
+	define( 'MB_IN_BYTES', 1048576 );
+}
+
+if ( ! function_exists( 'wp_convert_hr_to_bytes' ) ) {
+	/**
+	 * Stub: a php.ini size in bytes.
+	 *
+	 * @param string $value Size, e.g. '128M'.
+	 * @return int
+	 */
+	function wp_convert_hr_to_bytes( $value ) {
+		$units = [
+			'k' => 1024,
+			'm' => 1048576,
+			'g' => 1073741824,
+		];
+		$unit  = strtolower( substr( trim( $value ), -1 ) );
+
+		return (int) $value * ( isset( $units[ $unit ] ) ? $units[ $unit ] : 1 );
 	}
 }
 

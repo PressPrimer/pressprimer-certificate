@@ -216,6 +216,7 @@ function ppcert_drop_tables() {
 		'ppcert_audit',
 		'ppcert_approvals',
 		'ppcert_uploads',
+		'ppcert_orders',
 	);
 
 	foreach ( $table_names as $table_name ) {

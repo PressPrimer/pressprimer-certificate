@@ -371,4 +371,119 @@ class Test_Addon_Records extends TestCase {
 		$this->assertSame( 0, PressPrimer_Certificate_Addon_Records::erase( 'nobody@example.test' )['items_removed'] );
 		$this->assertCount( 1, $this->wpdb->rows( 'wp_ppcert_approvals' ) );
 	}
+
+	/**
+	 * Seed a print order.
+	 *
+	 * @param array $overrides Column overrides.
+	 * @return int Row id.
+	 */
+	private function seed_order( array $overrides = [] ) {
+		static $seq = 0;
+		$seq++;
+
+		return $this->wpdb->seed_row(
+			'wp_ppcert_orders',
+			array_merge(
+				[
+					'origin'            => 'template',
+					'origin_key'        => 'key-' . $seq,
+					'certificate_id'    => 1,
+					'template_id'       => 1,
+					'user_id'           => 7,
+					'recipient_email'   => null,
+					'provider'          => 'prodigi',
+					'mode'              => 'live',
+					'product'           => 'Letter',
+					'status'            => 'waiting',
+					'status_reason'     => null,
+					'address_json'      => '{"name":"Dana Whitfield","city":"Halifax"}',
+					'provider_order_id' => null,
+					'provider_asset_id' => null,
+					'cost'              => null,
+					'currency'          => null,
+					'tracking_json'     => null,
+					'last_error'        => 'Internal: 422',
+					'created_by'        => 8,
+					'created_at'        => '2026-07-01 12:00:00',
+					'submitted_at'      => null,
+					'finished_at'       => null,
+				],
+				$overrides
+			)
+		);
+	}
+
+	/**
+	 * Print orders: exported with address and tracking; unsent ones are
+	 * deleted, sent ones keep only what was bought.
+	 *
+	 * @return void
+	 */
+	public function test_print_orders() {
+		$this->seed_order();
+		$this->seed_order( [ 'status' => 'cancelled' ] );
+		$sending = $this->seed_order( [ 'status' => 'sending' ] );
+		$shipped = $this->seed_order(
+			[
+				'status'            => 'shipped',
+				'provider_order_id' => 'ord_1',
+				'cost'              => '12.50',
+				'tracking_json'     => '[{"number":"CP123"}]',
+				'submitted_at'      => '2026-07-02 09:00:00',
+			]
+		);
+		$theirs  = $this->seed_order(
+			[
+				'user_id'    => 8,
+				'created_by' => 7,
+			]
+		);
+		$one_off = $this->seed_order(
+			[
+				'user_id'         => 0,
+				'recipient_email' => 'Lee@example.test',
+			]
+		);
+
+		$export = PressPrimer_Certificate_Addon_Records::export( 'dana@example.test' );
+		$this->assertCount( 4, $export['data'] );
+		$this->assertSame(
+			[
+				'Certificate'       => 'Completion Award',
+				'Product'           => 'Letter',
+				'Status'            => 'Shipped',
+				'Requested'         => '2026-07-01',
+				'Sent to printer'   => '2026-07-02',
+				'address.name'      => 'Dana Whitfield',
+				'address.city'      => 'Halifax',
+				'tracking.0.number' => 'CP123',
+			],
+			$this->pairs( $export['data'][3] )
+		);
+
+		$result = PressPrimer_Certificate_Addon_Records::erase( 'dana@example.test' );
+		$this->assertTrue( $result['done'] );
+		$this->assertSame( 0, $result['items_retained'] );
+		$this->assertCount( 1, $result['messages'], 'Told that the printing company has its own records' );
+
+		$rows = array_column( $this->wpdb->rows( 'wp_ppcert_orders' ), null, 'id' );
+		$this->assertSame( [ $sending, $shipped, $theirs, $one_off ], array_keys( $rows ) );
+
+		foreach ( [ $sending, $shipped ] as $id ) {
+			$this->assertSame( 0, $rows[ $id ]['user_id'] );
+			foreach ( [ 'address_json', 'tracking_json', 'last_error' ] as $column ) {
+				$this->assertNull( $rows[ $id ][ $column ], $column );
+			}
+		}
+		$this->assertSame( 'ord_1', $rows[ $shipped ]['provider_order_id'] );
+		$this->assertSame( '12.50', $rows[ $shipped ]['cost'] );
+		$this->assertSame( 0, $rows[ $theirs ]['created_by'] );
+		$this->assertNotNull( $rows[ $theirs ]['address_json'] );
+
+		// Someone with no account, and nothing sent: no message.
+		$result = PressPrimer_Certificate_Addon_Records::erase( 'lee@example.test' );
+		$this->assertSame( [ 1, [] ], [ $result['items_removed'], $result['messages'] ] );
+		$this->assertSame( [], PressPrimer_Certificate_Addon_Records::export( 'lee@example.test' )['data'] );
+	}
 }

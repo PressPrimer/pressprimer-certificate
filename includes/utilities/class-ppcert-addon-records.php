@@ -2,11 +2,12 @@
 /**
  * Privacy handling for the records addons keep in core tables
  *
- * Free creates `ppcert_approvals` (Enterprise's approval requests) and
- * `ppcert_uploads` (Educator's outside certificates) but writes to
- * neither. Both hold personal data that outlives a deactivated addon,
- * so the personal data exporter and eraser for them live here and work
- * whether or not the addon is active (Feature 2.2-004 FR-011).
+ * Free creates `ppcert_approvals` (Enterprise's approval requests),
+ * `ppcert_uploads` (Educator's outside certificates), and
+ * `ppcert_orders` (School's print orders) but writes to none of them.
+ * All hold personal data that outlives a deactivated addon, so the
+ * personal data exporter and eraser for them live here and work whether
+ * or not the addon is active (Feature 2.2-004 FR-011).
  *
  * @package PressPrimer_Certificate
  * @subpackage Utilities
@@ -66,7 +67,7 @@ class PressPrimer_Certificate_Addon_Records {
 	 */
 	public static function register_exporter( $exporters ) {
 		$exporters['ppcert-addon-records'] = [
-			'exporter_friendly_name' => __( 'PressPrimer Certificate Requests and Outside Certificates', 'pressprimer-certificate' ),
+			'exporter_friendly_name' => __( 'PressPrimer Certificate Requests, Outside Certificates, and Print Orders', 'pressprimer-certificate' ),
 			'callback'               => [ __CLASS__, 'export' ],
 		];
 
@@ -83,7 +84,7 @@ class PressPrimer_Certificate_Addon_Records {
 	 */
 	public static function register_eraser( $erasers ) {
 		$erasers['ppcert-addon-records'] = [
-			'eraser_friendly_name' => __( 'PressPrimer Certificate Requests and Outside Certificates', 'pressprimer-certificate' ),
+			'eraser_friendly_name' => __( 'PressPrimer Certificate Requests, Outside Certificates, and Print Orders', 'pressprimer-certificate' ),
 			'callback'             => [ __CLASS__, 'erase' ],
 		];
 
@@ -114,6 +115,19 @@ class PressPrimer_Certificate_Addon_Records {
 		global $wpdb;
 
 		return $wpdb->prefix . 'ppcert_uploads';
+	}
+
+	/**
+	 * Print orders table name
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return string
+	 */
+	public static function orders_table() {
+		global $wpdb;
+
+		return $wpdb->prefix . 'ppcert_orders';
 	}
 
 	/**
@@ -165,7 +179,8 @@ class PressPrimer_Certificate_Addon_Records {
 	}
 
 	/**
-	 * Export a person's approval requests and outside certificates
+	 * Export a person's approval requests, outside certificates, and
+	 * print orders
 	 *
 	 * An approver's internal note is not included.
 	 *
@@ -182,6 +197,7 @@ class PressPrimer_Certificate_Addon_Records {
 
 		$requests = self::person_requests( $user_id, (string) $email, $offset );
 		$uploads  = self::person_uploads( $user_id, $offset );
+		$orders   = self::person_orders( $user_id, (string) $email, $offset );
 		$items    = [];
 
 		foreach ( $requests as $request ) {
@@ -202,18 +218,30 @@ class PressPrimer_Certificate_Addon_Records {
 			];
 		}
 
+		foreach ( $orders as $order ) {
+			$items[] = [
+				'group_id'    => 'ppcert-orders',
+				'group_label' => __( 'Printed Certificates', 'pressprimer-certificate' ),
+				'item_id'     => 'ppcert-order-' . (int) $order->id,
+				'data'        => self::order_data( $order ),
+			];
+		}
+
 		return [
 			'data' => $items,
-			'done' => count( $requests ) < self::BATCH_SIZE && count( $uploads ) < self::BATCH_SIZE,
+			'done' => max( count( $requests ), count( $uploads ), count( $orders ) ) < self::BATCH_SIZE,
 		];
 	}
 
 	/**
-	 * Erase a person's approval requests and outside certificates
+	 * Erase a person's approval requests, outside certificates, and print
+	 * orders
 	 *
 	 * Open requests are deleted. Decided ones stay as a record that a
 	 * decision was made, with everything about the person removed.
-	 * Outside certificates are deleted with their files.
+	 * Outside certificates are deleted with their files. Print orders not
+	 * sent yet are deleted; a sent one stays as a record of what was
+	 * bought, with everything about the person removed.
 	 *
 	 * @since 2.2.0
 	 *
@@ -228,8 +256,10 @@ class PressPrimer_Certificate_Addon_Records {
 
 		$requests = self::person_requests( $user_id, (string) $email, 0 );
 		$uploads  = self::person_uploads( $user_id, 0 );
+		$orders   = self::person_orders( $user_id, (string) $email, 0 );
 		$removed  = 0;
 		$retained = 0;
+		$sent     = false;
 
 		foreach ( $requests as $request ) {
 			if ( self::erase_request( $request ) ) {
@@ -247,9 +277,18 @@ class PressPrimer_Certificate_Addon_Records {
 			}
 		}
 
+		foreach ( $orders as $order ) {
+			if ( self::erase_order( $order ) ) {
+				++$removed;
+				$sent = $sent || ! self::is_unsent_order( $order );
+			} else {
+				++$retained;
+			}
+		}
+
 		// A row that could not be handled is still in the first batch, so
 		// a pass that achieved nothing ends the run instead of repeating.
-		$done = ( count( $requests ) < self::BATCH_SIZE && count( $uploads ) < self::BATCH_SIZE ) || 0 === $removed;
+		$done = max( count( $requests ), count( $uploads ), count( $orders ) ) < self::BATCH_SIZE || 0 === $removed;
 
 		if ( $done && $user_id > 0 ) {
 			$removed += self::clear_actor( $user_id );
@@ -258,7 +297,11 @@ class PressPrimer_Certificate_Addon_Records {
 		$messages = [];
 
 		if ( $retained > 0 ) {
-			$messages[] = __( 'Some certificate requests or outside certificates could not be removed. Check that the uploads folder is writable, then try again.', 'pressprimer-certificate' );
+			$messages[] = __( 'Some certificate requests, outside certificates, or print orders could not be removed. Check that the uploads folder is writable, then try again.', 'pressprimer-certificate' );
+		}
+
+		if ( $sent ) {
+			$messages[] = __( 'The printing company keeps its own records of printed certificates. Contact it to have those removed.', 'pressprimer-certificate' );
 		}
 
 		return [
@@ -321,6 +364,82 @@ class PressPrimer_Certificate_Addon_Records {
 				self::BATCH_SIZE,
 				absint( $offset )
 			)
+		);
+	}
+
+	/**
+	 * One batch of a person's print orders: their account's, plus orders
+	 * for one-off certificates sent to their email
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int    $user_id User id (0 when the email has no account).
+	 * @param string $email   Email address.
+	 * @param int    $offset  Row offset.
+	 * @return object[]
+	 */
+	private static function person_orders( $user_id, $email, $offset ) {
+		global $wpdb;
+
+		return (array) $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT o.*, t.title AS template_title FROM %i o LEFT JOIN %i t ON t.id = o.template_id WHERE ( ( %d > 0 AND o.user_id = %d ) OR o.recipient_email = %s ) ORDER BY o.id ASC LIMIT %d OFFSET %d',
+				self::orders_table(),
+				PressPrimer_Certificate_Template::table(),
+				absint( $user_id ),
+				absint( $user_id ),
+				(string) $email,
+				self::BATCH_SIZE,
+				absint( $offset )
+			)
+		);
+	}
+
+	/**
+	 * Whether a print order certainly never reached the printing company
+	 *
+	 * An order being sent may exist there before its number is stored
+	 * here, so it counts as sent.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param object $order Orders row.
+	 * @return bool
+	 */
+	private static function is_unsent_order( $order ) {
+		return '' === (string) $order->provider_order_id
+			&& empty( $order->submitted_at )
+			&& in_array( (string) $order->status, [ 'waiting', 'scheduled', 'attention', 'cancelled' ], true );
+	}
+
+	/**
+	 * Delete an unsent print order, or remove the person from a sent one
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param object $order Orders row.
+	 * @return bool Whether it was handled.
+	 */
+	private static function erase_order( $order ) {
+		global $wpdb;
+
+		if ( self::is_unsent_order( $order ) ) {
+			return (bool) $wpdb->delete( self::orders_table(), [ 'id' => (int) $order->id ], [ '%d' ] );
+		}
+
+		return (bool) $wpdb->update(
+			self::orders_table(),
+			[
+				'user_id'         => 0,
+				'recipient_email' => null,
+				'address_json'    => null,
+				'tracking_json'   => null,
+				'last_error'      => null,
+				'updated_at'      => current_time( 'mysql', true ),
+			],
+			[ 'id' => (int) $order->id ],
+			[ '%d', '%s', '%s', '%s', '%s', '%s' ],
+			[ '%d' ]
 		);
 	}
 
@@ -388,8 +507,8 @@ class PressPrimer_Certificate_Addon_Records {
 	}
 
 	/**
-	 * Clear a person's user id from requests they made or decided for
-	 * other people
+	 * Clear a person's user id from requests they made or decided, and
+	 * print orders they started, for other people
 	 *
 	 * @since 2.2.0
 	 *
@@ -418,6 +537,17 @@ class PressPrimer_Certificate_Addon_Records {
 				'updated_at' => $now,
 			],
 			[ 'decided_by' => $user_id ],
+			[ '%d', '%s' ],
+			[ '%d' ]
+		);
+
+		$changed += (int) $wpdb->update(
+			self::orders_table(),
+			[
+				'created_by' => 0,
+				'updated_at' => $now,
+			],
+			[ 'created_by' => $user_id ],
 			[ '%d', '%s' ],
 			[ '%d' ]
 		);
@@ -486,6 +616,45 @@ class PressPrimer_Certificate_Addon_Records {
 				__( 'File', 'pressprimer-certificate' )    => (string) $upload->original_name,
 				__( 'Added', 'pressprimer-certificate' )   => self::display_datetime( $upload->created_at ),
 			]
+		);
+	}
+
+	/**
+	 * A print order's exported fields
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param object $order Orders row with template_title.
+	 * @return array[] Name and value pairs.
+	 */
+	private static function order_data( $order ) {
+		$statuses = [
+			'waiting'   => __( 'Waiting', 'pressprimer-certificate' ),
+			'scheduled' => __( 'Scheduled', 'pressprimer-certificate' ),
+			'sending'   => __( 'Sending', 'pressprimer-certificate' ),
+			'ordered'   => __( 'Ordered', 'pressprimer-certificate' ),
+			'printing'  => __( 'Printing', 'pressprimer-certificate' ),
+			'shipped'   => __( 'Shipped', 'pressprimer-certificate' ),
+			'finished'  => __( 'Finished', 'pressprimer-certificate' ),
+			'attention' => __( 'Needs attention', 'pressprimer-certificate' ),
+			'cancelled' => __( 'Cancelled', 'pressprimer-certificate' ),
+		];
+		$status   = (string) $order->status;
+
+		$fields = [
+			__( 'Certificate', 'pressprimer-certificate' ) => isset( $order->template_title ) ? (string) $order->template_title : '',
+			__( 'Email', 'pressprimer-certificate' )       => (string) $order->recipient_email,
+			__( 'Product', 'pressprimer-certificate' )     => (string) $order->product,
+			__( 'Status', 'pressprimer-certificate' )      => isset( $statuses[ $status ] ) ? $statuses[ $status ] : $status,
+			__( 'Requested', 'pressprimer-certificate' )   => self::display_datetime( $order->created_at ),
+			__( 'Sent to printer', 'pressprimer-certificate' ) => self::display_datetime( $order->submitted_at ),
+			__( 'Finished', 'pressprimer-certificate' )    => self::display_datetime( $order->finished_at ),
+		];
+
+		return self::pairs(
+			$fields
+			+ self::flatten( json_decode( (string) $order->address_json, true ), 'address' )
+			+ self::flatten( json_decode( (string) $order->tracking_json, true ), 'tracking' )
 		);
 	}
 
