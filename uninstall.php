@@ -118,7 +118,8 @@ function ppcert_remove_site_data() {
  * Every free upload folder, recursively (2.1, Feature 2.1-007 FR-002):
  * `ppcert/` (certificate-page previews, which show recipient names at
  * static URLs), `ppcert-previews/` (designer preview PDFs), and
- * `ppcert-fonts/` (the font cache), plus the Educator folders free has
+ * `ppcert-fonts/` (the font cache), `ppcert-uploads/` (outside
+ * certificate files, 2.2), plus the Educator folders free has
  * always removed: `ppcert-educator-fonts/` (uploaded fonts and their
  * `tcpdf/` subfolder) and `ppcert-educator/og/` (link-preview images
  * showing recipient names). `ppcert-educator/` itself goes only when it
@@ -136,7 +137,7 @@ function ppcert_remove_uploads_data() {
 
 	$base = trailingslashit( $uploads['basedir'] );
 
-	foreach ( array( 'ppcert', 'ppcert-previews', 'ppcert-fonts', 'ppcert-educator-fonts', 'ppcert-educator/og' ) as $subdir ) {
+	foreach ( array( 'ppcert', 'ppcert-previews', 'ppcert-fonts', 'ppcert-uploads', 'ppcert-educator-fonts', 'ppcert-educator/og' ) as $subdir ) {
 		ppcert_delete_directory( $base . $subdir );
 	}
 
@@ -213,6 +214,8 @@ function ppcert_drop_tables() {
 		'ppcert_events',
 		'ppcert_email_templates',
 		'ppcert_audit',
+		'ppcert_approvals',
+		'ppcert_uploads',
 	);
 
 	foreach ( $table_names as $table_name ) {

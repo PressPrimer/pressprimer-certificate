@@ -31,7 +31,7 @@ if ( ! defined( 'PPCERT_VERSION' ) ) {
 // The migration chain's head, mirroring the production constant (the
 // migrator tests drive maybe_migrate() against it).
 if ( ! defined( 'PPCERT_DB_VERSION' ) ) {
-	define( 'PPCERT_DB_VERSION', '2.1.0' );
+	define( 'PPCERT_DB_VERSION', '2.2.0' );
 }
 
 // TCPDF font lookup roots in the plugin's converted-fonts directory,

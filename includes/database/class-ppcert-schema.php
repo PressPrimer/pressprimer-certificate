@@ -28,8 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The issuer, credit, and event foundation tables ship in 1.0 with no UI so
  * that later features land without migrations; the email templates table
- * ships schema-only in 2.0 (Decision 005). Do not remove or "clean up"
- * dormant tables.
+ * ships schema-only in 2.0 (Decision 005), and the approvals and uploads
+ * tables ship in 2.2 for Enterprise and Educator. Do not remove or "clean
+ * up" dormant tables.
  *
  * @since 1.0.0
  */
@@ -71,6 +72,8 @@ class PressPrimer_Certificate_Schema {
 			'ppcert_events',
 			'ppcert_email_templates',
 			'ppcert_audit',
+			'ppcert_approvals',
+			'ppcert_uploads',
 		];
 	}
 
@@ -100,6 +103,8 @@ class PressPrimer_Certificate_Schema {
 			$wpdb->prefix . 'ppcert_events'          => self::get_events_table( $charset_collate ),
 			$wpdb->prefix . 'ppcert_email_templates' => self::get_email_templates_table( $charset_collate ),
 			$wpdb->prefix . 'ppcert_audit'           => self::get_audit_table( $charset_collate ),
+			$wpdb->prefix . 'ppcert_approvals'       => self::get_approvals_table( $charset_collate ),
+			$wpdb->prefix . 'ppcert_uploads'         => self::get_uploads_table( $charset_collate ),
 		];
 	}
 
@@ -433,6 +438,96 @@ class PressPrimer_Certificate_Schema {
 			KEY object (object_type, object_id),
 			KEY actor_id (actor_id),
 			KEY created_at (created_at)
+		) $charset_collate;\n";
+	}
+
+	/**
+	 * Get approvals table schema (Enterprise writes it)
+	 *
+	 * Awards waiting for sign-off, and the decisions made. No certificate
+	 * exists until a request is approved.
+	 *
+	 * Two nullable unique columns apply only while a request is open and
+	 * are set to NULL once it is decided: pending_key (one open request
+	 * per award) and credential_id (a supplied ID stays reserved, in the
+	 * stored form wp_ppcert_certificates.credential_id uses).
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $charset_collate Character set and collation.
+	 * @return string SQL for approvals table.
+	 */
+	private static function get_approvals_table( $charset_collate ) {
+		global $wpdb;
+
+		return "CREATE TABLE {$wpdb->prefix}ppcert_approvals (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			status VARCHAR(20) NOT NULL DEFAULT 'pending',
+			pending_key CHAR(64) DEFAULT NULL,
+			credential_id VARCHAR(32) DEFAULT NULL,
+			template_id BIGINT UNSIGNED NOT NULL,
+			issuer_id BIGINT UNSIGNED DEFAULT NULL,
+			recipient_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			recipient_name VARCHAR(190) DEFAULT NULL,
+			recipient_email VARCHAR(190) DEFAULT NULL,
+			issued_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			source_type VARCHAR(32) NOT NULL DEFAULT 'manual',
+			source_ref VARCHAR(191) DEFAULT NULL,
+			occurrence VARCHAR(100) DEFAULT NULL,
+			issued_at DATETIME NOT NULL,
+			expires_at DATETIME DEFAULT NULL,
+			args_json LONGTEXT DEFAULT NULL,
+			values_json LONGTEXT DEFAULT NULL,
+			certificate_id BIGINT UNSIGNED DEFAULT NULL,
+			decided_by BIGINT UNSIGNED DEFAULT NULL,
+			decided_at DATETIME DEFAULT NULL,
+			note TEXT DEFAULT NULL,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY pending_key (pending_key),
+			UNIQUE KEY credential_id (credential_id),
+			KEY status_created (status,created_at),
+			KEY recipient_template (recipient_id,template_id),
+			KEY template_id (template_id),
+			KEY issuer_id (issuer_id),
+			KEY recipient_email (recipient_email),
+			KEY certificate_id (certificate_id)
+		) $charset_collate;\n";
+	}
+
+	/**
+	 * Get uploads table schema (Educator writes it)
+	 *
+	 * Outside certificates people add to My Certificates. Kept apart from
+	 * wp_ppcert_certificates so nothing can treat one as issued here.
+	 * issued_on and expires_on are calendar dates with no time zone.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $charset_collate Character set and collation.
+	 * @return string SQL for uploads table.
+	 */
+	private static function get_uploads_table( $charset_collate ) {
+		global $wpdb;
+
+		return "CREATE TABLE {$wpdb->prefix}ppcert_uploads (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			title VARCHAR(200) NOT NULL,
+			issuer_name VARCHAR(200) NOT NULL,
+			issued_on DATE NOT NULL,
+			expires_on DATE DEFAULT NULL,
+			link_url VARCHAR(500) DEFAULT NULL,
+			file_key CHAR(64) NOT NULL,
+			original_name VARCHAR(255) NOT NULL,
+			mime VARCHAR(100) NOT NULL,
+			file_size BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY file_key (file_key),
+			KEY user_id (user_id)
 		) $charset_collate;\n";
 	}
 

@@ -1655,6 +1655,42 @@ class PPCert_Fake_WPDB {
 			return [ [ 'count' => count( $matches ) ] ];
 		}
 
+		// Addon_Records::person_requests (2.2) - the account's approval
+		// requests plus one-offs addressed to the email. args:
+		// [approvals, templates, user_id x2, email, limit, offset].
+		if ( false !== strpos( $query, "WHERE ( ( %d > 0 AND a.recipient_id = %d ) OR ( a.source_type = 'one_off' AND a.recipient_email = %s ) ) ORDER BY a.id ASC LIMIT %d OFFSET %d" ) ) {
+			$titles  = array_column( $this->rows( (string) $args[1] ), 'title', 'id' );
+			$matches = $this->filter_rows(
+				$rows,
+				static function ( $row ) use ( $args ) {
+					return ( (int) $args[2] > 0 && (int) $row['recipient_id'] === (int) $args[3] )
+						|| ( 'one_off' === $row['source_type'] && null !== $row['recipient_email'] && 0 === strcasecmp( (string) $row['recipient_email'], (string) $args[4] ) );
+				}
+			);
+
+			return array_map(
+				static function ( $row ) use ( $titles ) {
+					$row['template_title'] = isset( $titles[ $row['template_id'] ] ) ? $titles[ $row['template_id'] ] : null;
+					return $row;
+				},
+				array_slice( $matches, (int) $args[6], (int) $args[5] )
+			);
+		}
+
+		// Addon_Records::person_uploads (2.2).
+		if ( false !== strpos( $query, 'WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d' ) ) {
+			return array_slice(
+				$this->filter_rows(
+					$rows,
+					static function ( $row ) use ( $args ) {
+						return (int) $row['user_id'] === (int) $args[1];
+					}
+				),
+				(int) $args[3],
+				(int) $args[2]
+			);
+		}
+
 		// Certificate::get_batch_for_privacy (2.1) - the account's rows
 		// plus one-offs issued to the email. args: [certificates,
 		// templates, user_id x2, email, limit, offset].

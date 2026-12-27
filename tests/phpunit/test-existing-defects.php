@@ -198,6 +198,7 @@ class Test_Existing_Defects extends TestCase {
 			'ppcert-previews/preview-1.pdf',
 			'ppcert-fonts/source-sans-3.php',
 			'ppcert-fonts/tcpdf/extra.php',
+			'ppcert-uploads/0123456789abcdef0123456789abcdef',
 			'ppcert-educator-fonts/uploaded.ttf',
 			'ppcert-educator-fonts/tcpdf/uploaded.php',
 			'ppcert-educator/og/share.png',
@@ -284,7 +285,7 @@ class Test_Existing_Defects extends TestCase {
 		define( 'WP_UNINSTALL_PLUGIN', 'pressprimer-certificate/pressprimer-certificate.php' );
 		require dirname( __DIR__, 2 ) . '/uninstall.php';
 
-		foreach ( [ 'ppcert', 'ppcert-previews', 'ppcert-fonts', 'ppcert-educator-fonts', 'ppcert-educator/og' ] as $gone ) {
+		foreach ( [ 'ppcert', 'ppcert-previews', 'ppcert-fonts', 'ppcert-uploads', 'ppcert-educator-fonts', 'ppcert-educator/og' ] as $gone ) {
 			$this->assertDirectoryDoesNotExist( $base . $gone, $gone );
 		}
 

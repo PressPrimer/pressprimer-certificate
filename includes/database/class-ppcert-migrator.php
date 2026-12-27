@@ -442,6 +442,26 @@ class PressPrimer_Certificate_Migrator {
 					'ppcert_issuers'      => [ 'settings_json' => 'longtext' ],
 				],
 			],
+			// 2.2.0 (Feature 2.2-004 FR-001): the approvals table
+			// (Enterprise) and the uploads table (Educator). New tables
+			// only; no existing table changes.
+			[
+				'version'  => '2.2.0',
+				'callback' => [ __CLASS__, 'migrate_to_2_2_0' ],
+				'targets'  => [
+					'ppcert_approvals' => [
+						'pending_key'   => 'char(64)',
+						'credential_id' => 'varchar(32)',
+						'values_json'   => 'longtext',
+						'updated_at'    => 'datetime',
+					],
+					'ppcert_uploads'   => [
+						'issued_on'  => 'date',
+						'file_key'   => 'char(64)',
+						'updated_at' => 'datetime',
+					],
+				],
+			],
 		];
 	}
 
@@ -502,6 +522,20 @@ class PressPrimer_Certificate_Migrator {
 	 * @since 2.1.0
 	 */
 	public static function migrate_to_2_1_0() {
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta( PressPrimer_Certificate_Schema::get_schema() );
+	}
+
+	/**
+	 * Migration step 2.2.0: approvals and uploads tables
+	 *
+	 * Runs dbDelta over the full schema, which creates the two tables.
+	 * No data changes. Idempotent.
+	 *
+	 * @since 2.2.0
+	 */
+	public static function migrate_to_2_2_0() {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( PressPrimer_Certificate_Schema::get_schema() );
