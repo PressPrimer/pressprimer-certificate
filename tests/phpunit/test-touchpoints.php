@@ -32,6 +32,7 @@ class Test_Touchpoints extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		ppcert_tests_reset_hooks();
+		PressPrimer_Certificate_Admin::branding( true );
 
 		$GLOBALS['ppcert_test_user_caps'] = true;
 
@@ -52,13 +53,14 @@ class Test_Touchpoints extends TestCase {
 	protected function tearDown(): void {
 		$GLOBALS['ppcert_test_user_caps'] = true;
 		ppcert_tests_reset_hooks();
+		PressPrimer_Certificate_Admin::branding( true );
 		parent::tearDown();
 	}
 
 	/**
-	 * The four approved launch touchpoints register, in order, each
+	 * The approved touchpoints register, in order, each
 	 * with the keys the payload builder needs (FR-002 as amended
-	 * 2026-09-15).
+	 * 2026-09-15; four more in 2.2, Feature 2.2-005).
 	 *
 	 * @return void
 	 */
@@ -66,7 +68,7 @@ class Test_Touchpoints extends TestCase {
 		$registry = $this->manager->get_upsell_touchpoints();
 
 		$this->assertSame(
-			[ 'expiry-reminder-email', 'multi-page', 'expiry-reminder-schedule', 'organization' ],
+			[ 'expiry-reminder-email', 'multi-page', 'expiry-reminder-schedule', 'one-off-certificates', 'brand-kit', 'custom-sizes', 'email-templates', 'organization' ],
 			array_keys( $registry )
 		);
 
@@ -83,6 +85,28 @@ class Test_Touchpoints extends TestCase {
 		$this->assertSame( 'educator', $registry['multi-page']['tier'] );
 		$this->assertSame( 'educator', $registry['expiry-reminder-schedule']['tier'] );
 		$this->assertSame( 'school', $registry['organization']['tier'] );
+		$this->assertStringContainsString( 'ID format', $registry['organization']['copy'] );
+
+		foreach ( [ 'one-off-certificates', 'brand-kit', 'custom-sizes', 'email-templates' ] as $id ) {
+			$this->assertSame( 'educator', $registry[ $id ]['tier'] );
+		}
+
+		// Never promoted: white-label at all, and 2.2 features that are
+		// not built yet (FR-003, FR-004).
+		$copy = strtolower( implode( ' ', array_column( $registry, 'copy' ) ) );
+
+		foreach ( [ 'white-label', 'white label', 'import', 'export', 'approval', 'print' ] as $word ) {
+			$this->assertStringNotContainsString( $word, $copy );
+		}
+
+		// One prompt per slot: a second one would replace the first.
+		$slots = array_map(
+			static function ( $entry ) {
+				return $entry['surface'] . '/' . $entry['location'];
+			},
+			$registry
+		);
+		$this->assertSame( count( $slots ), count( array_unique( $slots ) ) );
 		$this->assertSame( 'Organization', $registry['organization']['label'], 'The locked tab carries a feature label.' );
 	}
 
@@ -121,7 +145,7 @@ class Test_Touchpoints extends TestCase {
 	public function test_designer_surface_payload() {
 		$eligible = PressPrimer_Certificate_Touchpoints::get_eligible_for_surface( 'designer' );
 
-		$this->assertSame( [ 'canvas-rail', 'award-tab', 'sidebar-tab' ], array_keys( $eligible ) );
+		$this->assertSame( [ 'canvas-rail', 'award-tab', 'page-panel', 'page-size', 'award-email', 'sidebar-tab' ], array_keys( $eligible ) );
 
 		$this->assertSame( 'multi-page', $eligible['canvas-rail']['key'] );
 		$this->assertSame( 'expiry-reminder-schedule', $eligible['award-tab']['key'] );
@@ -146,6 +170,7 @@ class Test_Touchpoints extends TestCase {
 	public function test_active_tier_removes_its_touchpoints() {
 		$this->manager->register_addon( 'educator', '2.0.0', [], [ 'tier' => 'educator' ] );
 
+		$this->assertSame( '', $this->templates_prompt() );
 		$this->assertSame( [], PressPrimer_Certificate_Touchpoints::get_eligible_for_surface( 'settings' ) );
 		$this->assertSame(
 			[ 'sidebar-tab' ],
@@ -172,10 +197,63 @@ class Test_Touchpoints extends TestCase {
 		$this->assertSame( [], PressPrimer_Certificate_Touchpoints::get_eligible_for_surface( 'designer' ) );
 
 		$this->assertCount(
-			4,
+			8,
 			$this->manager->get_upsell_touchpoints(),
 			'The registry itself is unchanged; only the eligibility gate closes.'
 		);
+	}
+
+	/**
+	 * White-label branding hides every prompt, even with a tier inactive
+	 * (2.2, FR-003).
+	 *
+	 * @return void
+	 */
+	public function test_white_label_hides_every_prompt() {
+		add_filter(
+			'ppcert_admin_branding',
+			static function ( $branding ) {
+				$branding['name'] = 'Acme Credentials';
+				return $branding;
+			}
+		);
+		PressPrimer_Certificate_Admin::branding( true );
+
+		foreach ( [ 'settings', 'designer', 'templates' ] as $surface ) {
+			$this->assertSame( [], PressPrimer_Certificate_Touchpoints::get_eligible_for_surface( $surface ) );
+		}
+
+		$this->assertSame( '', $this->templates_prompt() );
+	}
+
+	/**
+	 * The Templates list prompt prints one escaped sentence and link for
+	 * administrators, and nothing for template editors (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_templates_list_prompt() {
+		$html = $this->templates_prompt();
+
+		$this->assertStringContainsString( 'data-touchpoint="one-off-certificates"', $html );
+		$this->assertStringContainsString( 'no account or course needed', $html );
+		$this->assertStringContainsString( 'Upgrade to Educator', $html );
+		$this->assertStringContainsString( 'utm_content=one-off-certificates', $html );
+
+		$GLOBALS['ppcert_test_user_caps'] = [ 'ppcert_manage_templates', 'ppcert_issue_certificates' ];
+		$this->assertSame( '', $this->templates_prompt() );
+	}
+
+	/**
+	 * The Templates list prompt's markup.
+	 *
+	 * @return string
+	 */
+	private function templates_prompt() {
+		ob_start();
+		PressPrimer_Certificate_Touchpoints::render_templates_prompt();
+
+		return (string) ob_get_clean();
 	}
 
 	/**
@@ -223,7 +301,7 @@ class Test_Touchpoints extends TestCase {
 
 		$eligible = PressPrimer_Certificate_Touchpoints::get_eligible_for_surface( 'designer' );
 
-		$this->assertSame( [ 'canvas-rail', 'award-tab', 'sidebar-tab', 'palette' ], array_keys( $eligible ) );
+		$this->assertSame( [ 'canvas-rail', 'award-tab', 'page-panel', 'page-size', 'award-email', 'sidebar-tab', 'palette' ], array_keys( $eligible ) );
 		$this->assertSame( 'partner-sync', $eligible['palette']['key'] );
 		$this->assertSame( 'Upgrade to Enterprise', $eligible['palette']['linkText'] );
 		$this->assertStringStartsWith( 'https://pressprimer.com/pressprimer-certificate-pricing/?', $eligible['palette']['url'] );

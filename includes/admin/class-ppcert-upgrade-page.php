@@ -84,7 +84,7 @@ class PressPrimer_Certificate_Upgrade_Page {
 	 * Register the free plugin's tier definitions (FR-002)
 	 *
 	 * Positioning lines and feature lists for the three tiers. Content
-	 * reflects the shipped 2.0 tier scope only; roadmap items are not
+	 * reflects the shipped 2.1 tier scope only; roadmap items are not
 	 * advertised (Ryan, 2026-09-15). Every tier's `url` is the pricing
 	 * page (Ryan, 2026-09-15) - there are no per-tier product pages -
 	 * so every upgrade link in the plugin lands on one page. Copy
@@ -103,11 +103,14 @@ class PressPrimer_Certificate_Upgrade_Page {
 			'educator'   => [
 				'name'        => __( 'Educator', 'pressprimer-certificate' ),
 				'tagline'     => __( 'For individual instructors and course creators', 'pressprimer-certificate' ),
-				'description' => __( 'Design without limits and award at scale — custom fonts, multi-page certificates, bulk awarding, and automatic expiry reminders.', 'pressprimer-certificate' ),
+				'description' => __( 'Design without limits and award at scale: custom fonts, a brand kit, wallet cards, bulk awarding, one-off certificates, and automatic expiry reminders.', 'pressprimer-certificate' ),
 				'highlights'  => [
 					__( 'Custom font uploads', 'pressprimer-certificate' ),
-					__( 'Multi-page certificates', 'pressprimer-certificate' ),
+					__( 'Brand kit with your colors, fonts, and logos', 'pressprimer-certificate' ),
+					__( 'Multi-page certificates, custom sizes, and wallet cards', 'pressprimer-certificate' ),
 					__( 'Bulk awarding from user lists or CSV', 'pressprimer-certificate' ),
+					__( 'One-off certificates for anyone, no account needed', 'pressprimer-certificate' ),
+					__( 'Award and reminder email templates', 'pressprimer-certificate' ),
 					__( 'LinkedIn and social sharing', 'pressprimer-certificate' ),
 					__( 'Expiry reminder emails', 'pressprimer-certificate' ),
 					__( 'Branded verification page', 'pressprimer-certificate' ),
@@ -117,11 +120,13 @@ class PressPrimer_Certificate_Upgrade_Page {
 			'school'     => [
 				'name'        => __( 'School', 'pressprimer-certificate' ),
 				'tagline'     => __( 'For programs and organizations that issue as a brand', 'pressprimer-certificate' ),
-				'description' => __( 'Everything in Educator plus issuer profiles with roles and permissions, public program pages, a credential directory, and awards for past completions.', 'pressprimer-certificate' ),
+				'description' => __( 'Everything in Educator plus issuer profiles with roles and permissions, public program pages, custom credential ID formats, a credential directory, and awards for past completions.', 'pressprimer-certificate' ),
 				'highlights'  => [
 					__( 'Everything in Educator', 'pressprimer-certificate' ),
 					__( 'Multiple issuers with roles and permissions', 'pressprimer-certificate' ),
-					__( 'Public issuer and program pages', 'pressprimer-certificate' ),
+					__( 'Public issuer pages with programs in groups', 'pressprimer-certificate' ),
+					__( 'Credential IDs in each organization\'s own format', 'pressprimer-certificate' ),
+					__( 'A brand and emails for each organization', 'pressprimer-certificate' ),
 					__( 'Searchable credential directory', 'pressprimer-certificate' ),
 					__( 'Award certificates for past completions', 'pressprimer-certificate' ),
 					__( 'CC and BCC on certificate emails', 'pressprimer-certificate' ),
@@ -131,9 +136,10 @@ class PressPrimer_Certificate_Upgrade_Page {
 			'enterprise' => [
 				'name'        => __( 'Enterprise', 'pressprimer-certificate' ),
 				'tagline'     => __( 'For organizations with compliance requirements', 'pressprimer-certificate' ),
-				'description' => __( 'Everything in School plus a complete audit log, white-label branding, and a verification API for the systems you already run.', 'pressprimer-certificate' ),
+				'description' => __( 'Everything in School plus Open Badges, a complete audit log, white-label branding, and a verification API for the systems you already run.', 'pressprimer-certificate' ),
 				'highlights'  => [
 					__( 'Everything in School', 'pressprimer-certificate' ),
+					__( 'Open Badges 3.0 for every certificate', 'pressprimer-certificate' ),
 					__( 'Audit log of every change, exportable', 'pressprimer-certificate' ),
 					__( 'White-label the entire plugin', 'pressprimer-certificate' ),
 					__( 'Verification API for your other systems', 'pressprimer-certificate' ),
@@ -444,7 +450,7 @@ class PressPrimer_Certificate_Upgrade_Page {
 	/**
 	 * Curated comparison table contents.
 	 *
-	 * Every row reflects the shipped 2.0 tier scope (FR-003); roadmap
+	 * Every row reflects the shipped 2.1 tier scope (FR-003); roadmap
 	 * items are not listed until they ship (Ryan, 2026-09-15). Rows
 	 * are updated by code change as part of each release - when a tier
 	 * boundary changes for any feature, update this array in the same
@@ -515,6 +521,30 @@ class PressPrimer_Certificate_Upgrade_Page {
 				'school'     => true,
 				'enterprise' => true,
 			],
+			[
+				'category'   => $design,
+				'feature'    => __( 'Custom page sizes from 1 to 24 inches', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => true,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $design,
+				'feature'    => __( 'Wallet cards issued with certificates', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => true,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $design,
+				'feature'    => __( 'Brand kit with one-step recoloring', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => true,
+				'school'     => true,
+				'enterprise' => true,
+			],
 
 			// Awarding & Delivery.
 			[
@@ -551,6 +581,22 @@ class PressPrimer_Certificate_Upgrade_Page {
 			],
 			[
 				'category'   => $awarding,
+				'feature'    => __( 'Your own credential IDs in bulk award files', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => true,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $awarding,
+				'feature'    => __( 'One-off certificates for anyone, no account needed', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => true,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $awarding,
 				'feature'    => __( 'Award for past completions, retroactively', 'pressprimer-certificate' ),
 				'free'       => false,
 				'educator'   => false,
@@ -560,6 +606,14 @@ class PressPrimer_Certificate_Upgrade_Page {
 			[
 				'category'   => $awarding,
 				'feature'    => __( 'Expiry reminder emails', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => true,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $awarding,
+				'feature'    => __( 'Award and reminder email templates', 'pressprimer-certificate' ),
 				'free'       => false,
 				'educator'   => true,
 				'school'     => true,
@@ -617,10 +671,26 @@ class PressPrimer_Certificate_Upgrade_Page {
 			],
 			[
 				'category'   => $sharing,
+				'feature'    => __( 'Program groups on issuer pages', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => false,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $sharing,
 				'feature'    => __( 'Searchable credential directory', 'pressprimer-certificate' ),
 				'free'       => false,
 				'educator'   => false,
 				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $sharing,
+				'feature'    => __( 'Open Badges 3.0 (needs PHP 8.2 or later)', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => false,
+				'school'     => false,
 				'enterprise' => true,
 			],
 			[
@@ -636,6 +706,22 @@ class PressPrimer_Certificate_Upgrade_Page {
 			[
 				'category'   => $organization,
 				'feature'    => __( 'Multiple issuers with roles and permissions', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => false,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $organization,
+				'feature'    => __( 'Credential ID formats for each organization', 'pressprimer-certificate' ),
+				'free'       => false,
+				'educator'   => false,
+				'school'     => true,
+				'enterprise' => true,
+			],
+			[
+				'category'   => $organization,
+				'feature'    => __( 'Brands and emails for each organization', 'pressprimer-certificate' ),
 				'free'       => false,
 				'educator'   => false,
 				'school'     => true,

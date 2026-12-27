@@ -1019,6 +1019,7 @@ function TestEmailSection( { state } ) {
 
 	const templateId = state.template?.id || 0;
 	const hasUnsaved = state.dirty || state.triggersDirty;
+	const touchpoints = getBoot().touchpoints || {};
 
 	const onSend = () => {
 		setSending( true );
@@ -1056,6 +1057,15 @@ function TestEmailSection( { state } ) {
 					'pressprimer-certificate'
 				) }
 			</Typography.Paragraph>
+			{ /* Email templates touchpoint (2.2): a sibling of the slot,
+			     never inside it. */ }
+			{ touchpoints[ 'award-email' ] && (
+				<UpsellPrompt
+					touchpoint={ touchpoints[ 'award-email' ] }
+					compact
+					style={ { marginBottom: 12 } }
+				/>
+			) }
 			{ /* Award-email extension slot (2.1, Feature 2.1-004 FR-003):
 			     Educator's award email select mounts its own React root
 			     here, above the test button; :empty CSS hides it until

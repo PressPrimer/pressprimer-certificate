@@ -11,8 +11,9 @@
 	display: flex;
 	align-items: baseline;
 	flex-wrap: wrap;
-	gap: 8px;
-	padding: 10px 12px;
+	gap: 4px 8px;
+	position: relative;
+	padding: 10px 12px 10px 34px;
 	background: #e6f7ff;
 	border: 1px solid #91d5ff;
 	border-radius: 6px;
@@ -21,7 +22,7 @@
 }
 
 .ppcert-upsell-prompt--compact {
-	padding: 5px 10px;
+	padding: 5px 10px 5px 30px;
 	border-radius: 4px;
 	font-size: 12px;
 }
@@ -29,8 +30,15 @@
 .ppcert-upsell-prompt__icon {
 	color: #8c8c8c;
 	font-size: 13px;
-	align-self: center;
-	flex-shrink: 0;
+	position: absolute;
+	top: 13px;
+	left: 12px;
+}
+
+/* The icon stays beside the first line where the text wraps. */
+.ppcert-upsell-prompt--compact .ppcert-upsell-prompt__icon {
+	top: 7px;
+	left: 10px;
 }
 
 .ppcert-upsell-prompt .ppcert-upsell-prompt__copy {

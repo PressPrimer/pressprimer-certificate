@@ -203,6 +203,49 @@ class Test_Upgrade_Page extends TestCase {
 	}
 
 	/**
+	 * The 2.1 features are listed at their tier, and unbuilt 2.2 features
+	 * are not (2.2, Feature 2.2-005 FR-001, FR-004).
+	 *
+	 * @return void
+	 */
+	public function test_comparison_lists_shipped_features_only() {
+		$rows = [];
+
+		foreach ( PressPrimer_Certificate_Upgrade_Page::get_comparison_features() as $row ) {
+			$this->assertArrayNotHasKey( $row['feature'], $rows, 'No row is listed twice.' );
+			$rows[ $row['feature'] ] = $row;
+		}
+
+		$expected = [
+			'Award and reminder email templates'                => 'educator',
+			'Brand kit with one-step recoloring'                => 'educator',
+			'Custom page sizes from 1 to 24 inches'             => 'educator',
+			'Wallet cards issued with certificates'             => 'educator',
+			'One-off certificates for anyone, no account needed' => 'educator',
+			'Your own credential IDs in bulk award files'       => 'educator',
+			'Credential ID formats for each organization'       => 'school',
+			'Program groups on issuer pages'                    => 'school',
+			'Brands and emails for each organization'           => 'school',
+			'Open Badges 3.0 (needs PHP 8.2 or later)'          => 'enterprise',
+		];
+		$order    = [ 'free', 'educator', 'school', 'enterprise' ];
+
+		foreach ( $expected as $feature => $tier ) {
+			$this->assertArrayHasKey( $feature, $rows );
+
+			foreach ( $order as $index => $tier_key ) {
+				$this->assertSame( $index >= array_search( $tier, $order, true ), $rows[ $feature ][ $tier_key ], $feature );
+			}
+		}
+
+		$html = strtolower( $this->render() );
+
+		foreach ( [ 'approval', 'printed certificate', 'import and export' ] as $word ) {
+			$this->assertStringNotContainsString( $word, $html );
+		}
+	}
+
+	/**
 	 * Comparison rows stay cumulative: a feature available at a tier is
 	 * available at every higher tier (stacking, FR-003).
 	 *

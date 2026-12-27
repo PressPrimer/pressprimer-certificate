@@ -46,7 +46,7 @@ $ppcert_upgrade_cell_allowed_html = [
 			<?php if ( $all_active ) : ?>
 				<h1><?php esc_html_e( 'You Have the Complete PressPrimer Certificate Suite', 'pressprimer-certificate' ); ?></h1>
 				<p class="ppcert-upgrade-intro">
-					<?php esc_html_e( 'Every tier is active on this site — thank you. The Knowledge Base covers everything from issuer setup to the verification API, and our support team is a message away.', 'pressprimer-certificate' ); ?>
+					<?php esc_html_e( 'Every tier is active on this site. Thank you! The Knowledge Base covers everything from issuer setup to the verification API, and our support team is a message away.', 'pressprimer-certificate' ); ?>
 				</p>
 				<a href="<?php echo esc_url( $kb_url ); ?>"
 					class="button button-primary button-hero ppcert-upgrade-cta"
@@ -58,7 +58,7 @@ $ppcert_upgrade_cell_allowed_html = [
 			<?php else : ?>
 				<h1><?php esc_html_e( 'Do More with PressPrimer Certificate', 'pressprimer-certificate' ); ?></h1>
 				<p class="ppcert-upgrade-intro">
-					<?php esc_html_e( 'The plugin you\'re using now is complete and free on WordPress.org — design, award, and verify certificates forever. The premium tiers add professional issuing power: custom fonts and multi-page designs, bulk awarding, issuer brands with public credential pages, and the audit and white-label tools organizations need.', 'pressprimer-certificate' ); ?>
+					<?php esc_html_e( 'The plugin you\'re using now is complete and free on WordPress.org: design, award, and verify certificates forever. The premium tiers add professional issuing power: brand kits and wallet cards, bulk awarding, issuer brands with public credential pages, Open Badges, and the audit and white-label tools organizations need.', 'pressprimer-certificate' ); ?>
 				</p>
 				<a href="<?php echo esc_url( $pricing_hero_url ); ?>"
 					class="button button-primary button-hero ppcert-upgrade-cta"
@@ -241,7 +241,7 @@ $ppcert_upgrade_cell_allowed_html = [
 			<div class="ppcert-upgrade-footer-content">
 				<h2 id="ppcert-upgrade-footer-heading"><?php esc_html_e( 'Try Risk-Free for 14 Days', 'pressprimer-certificate' ); ?></h2>
 				<p>
-					<?php esc_html_e( 'Every premium plan comes with a 14-day money-back guarantee. If PressPrimer Certificate isn\'t the right fit, we\'ll refund your purchase — no questions asked.', 'pressprimer-certificate' ); ?>
+					<?php esc_html_e( 'Every premium plan comes with a 14-day money-back guarantee. If PressPrimer Certificate isn\'t the right fit, we\'ll refund your purchase, no questions asked.', 'pressprimer-certificate' ); ?>
 				</p>
 				<a href="<?php echo esc_url( $pricing_footer_url ); ?>"
 					class="button button-primary ppcert-upgrade-footer-button"

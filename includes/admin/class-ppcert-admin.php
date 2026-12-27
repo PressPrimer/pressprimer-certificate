@@ -337,6 +337,20 @@ class PressPrimer_Certificate_Admin {
 	}
 
 	/**
+	 * Whether the admin runs under another product name (white-label)
+	 *
+	 * Decides whether PressPrimer's own prompts may show: the review
+	 * prompt, the milestone email ask, and the upgrade prompts.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return bool
+	 */
+	public static function is_white_labeled() {
+		return __( 'PressPrimer Certificate', 'pressprimer-certificate' ) !== (string) self::branding()['name'];
+	}
+
+	/**
 	 * A shipped product string, or the brand name when the admin is
 	 * branded (2.0, Enterprise white-label)
 	 *
@@ -543,6 +557,7 @@ class PressPrimer_Certificate_Admin {
 
 		echo '<h1 class="wp-heading-inline">' . esc_html__( 'Certificate Templates', 'pressprimer-certificate' ) . '</h1> ';
 		echo '<a href="' . esc_url( $add_new_url ) . '" class="page-title-action">' . esc_html__( 'Add New', 'pressprimer-certificate' ) . '</a>';
+		PressPrimer_Certificate_Touchpoints::render_templates_prompt();
 		echo '<hr class="wp-header-end" />';
 
 		echo '<form method="get">';

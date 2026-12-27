@@ -122,8 +122,7 @@ class PressPrimer_Certificate_Review_Notice {
 	 * @return bool
 	 */
 	public static function engagement_prompts_allowed() {
-		$branding = PressPrimer_Certificate_Admin::branding();
-		$allowed  = __( 'PressPrimer Certificate', 'pressprimer-certificate' ) === (string) $branding['name'];
+		$allowed = ! PressPrimer_Certificate_Admin::is_white_labeled();
 
 		/**
 		 * Filters whether PressPrimer's review prompt and milestone

@@ -24,6 +24,7 @@ import { getBoot } from '../../boot';
 import ColorField from './ColorField';
 import PropRow from './PropRow';
 import ImageFormatWarning from './ImageFormatWarning';
+import UpsellPrompt from '../../../shared/components/UpsellPrompt';
 
 const { Text } = Typography;
 
@@ -38,6 +39,7 @@ export default function PageSection() {
 	const background = layout.background || {};
 	const { url, mime } = useAttachmentUrl( background.attachment_id );
 	const available = isMediaAvailable();
+	const touchpoints = getBoot().touchpoints || {};
 
 	const patch = ( backgroundPatch ) => {
 		dispatch( {
@@ -181,6 +183,16 @@ export default function PageSection() {
 					className="ppcert-designer__page-size-extension"
 				/>
 			) : null }
+
+			{ /* Custom sizes touchpoint (2.2): under the Size menu, where
+			     the addon's size fields mount. */ }
+			{ touchpoints[ 'page-size' ] && (
+				<UpsellPrompt
+					touchpoint={ touchpoints[ 'page-size' ] }
+					compact
+					style={ { marginBottom: 12 } }
+				/>
+			) }
 
 			<PropRow label={ __( 'Layout', 'pressprimer-certificate' ) }>
 				<Segmented
