@@ -2382,6 +2382,32 @@ if ( ! function_exists( 'delete_user_meta' ) ) {
 	}
 }
 
+if ( ! function_exists( 'ppcert_format_date' ) ) {
+	/**
+	 * Stub: The public date helper, as the main plugin file defines it.
+	 *
+	 * @param string|null $utc    MySQL UTC datetime.
+	 * @param string      $format Date format.
+	 * @return string
+	 */
+	function ppcert_format_date( $utc, $format = '' ) {
+		return PressPrimer_Certificate_Text::format_date( $utc, $format );
+	}
+}
+
+if ( ! function_exists( 'wp_script_is' ) ) {
+	/**
+	 * Stub: Whether a script is enqueued, from $GLOBALS['ppcert_test_scripts_on'].
+	 *
+	 * @param string $handle Handle.
+	 * @param string $status Unused.
+	 * @return bool
+	 */
+	function wp_script_is( $handle, $status = 'enqueued' ) {
+		return in_array( $handle, isset( $GLOBALS['ppcert_test_scripts_on'] ) ? $GLOBALS['ppcert_test_scripts_on'] : [], true );
+	}
+}
+
 if ( ! function_exists( 'wp_create_nonce' ) ) {
 	/**
 	 * Stub: Deterministic nonce.

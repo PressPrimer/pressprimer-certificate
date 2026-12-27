@@ -42,6 +42,7 @@ class PressPrimer_Certificate_Autoloader {
 		'frontend',
 		'services',
 		'integrations',
+		'integrations/uncanny-automator',
 		'database',
 		'utilities',
 		'blocks',

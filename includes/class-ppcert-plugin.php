@@ -188,6 +188,11 @@ class PressPrimer_Certificate_Plugin {
 			PressPrimer_Certificate_Review_Notice::init();
 		}
 
+		// The milestone email ask (2.2, Feature 2.2-006).
+		if ( class_exists( 'PressPrimer_Certificate_Email_Milestone' ) ) {
+			PressPrimer_Certificate_Email_Milestone::init();
+		}
+
 		// The upsell touchpoint defaults (2.0, Feature 2.0-005).
 		if ( class_exists( 'PressPrimer_Certificate_Touchpoints' ) ) {
 			$touchpoints = new PressPrimer_Certificate_Touchpoints();
@@ -263,6 +268,11 @@ class PressPrimer_Certificate_Plugin {
 				}
 			}
 		);
+
+		// Uncanny Automator (2.2, Feature 2.2-009), only when it is active.
+		if ( class_exists( 'Uncanny_Automator\Automator_Functions' ) ) {
+			( new PressPrimer_Certificate_Automator_Loader() )->init();
+		}
 	}
 
 	/**

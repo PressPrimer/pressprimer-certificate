@@ -90,6 +90,7 @@ class Test_Email_Optin extends TestCase {
 	public function test_eligibility_gating() {
 		$this->assertTrue( PressPrimer_Certificate_Email_Optin_Service::is_eligible( 9, 'wizard' ) );
 		$this->assertTrue( PressPrimer_Certificate_Email_Optin_Service::is_eligible( 9, 'dashboard-card' ) );
+		$this->assertTrue( PressPrimer_Certificate_Email_Optin_Service::is_eligible( 9, 'milestone' ) );
 		$this->assertFalse( PressPrimer_Certificate_Email_Optin_Service::is_eligible( 9, 'unknown-surface' ) );
 		$this->assertFalse( PressPrimer_Certificate_Email_Optin_Service::is_eligible( 0, 'wizard' ) );
 

@@ -198,6 +198,55 @@
 	justify-content: center;
 }
 
+/* Milestone email ask (2.2, Feature 2.2-006), in a WordPress notice. */
+.notice.ppcert-milestone-notice {
+	position: relative;
+	border-left-color: #14b8a6;
+	padding: 16px 48px 16px 20px;
+}
+
+.notice.ppcert-milestone-notice.ppcert-hidden {
+	display: none;
+}
+
+.ppcert-milestone-notice__title {
+	margin: 0 0 12px;
+	padding: 0;
+	font-size: 16px;
+	line-height: 1.4;
+}
+
+.ppcert-milestone-notice .ppcert-email-ask__headline {
+	font-size: 14px;
+	margin-bottom: 4px;
+}
+
+.ppcert-milestone-notice .ppcert-email-ask__body {
+	margin-left: 0;
+}
+
+.ppcert-milestone-notice .ppcert-email-ask--done {
+	justify-content: flex-start;
+}
+
+.ppcert-milestone-notice__close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	padding: 6px;
+	border: none;
+	background: none;
+	color: #787c82;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1;
+}
+
+.ppcert-milestone-notice__close:hover,
+.ppcert-milestone-notice__close:focus {
+	color: #1d2327;
+}
+
 /* ==========================================================================
    Spotlight
    ========================================================================== */

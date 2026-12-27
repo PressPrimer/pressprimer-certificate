@@ -177,7 +177,7 @@ class PressPrimer_Certificate_REST_Email_Optin_Controller {
 		 * @since 1.0.0
 		 *
 		 * @param int    $user_id User ID.
-		 * @param string $source  Surface: wizard | dashboard-card.
+		 * @param string $source  Surface: wizard | dashboard-card | milestone.
 		 */
 		do_action( 'ppcert_email_optin_submitted', $user_id, $source );
 

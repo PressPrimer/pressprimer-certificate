@@ -74,9 +74,10 @@ class PressPrimer_Certificate_Email_Optin_Service {
 	 * Valid source surfaces
 	 *
 	 * @since 1.0.0
+	 * @since 2.2.0 Added milestone.
 	 * @var string[]
 	 */
-	const SOURCES = [ 'wizard', 'dashboard-card' ];
+	const SOURCES = [ 'wizard', 'dashboard-card', 'milestone' ];
 
 	/**
 	 * Get the intake endpoint URL

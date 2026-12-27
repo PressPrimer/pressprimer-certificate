@@ -5,8 +5,8 @@
  * Feature 2.1-006 FR-001, FR-003, FR-004: the threshold and the
  * capability gate, snooze and retire (every answer but snooze retires
  * the prompt for the whole site), white-label hiding, the due filter,
- * and the notice markup. (The milestone email ask was pulled before
- * release, Ryan 2026-10-19.)
+ * and the notice markup. Feature 2.2-006: the milestone email ask, who
+ * sees it and when, and its spacing from the review prompt.
  *
  * @package PressPrimer_Certificate
  * @subpackage Tests
@@ -40,6 +40,8 @@ class Test_Engagement_Prompts extends TestCase {
 		ppcert_tests_reset_transients();
 
 		$GLOBALS['ppcert_test_options']      = [];
+		$GLOBALS['ppcert_test_user_meta']    = [];
+		$GLOBALS['ppcert_test_scripts_on']   = [ 'ppcert-onboarding' ];
 		$GLOBALS['ppcert_test_current_user'] = self::USER;
 		$GLOBALS['ppcert_test_user_caps']    = [
 			'manage_options',
@@ -193,5 +195,163 @@ class Test_Engagement_Prompts extends TestCase {
 		ob_start();
 		PressPrimer_Certificate_Review_Notice::maybe_render();
 		$this->assertSame( '', (string) ob_get_clean(), 'Never on other screens' );
+	}
+
+	/**
+	 * Set up the milestone ask: the tour is done and the intake is a
+	 * local address.
+	 *
+	 * @return void
+	 */
+	private function with_milestone() {
+		PressPrimer_Certificate_Email_Milestone::init();
+		add_filter( 'ppcert_email_intake_url', static fn() => 'http://127.0.0.1:9/intake' );
+		update_user_meta( self::USER, PressPrimer_Certificate_Onboarding::META_COMPLETED, 1 );
+	}
+
+	/**
+	 * What the milestone ask prints.
+	 *
+	 * @return string
+	 */
+	private function milestone_html() {
+		ob_start();
+		PressPrimer_Certificate_Email_Milestone::maybe_render();
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Move the milestone's stored times back.
+	 *
+	 * @param int $days Days ago.
+	 * @return void
+	 */
+	private function milestone_seen_days_ago( $days ) {
+		update_user_meta( self::USER, PressPrimer_Certificate_Email_Milestone::META_SEEN, time() - ( $days * DAY_IN_SECONDS ) );
+	}
+
+	/**
+	 * Shown from 10 certificates, on Certificate screens, to
+	 * administrators; it stays until closed, then never returns.
+	 *
+	 * @return void
+	 */
+	public function test_milestone_threshold_and_one_showing() {
+		$this->with_milestone();
+		$this->issued( 9 );
+		$this->assertSame( '', $this->milestone_html() );
+		$this->assertSame( '', get_user_meta( self::USER, PressPrimer_Certificate_Email_Milestone::META_SEEN, true ) );
+
+		$this->issued( 10 );
+		$html = $this->milestone_html();
+		$this->assertStringContainsString( 'id="ppcert-milestone-root"', $html );
+		$this->assertStringContainsString( 'Your site has issued 10 certificates!', $html );
+		$this->assertEqualsWithDelta( time(), get_user_meta( self::USER, PressPrimer_Certificate_Email_Milestone::META_SEEN, true ), 5 );
+		$this->assertNotSame( '', $this->milestone_html(), 'Still there until closed' );
+
+		$_GET = [ 'page' => 'some-other-plugin' ];
+		$this->assertSame( '', $this->milestone_html(), 'Never on other screens' );
+		$_GET = [ 'page' => 'ppcert-certificates' ];
+
+		$caps                             = $GLOBALS['ppcert_test_user_caps'];
+		$GLOBALS['ppcert_test_user_caps'] = array_diff( $caps, [ 'manage_options' ] );
+		$this->assertSame( '', $this->milestone_html(), 'Administrators only' );
+		$GLOBALS['ppcert_test_user_caps'] = $caps;
+
+		$GLOBALS['ppcert_test_scripts_on'] = [];
+		$this->assertSame( '', $this->milestone_html(), 'Never an empty box' );
+		$GLOBALS['ppcert_test_scripts_on'] = [ 'ppcert-onboarding' ];
+
+		PressPrimer_Certificate_Email_Optin_Service::record_dismissal( self::USER, 'milestone' );
+		$this->assertSame( '', $this->milestone_html(), 'Closed for good' );
+		$this->assertFalse( PressPrimer_Certificate_Email_Optin_Service::has_answered( self::USER ), 'Closing is not an answer' );
+	}
+
+	/**
+	 * An answer on any surface, white-label branding, and the filter all
+	 * stop it.
+	 *
+	 * @return void
+	 */
+	public function test_milestone_answered_or_white_label() {
+		$this->with_milestone();
+		$this->issued( 500 );
+		$this->assertNotSame( '', $this->milestone_html(), 'Sites already past 10 see it' );
+
+		add_filter( 'ppcert_show_engagement_prompts', static fn() => false );
+		$this->assertSame( '', $this->milestone_html() );
+
+		ppcert_tests_reset_hooks();
+		$this->with_milestone();
+		add_filter(
+			'ppcert_admin_branding',
+			static function ( $branding ) {
+				$branding['name'] = 'Acme Credentials';
+				return $branding;
+			}
+		);
+		PressPrimer_Certificate_Admin::branding( true );
+		$this->assertSame( '', $this->milestone_html() );
+
+		ppcert_tests_reset_hooks();
+		PressPrimer_Certificate_Admin::branding( true );
+		$this->with_milestone();
+		update_user_meta( self::USER, PressPrimer_Certificate_Email_Milestone::META_SEEN, '' );
+		PressPrimer_Certificate_Email_Optin_Service::record_decline( self::USER, 'wizard' );
+		$this->assertSame( '', $this->milestone_html() );
+	}
+
+	/**
+	 * Skipped while the tour is open and beside the Dashboard's own card.
+	 *
+	 * @return void
+	 */
+	public function test_milestone_never_doubles_up() {
+		$this->with_milestone();
+		$this->issued( 10 );
+
+		update_user_meta( self::USER, PressPrimer_Certificate_Onboarding::META_COMPLETED, '' );
+		$this->assertSame( '', $this->milestone_html(), 'The tour ends with the same ask' );
+		update_user_meta( self::USER, PressPrimer_Certificate_Onboarding::META_COMPLETED, 1 );
+
+		$_GET = [ 'page' => 'pressprimer-certificate' ];
+		$this->assertSame( '', $this->milestone_html(), 'The Dashboard card is the same form' );
+
+		PressPrimer_Certificate_Email_Optin_Service::record_dismissal( self::USER, 'dashboard-card' );
+		$this->assertNotSame( '', $this->milestone_html() );
+	}
+
+	/**
+	 * The review prompt waits for the ask, then 7 days; the two never
+	 * share a page.
+	 *
+	 * @return void
+	 */
+	public function test_review_prompt_waits_for_the_milestone() {
+		$this->with_milestone();
+		$this->issued( 60 );
+
+		$this->assertFalse( PressPrimer_Certificate_Review_Notice::is_due( self::USER ), 'The ask comes first' );
+		$this->assertNotSame( '', $this->milestone_html() );
+		$this->assertFalse( PressPrimer_Certificate_Review_Notice::is_due( self::USER ), 'Shown today' );
+
+		$this->milestone_seen_days_ago( 6 );
+		$this->assertFalse( PressPrimer_Certificate_Review_Notice::is_due( self::USER ) );
+
+		$this->milestone_seen_days_ago( 8 );
+		$this->assertTrue( PressPrimer_Certificate_Review_Notice::is_due( self::USER ), 'Left open for a week' );
+		$this->assertSame( '', $this->milestone_html(), 'The ask steps aside' );
+
+		PressPrimer_Certificate_Email_Optin_Service::record_dismissal( self::USER, 'milestone' );
+		$this->assertFalse( PressPrimer_Certificate_Review_Notice::is_due( self::USER ), 'Closed today' );
+
+		$GLOBALS['ppcert_test_user_meta'][ self::USER ][ PressPrimer_Certificate_Email_Optin_Service::META_DISMISSALS ] = [];
+		PressPrimer_Certificate_Email_Optin_Service::record_opt_in( self::USER, 'milestone' );
+		$this->assertFalse( PressPrimer_Certificate_Review_Notice::is_due( self::USER ), 'Answered today' );
+
+		// Someone who is never asked is not held.
+		$GLOBALS['ppcert_test_user_meta'] = [];
+		$GLOBALS['ppcert_test_user_caps'] = [ PressPrimer_Certificate_Capabilities::CAP_MANAGE_SETTINGS ];
+		$this->assertTrue( PressPrimer_Certificate_Review_Notice::is_due( self::USER ) );
 	}
 }

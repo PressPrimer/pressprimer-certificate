@@ -7,8 +7,8 @@
  * site has issued 50 certificates, users who manage settings see it on
  * Certificate's own screens. It retires site-wide once answered or
  * closed, or snoozes for 30 days. Never shown under white-label
- * branding (FR-004). (The 10-certificate email-course ask in the same
- * feature was pulled before release, Ryan 2026-10-19.)
+ * branding (FR-004). It waits its turn behind the milestone email ask
+ * (PressPrimer_Certificate_Email_Milestone, 2.2).
  *
  * @package PressPrimer_Certificate
  * @subpackage Admin
@@ -126,7 +126,8 @@ class PressPrimer_Certificate_Review_Notice {
 		$allowed  = __( 'PressPrimer Certificate', 'pressprimer-certificate' ) === (string) $branding['name'];
 
 		/**
-		 * Filters whether PressPrimer's review prompt may show.
+		 * Filters whether PressPrimer's review prompt and milestone
+		 * email ask may show.
 		 *
 		 * @since 2.1.0
 		 *
@@ -221,7 +222,7 @@ class PressPrimer_Certificate_Review_Notice {
 	 *
 	 * @return bool
 	 */
-	private static function on_certificate_screen() {
+	public static function on_certificate_screen() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page check.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 

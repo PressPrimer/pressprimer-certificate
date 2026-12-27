@@ -8,6 +8,7 @@
 
 import { render, unmountComponentAtNode } from '@wordpress/element';
 import Onboarding from './components/Onboarding';
+import MilestoneNotice from './components/MilestoneNotice';
 import { clearSetupSession } from './setupSession';
 import './style.css';
 
@@ -29,6 +30,33 @@ const initOnboarding = () => {
 	}
 
 	render( <Onboarding />, root );
+};
+
+/**
+ * Draw the milestone email ask in the notice PHP printed, if any.
+ */
+const initMilestoneNotice = () => {
+	const root = document.getElementById( 'ppcert-milestone-root' );
+
+	if ( ! root ) {
+		return;
+	}
+
+	const optin = window.ppcert_onboarding_data?.emailOptin || {};
+
+	root.classList.remove( 'ppcert-hidden' );
+
+	render(
+		<MilestoneNotice
+			title={ root.dataset.title }
+			privacyUrl={ optin.privacyUrl || '' }
+			onClose={ () => {
+				unmountComponentAtNode( root );
+				root.remove();
+			} }
+		/>,
+		root
+	);
 };
 
 /**
@@ -74,8 +102,13 @@ window.ppcertLaunchOnboarding = () => {
 /**
  * Boot when the DOM is ready
  */
-if ( document.readyState === 'loading' ) {
-	document.addEventListener( 'DOMContentLoaded', initOnboarding );
-} else {
+const boot = () => {
 	initOnboarding();
+	initMilestoneNotice();
+};
+
+if ( document.readyState === 'loading' ) {
+	document.addEventListener( 'DOMContentLoaded', boot );
+} else {
+	boot();
 }

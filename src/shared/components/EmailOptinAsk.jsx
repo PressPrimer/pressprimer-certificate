@@ -2,8 +2,8 @@
  * EmailOptinAsk component
  *
  * The plugin's single email ask (the free onboarding email course),
- * shared by every surface: the tour's finish stop and the dashboard
- * card. The hard rules, matching the Assignment opt-in:
+ * shared by every surface: the tour's finish stop, the dashboard card,
+ * and the milestone notice. The hard rules, matching the Assignment opt-in:
  *
  * - The email field is NEVER pre-filled.
  * - Nothing is sent until the user clicks the button with a typed,
@@ -25,7 +25,7 @@ import './EmailOptinAsk.css';
  * EmailOptinAsk component.
  *
  * @param {Object}   props            Component props.
- * @param {string}   props.source     Surface tag (wizard | dashboard-card).
+ * @param {string}   props.source     Surface tag (wizard | dashboard-card | milestone).
  * @param {string}   props.privacyUrl Privacy policy URL.
  * @param {Function} props.onAnswered Called with 'opted_in' after an opt-in is recorded.
  */
