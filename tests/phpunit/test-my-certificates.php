@@ -481,6 +481,63 @@ class Test_My_Certificates extends TestCase {
 	}
 
 	/**
+	 * show_status="no" hides the status control and the expiry sort, and
+	 * old links can't reach a filtered view (2.2, Feature 2.2-002).
+	 *
+	 * @return void
+	 */
+	public function test_show_status_option() {
+		$this->seed_certificate( [ 'credential_id' => 'CTRAAAAA0001' ] );
+		$this->seed_certificate(
+			[
+				'credential_id' => 'CTRAAAAA0002',
+				'issued_at'     => '2019-01-01 00:00:00',
+				'expires_at'    => '2020-01-01 00:00:00',
+			]
+		);
+
+		$render  = static function ( $atts ) {
+			return PressPrimer_Certificate_My_Certificates::render_shortcode( $atts );
+		};
+		$default = $render( '' );
+
+		$this->assertStringContainsString( 'ppcert_status=expired', $default );
+		$this->assertStringContainsString( 'ppcert_sort=expiring', $default );
+
+		foreach ( [ 'yes', 'YES', 'true', '1', '', 'off', 'bogus' ] as $on ) {
+			$this->assertSame( $default, $render( [ 'show_status' => $on ] ), $on );
+		}
+
+		$hidden = $render( [ 'show_status' => 'no' ] );
+
+		foreach ( [ 'No', ' false ', '0' ] as $off ) {
+			$this->assertSame( $hidden, $render( [ 'show_status' => $off ] ), $off );
+		}
+
+		$this->assertStringNotContainsString( 'ppcert_status', $hidden );
+		$this->assertStringNotContainsString( 'ppcert_sort=expiring', $hidden );
+		$this->assertStringContainsString( 'ppcert_sort=name', $hidden );
+		$this->assertSame( 1, substr_count( $hidden, 'ppcert-my-certificates__control-group' ) );
+		$this->assertSame( 2, substr_count( $hidden, 'ppcert-my-certificates__item' ) );
+		$this->assertStringContainsString( 'ppcert-pill--expired', $hidden );
+
+		$_GET['ppcert_status'] = 'expired';
+		$_GET['ppcert_sort']   = 'expiring';
+		$this->assertSame( $hidden, $render( [ 'show_status' => 'no' ] ) );
+		$this->assertNotSame( $default, $render( '' ) );
+
+		$_GET['ppcert_sort'] = 'name';
+		$this->assertMatchesRegularExpression( '/is-active" aria-current="true"[^>]*>Name</', $render( [ 'show_status' => 'no' ] ) );
+		unset( $_GET['ppcert_status'], $_GET['ppcert_sort'] );
+
+		// The block's setting does the same.
+		$blocks = ( new ReflectionClass( 'PressPrimer_Certificate_Blocks' ) )->newInstanceWithoutConstructor();
+		$this->assertStringContainsString( $hidden, $blocks->render_my_certificates_block( [ 'showStatus' => false ] ) );
+		$this->assertStringContainsString( $default, $blocks->render_my_certificates_block( [ 'showStatus' => true ] ) );
+		$this->assertStringContainsString( $default, $blocks->render_my_certificates_block() );
+	}
+
+	/**
 	 * Block settings reach sections in the shortcode's form (2.2).
 	 *
 	 * @return void
@@ -501,18 +558,20 @@ class Test_My_Certificates extends TestCase {
 		$blocks = ( new ReflectionClass( 'PressPrimer_Certificate_Blocks' ) )->newInstanceWithoutConstructor();
 		$html   = $blocks->render_my_certificates_block(
 			[
-				'outside' => false,
-				'other'   => true,
-				'align'   => 'wide',
-				'style'   => [ 'nested' => 1 ],
+				'outside'    => false,
+				'other'      => true,
+				'showStatus' => true,
+				'align'      => 'wide',
+				'style'      => [ 'nested' => 1 ],
 			]
 		);
 
 		$this->assertSame(
 			[
-				'outside' => 'no',
-				'other'   => 'yes',
-				'align'   => 'wide',
+				'outside'     => 'no',
+				'other'       => 'yes',
+				'show_status' => 'yes',
+				'align'       => 'wide',
 			],
 			$seen
 		);

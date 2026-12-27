@@ -511,6 +511,220 @@ class Test_Issuance_Seams extends TestCase {
 	}
 
 	/**
+	 * A one-off preview shows what issuing the same input prints, except
+	 * the ID, and draws no ID (2.2, Feature 2.2-003).
+	 *
+	 * @return void
+	 */
+	public function test_issue_preview_matches_the_issued_certificate() {
+		$template_id = $this->preview_template();
+		$template    = PressPrimer_Certificate_Template::get( $template_id );
+		$drawn       = 0;
+		$named       = '';
+		$previews    = 0;
+
+		add_filter(
+			'ppcert_credential_id',
+			static function ( $id, $template_id, $context ) use ( &$drawn, &$named ) {
+				$drawn++;
+				$named = $context['template_title'];
+				return $id;
+			},
+			10,
+			3
+		);
+		add_filter(
+			'ppcert_issuer_name',
+			static function ( $name, $context ) {
+				return 'Issuer ' . $context['issuer_id'];
+			},
+			10,
+			2
+		);
+		add_filter(
+			'ppcert_merge_data',
+			static function ( $values, $context ) use ( &$previews ) {
+				$previews += empty( $context['preview'] ) ? 0 : 1;
+				return $values;
+			},
+			10,
+			2
+		);
+
+		$typed = [ 'source.course_title' => 'Typed Workshop' ];
+		$who   = [
+			'recipient.full_name'    => 'Ana Real',
+			'recipient.display_name' => 'Ana Real',
+			'recipient.first_name'   => 'Ana',
+			'recipient.last_name'    => 'Real',
+		];
+
+		foreach ( [
+			[ '2026-03-05 09:00:00', null ],
+			[ '2026-03-05 09:00:00', '2031-01-31 22:00:00' ],
+		] as $dates ) {
+			$preview = PressPrimer_Certificate_Issuance_Service::preview_values(
+				$template,
+				$template->layout,
+				PressPrimer_Certificate_Issuance_Service::clean_merge_overrides( $template, array_merge( $typed, $who ) ),
+				$dates[0],
+				$dates[1],
+				'7Q4M-K9P2-XT3A'
+			);
+
+			$this->assertSame( 0, $drawn, 'A preview never draws an ID' );
+			$this->assertSame( '7Q4M-K9P2-XT3A', $preview['certificate.credential_id'] );
+
+			$id = PressPrimer_Certificate_Issuance_Service::issue(
+				[
+					'template_id'     => $template_id,
+					'source_type'     => 'one_off',
+					'context'         => [ 'recipient' => [ 'name' => 'Ana Real' ] ],
+					'merge_overrides' => $typed,
+					'issued_at'       => $dates[0],
+					'expires_at'      => $dates[1],
+				]
+			);
+
+			$this->assertIsInt( $id );
+
+			$issued = json_decode( $this->row( $id )['merge_data_json'], true );
+
+			unset( $issued['certificate.credential_id'], $preview['certificate.credential_id'] );
+			ksort( $issued );
+			ksort( $preview );
+			$this->assertSame( $issued, $preview );
+			$this->assertSame( 'Issuer 0', $preview['certificate.issuer_name'] );
+			$this->assertSame( 'Sunrise Training Academy', $preview['site.name'] );
+			$this->assertSame( 'Typed Workshop for Ana Real', $preview['certificate.title'] );
+			$this->assertNotSame( '', $preview['certificate.expiry_date'] );
+
+			// Nothing typed: blank, not sample text.
+			$this->assertSame( '', $preview['recipient.email'] );
+			$this->assertSame( '', $preview['recipient.meta.job_title'] );
+
+			$drawn = 0;
+		}
+
+		$this->assertSame( 'Preview Certificate', $named, 'ID filters still get the template details' );
+		$this->assertSame( 2, $previews );
+	}
+
+	/**
+	 * The preview route reads issue_context dates as the Issue form does,
+	 * and refuses anything else (2.2, Feature 2.2-003).
+	 *
+	 * @return void
+	 */
+	public function test_issue_preview_dates() {
+		$read = new ReflectionMethod( PressPrimer_Certificate_REST_Templates_Controller::class, 'preview_dates' );
+		$read->setAccessible( true );
+
+		$none = [
+			'issued_at'  => null,
+			'expires_at' => null,
+		];
+
+		$this->assertNull( $read->invoke( null, null ) );
+		$this->assertSame( $none, $read->invoke( null, [] ) );
+		$this->assertSame(
+			$none,
+			$read->invoke(
+				null,
+				[
+					'issued_at'  => get_date_from_gmt( current_time( 'mysql', true ), 'Y-m-d' ),
+					'expires_at' => '',
+				]
+			),
+			'Today is now'
+		);
+		$this->assertSame(
+			[
+				'issued_at'  => get_gmt_from_date( '2026-03-05 12:00:00' ),
+				'expires_at' => get_gmt_from_date( '2027-03-05 23:59:59' ),
+			],
+			$read->invoke(
+				null,
+				[
+					'issued_at'  => '2026-03-05',
+					'expires_at' => '2027-03-05',
+				]
+			)
+		);
+		$this->assertSame( '2026-03-05 01:02:03', $read->invoke( null, [ 'issued_at' => '2026-03-05 01:02:03' ] )['issued_at'] );
+
+		$controller = new PressPrimer_Certificate_REST_Templates_Controller();
+		$template   = $this->preview_template();
+
+		foreach ( [
+			'text',
+			[ 'issued_at' => '05/03/2026' ],
+			[ 'issued_at' => '2026-02-31' ],
+			[ 'issued_at' => '2026-03-05T01:02:03Z' ],
+			[ 'issued_at' => '2026-03-05 25:00:00' ],
+			[ 'expires_at' => [ '2026-03-05' ] ],
+			[ 'expires_at' => "2026-03-05\n" ],
+		] as $bad ) {
+			$error = $controller->preview_template(
+				new WP_REST_Request(
+					[
+						'id'            => $template,
+						'issue_context' => $bad,
+					]
+				)
+			);
+
+			$this->assertInstanceOf( WP_Error::class, $error, (string) wp_json_encode( $bad ) );
+			$this->assertSame( 'ppcert_invalid_issue_context', $error->get_error_code() );
+			$this->assertSame( 400, $error->get_error_data()['status'] );
+		}
+	}
+
+	/**
+	 * A template printing one of every kind of field.
+	 *
+	 * @return int Template id.
+	 */
+	private function preview_template() {
+		$layout                          = json_decode( ppcert_tests_seams_layout(), true );
+		$layout['layout_schema_version'] = 2;
+		$text                            = $layout['elements'][0];
+		$text['id']                      = 'el_prvtext1';
+		$text['type']                    = 'text';
+		$text['z']                       = count( $layout['elements'] ) + 1;
+
+		unset( $text['props']['token'] );
+
+		$text['props']['content'] = '{{source.course_title}} {{source.score}} {{recipient.first_name}} {{recipient.email}} {{recipient.meta.job_title}}'
+			. ' {{certificate.issue_date}} {{certificate.expiry_date}} {{certificate.issuer_name}} {{certificate.credential_id}} {{site.name}} {{site.url}}';
+
+		$layout['elements'][] = $text;
+
+		return $this->wpdb->seed_row(
+			PressPrimer_Certificate_Template::table(),
+			[
+				'uuid'                  => 'tmpl-issue-seams-preview',
+				'title'                 => 'Preview Certificate',
+				'status'                => 'published',
+				'author_id'             => 1,
+				'page_size'             => 'a4',
+				'orientation'           => 'landscape',
+				'layout_schema_version' => 2,
+				'layout_json'           => (string) wp_json_encode( $layout ),
+				'settings_json'         => (string) wp_json_encode(
+					[
+						'certificate_name' => '{{source.course_title}} for {{recipient.full_name}}',
+						'validity_mode'    => 'period',
+						'validity_amount'  => 2,
+						'validity_unit'    => 'years',
+					]
+				),
+				'deleted_at'            => null,
+			]
+		);
+	}
+
+	/**
 	 * A backdated issue date never moves created_at/updated_at.
 	 *
 	 * @return void

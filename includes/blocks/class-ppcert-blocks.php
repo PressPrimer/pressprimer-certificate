@@ -158,10 +158,11 @@ class PressPrimer_Certificate_Blocks {
 	 * Register the My Certificates block
 	 *
 	 * The [ppcert_my_certificates] equivalent - the logged-in visitor's
-	 * certificate list. No attributes in 1.0, matching the shortcode
+	 * certificate list. Each attribute mirrors a shortcode attribute
 	 * (parity rule).
 	 *
 	 * @since 1.0.0
+	 * @since 2.2.0 The showStatus attribute.
 	 */
 	private function register_my_certificates_block() {
 		$asset_file = PPCERT_PLUGIN_DIR . 'build/blocks/my-certificates/index.asset.php';
@@ -192,6 +193,12 @@ class PressPrimer_Certificate_Blocks {
 					'html'  => false,
 					'align' => true,
 				],
+				'attributes'      => [
+					'showStatus' => [
+						'type'    => 'boolean',
+						'default' => true,
+					],
+				],
 				'editor_script'   => 'ppcert-my-certificates-block-editor',
 				'render_callback' => [ $this, 'render_my_certificates_block' ],
 			]
@@ -205,8 +212,8 @@ class PressPrimer_Certificate_Blocks {
 	 * handler's output (which enqueues the front-end assets itself).
 	 *
 	 * @since 1.0.0
-	 * @since 2.2.0 Block settings reach addon sections as shortcode
-	 *              attributes, with yes and no for switches.
+	 * @since 2.2.0 Block settings become shortcode attributes (showStatus
+	 *              is show_status), with yes and no for switches.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string Rendered block HTML.
@@ -216,6 +223,8 @@ class PressPrimer_Certificate_Blocks {
 
 		foreach ( is_array( $attributes ) ? $attributes : [] as $name => $value ) {
 			if ( is_scalar( $value ) ) {
+				$name = strtolower( preg_replace( '/([a-z0-9])([A-Z])/', '$1_$2', (string) $name ) );
+
 				$atts[ $name ] = is_bool( $value ) ? ( $value ? 'yes' : 'no' ) : (string) $value;
 			}
 		}

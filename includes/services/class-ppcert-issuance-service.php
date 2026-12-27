@@ -707,6 +707,102 @@ class PressPrimer_Certificate_Issuance_Service {
 	}
 
 	/**
+	 * What the certificate's name resolves from (Feature 1.1-006)
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param object $template Template row (hydrated).
+	 * @return array
+	 */
+	private static function template_context( $template ) {
+		return [
+			'template_settings' => is_array( $template->settings ) ? $template->settings : [],
+			'template_title'    => (string) $template->title,
+		];
+	}
+
+	/**
+	 * The context a certificate's fields resolve with
+	 *
+	 * One place for issuing and for previews, so they can't disagree.
+	 *
+	 * @since 2.2.0 Split from resolve_and_insert().
+	 *
+	 * @param object      $template   Template row (hydrated).
+	 * @param array       $context    Issuance context.
+	 * @param string      $issued_at  UTC issuance datetime.
+	 * @param string|null $expires_at UTC expiry datetime, or null for never.
+	 * @param string      $id         Credential ID.
+	 * @param string      $display    Its display form, or ''.
+	 * @return array
+	 */
+	private static function resolution_context( $template, array $context, $issued_at, $expires_at, $id, $display ) {
+		return array_merge(
+			$context,
+			[
+				'credential_id'      => $id,
+				'credential_display' => $display,
+				'issued_at'          => $issued_at,
+				'expires_at'         => $expires_at,
+				// The issuer of record (2.1, ppcert_issuer_name).
+				'issuer_id'          => ! empty( $template->issuer_id ) ? (int) $template->issuer_id : 0,
+			]
+		);
+	}
+
+	/**
+	 * The values a one-off certificate would print if issued now (2.2,
+	 * Feature 2.2-003)
+	 *
+	 * Everything resolves as issue() resolves it, except the credential
+	 * ID, which is a sample: no ID or number is drawn. Fields nobody has
+	 * filled in are empty.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param object      $template   Template row (hydrated).
+	 * @param array       $layout     Clean layout being previewed.
+	 * @param array       $overrides  Clean merge overrides.
+	 * @param string|null $issued_at  UTC issue datetime, or null for now.
+	 * @param string|null $expires_at UTC expiry datetime, or null for the
+	 *                                template's validity.
+	 * @param string      $sample_id  The sample ID as displayed.
+	 * @return array<string,string>
+	 */
+	public static function preview_values( $template, array $layout, array $overrides, $issued_at, $expires_at, $sample_id ) {
+		$issued_at = null === $issued_at ? current_time( 'mysql', true ) : (string) $issued_at;
+		$context   = [
+			'template_id'     => (int) $template->id,
+			'recipient_id'    => 0,
+			'trigger_type'    => PressPrimer_Certificate_Certificate::SOURCE_ONE_OFF,
+			'source_type'     => PressPrimer_Certificate_Certificate::SOURCE_ONE_OFF,
+			'source_ref'      => null,
+			'issued_by'       => get_current_user_id(),
+			'merge_overrides' => $overrides,
+			'preview'         => true,
+		] + self::template_context( $template );
+
+		return PressPrimer_Certificate_Merge_Field_Registry::resolve(
+			(int) $template->id,
+			array_unique(
+				array_merge(
+					self::template_tokens( $template, $context ),
+					PressPrimer_Certificate_Merge_Field_Registry::extract_tokens( $layout ),
+					[ 'certificate.credential_id' ]
+				)
+			),
+			self::resolution_context(
+				$template,
+				$context,
+				$issued_at,
+				null === $expires_at ? self::compute_expires_at( $template, $issued_at ) : (string) $expires_at,
+				PressPrimer_Certificate_Credential_ID_Service::normalize( $sample_id ),
+				$sample_id
+			)
+		);
+	}
+
+	/**
 	 * Steps 5-7: resolve merge data and insert the certificate row
 	 *
 	 * The candidate credential ID is generated before resolution so the
@@ -726,8 +822,7 @@ class PressPrimer_Certificate_Issuance_Service {
 	private static function resolve_and_insert( $template, $context, $issued_at, $expires_at = null, $supplied = null ) {
 		global $wpdb;
 
-		$tokens   = self::template_tokens( $template, $context );
-		$settings = is_array( $template->settings ) ? $template->settings : [];
+		$tokens = self::template_tokens( $template, $context );
 
 		// A one-off has no account to fall back on, so its name is always
 		// snapshotted: the certificate page, verification, the list, and
@@ -736,9 +831,9 @@ class PressPrimer_Certificate_Issuance_Service {
 			$tokens[] = 'recipient.full_name';
 		}
 
-		// The registry's name post-pass reads these (Feature 1.1-006).
-		$context['template_settings'] = $settings;
-		$context['template_title']    = (string) $template->title;
+		// The registry's name post-pass reads these (Feature 1.1-006), and
+		// so may a ppcert_credential_id filter.
+		$context = array_merge( $context, self::template_context( $template ) );
 
 		$recipient_email = isset( $context['recipient']['email'] ) && '' !== (string) $context['recipient']['email']
 			? (string) $context['recipient']['email']
@@ -761,17 +856,7 @@ class PressPrimer_Certificate_Issuance_Service {
 			// Step 5: merge resolution with the candidate credential in
 			// context (Feature 002 FR-005); a pattern ID's display form
 			// rides along so {{certificate.credential_id}} prints it.
-			$resolution_context = array_merge(
-				$context,
-				[
-					'credential_id'      => $credential_id,
-					'credential_display' => $credential_display,
-					'issued_at'          => $issued_at,
-					'expires_at'         => $expires_at,
-					// The issuer of record (2.1, ppcert_issuer_name).
-					'issuer_id'          => ! empty( $template->issuer_id ) ? (int) $template->issuer_id : 0,
-				]
-			);
+			$resolution_context = self::resolution_context( $template, $context, $issued_at, $expires_at, $credential_id, $credential_display );
 
 			$merge_data = PressPrimer_Certificate_Merge_Field_Registry::resolve(
 				(int) $template->id,

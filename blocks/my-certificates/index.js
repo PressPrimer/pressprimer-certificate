@@ -3,17 +3,16 @@
  *
  * The [ppcert_my_certificates] equivalent (shortcode/block parity
  * rule): a dynamic block whose server render wraps the shortcode
- * handler. The shortcode takes no attributes in 1.0, so the block
- * declares none - when the shortcode grows an attribute, the matching
- * inspector control lands here in the same commit.
+ * handler. Every shortcode attribute has its control here: show_status
+ * is "Show status filter" (2.2).
  *
  * @package
  * @since 1.0.0
  */
 
 import { registerBlockType } from '@wordpress/blocks';
-import { useBlockProps } from '@wordpress/block-editor';
-import { Placeholder } from '@wordpress/components';
+import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import { PanelBody, Placeholder, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -34,15 +33,39 @@ const awardIcon = (
 );
 
 /**
- * Edit component: a static editor preview of the certificate list
+ * Edit component: the settings and a static preview of the list
  *
+ * @param {Object}   props               Block props.
+ * @param {Object}   props.attributes    Attributes.
+ * @param {Function} props.setAttributes Setter.
  * @return {JSX.Element} Block edit component.
  */
-function Edit() {
+function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
 
 	return (
 		<div { ...blockProps }>
+			<InspectorControls>
+				<PanelBody
+					title={ __( 'Settings', 'pressprimer-certificate' ) }
+				>
+					<ToggleControl
+						label={ __(
+							'Show status filter',
+							'pressprimer-certificate'
+						) }
+						help={ __(
+							'Lets visitors filter by valid or expired, and sort by expiry date. Turn it off if your certificates never expire.',
+							'pressprimer-certificate'
+						) }
+						checked={ false !== attributes.showStatus }
+						onChange={ ( showStatus ) =>
+							setAttributes( { showStatus } )
+						}
+						__nextHasNoMarginBottom
+					/>
+				</PanelBody>
+			</InspectorControls>
 			<Placeholder
 				icon={ awardIcon }
 				label={ __( 'My Certificates', 'pressprimer-certificate' ) }
@@ -87,6 +110,9 @@ registerBlockType( 'pressprimer-certificate/my-certificates', {
 	supports: {
 		html: false,
 		align: true,
+	},
+	attributes: {
+		showStatus: { type: 'boolean', default: true },
 	},
 	edit: Edit,
 	// Dynamic block: output comes from the server render callback.

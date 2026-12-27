@@ -679,14 +679,32 @@ class PressPrimer_Certificate_REST_Templates_Controller {
 			return $clean;
 		}
 
-		$overrides  = $request->get_param( 'merge_overrides' );
-		$merge_data = self::preview_merge_data(
-			$row,
-			$overrides,
-			// The designer's own preview names custom fields; a preview of
-			// typed values (one-off certificates) never does.
-			null === $overrides ? $clean : []
-		);
+		$overrides = $request->get_param( 'merge_overrides' );
+		$dates     = self::preview_dates( $request->get_param( 'issue_context' ) );
+
+		if ( is_wp_error( $dates ) ) {
+			return $dates;
+		}
+
+		if ( null !== $dates ) {
+			$fields     = PressPrimer_Certificate_Merge_Field_Registry::get_fields( 'designer' );
+			$merge_data = PressPrimer_Certificate_Issuance_Service::preview_values(
+				$row,
+				$clean,
+				PressPrimer_Certificate_Issuance_Service::clean_merge_overrides( $row, $overrides ),
+				$dates['issued_at'],
+				$dates['expires_at'],
+				isset( $fields['certificate.credential_id'] ) ? (string) $fields['certificate.credential_id']['sample'] : ''
+			);
+		} else {
+			$merge_data = self::preview_merge_data(
+				$row,
+				$overrides,
+				// The designer's own preview names custom fields; a preview
+				// of typed values never does.
+				null === $overrides ? $clean : []
+			);
+		}
 
 		$sample_credential = isset( $merge_data['certificate.credential_id'] )
 			? preg_replace( '/[^A-Z0-9]/', '', strtoupper( $merge_data['certificate.credential_id'] ) )
@@ -721,6 +739,65 @@ class PressPrimer_Certificate_REST_Templates_Controller {
 		$stored['warnings'] = $renderer->get_last_render_warnings();
 
 		return new WP_REST_Response( $stored, 200 );
+	}
+
+	/**
+	 * The dates of a preview that shows what issuing would produce (2.2,
+	 * Feature 2.2-003)
+	 *
+	 * `issue_context` is { issued_at, expires_at }, both optional: a site
+	 * date (Y-m-d) or a UTC datetime (Y-m-d H:i:s). Site dates become the
+	 * same moments the Issue form stores: now for today, noon for another
+	 * day, and the end of the day for an expiry.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param mixed $raw The issue_context parameter.
+	 * @return array|null|WP_Error { issued_at, expires_at } in UTC, null
+	 *                             where not given; null without a context.
+	 */
+	private static function preview_dates( $raw ) {
+		if ( null === $raw ) {
+			return null;
+		}
+
+		$invalid = new WP_Error(
+			'ppcert_invalid_issue_context',
+			__( 'The preview dates must be valid dates.', 'pressprimer-certificate' ),
+			[ 'status' => 400 ]
+		);
+
+		if ( ! is_array( $raw ) ) {
+			return $invalid;
+		}
+
+		$dates = [];
+
+		foreach ( [
+			'issued_at'  => '12:00:00',
+			'expires_at' => '23:59:59',
+		] as $key => $time ) {
+			$value         = isset( $raw[ $key ] ) ? $raw[ $key ] : '';
+			$dates[ $key ] = null;
+
+			if ( '' === $value ) {
+				continue;
+			}
+
+			if ( ! is_string( $value )
+				|| ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})( ([01]\d|2[0-3]):[0-5]\d:[0-5]\d)?$/D', $value, $parts )
+				|| ! checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ) {
+				return $invalid;
+			}
+
+			if ( isset( $parts[4] ) ) {
+				$dates[ $key ] = $value;
+			} elseif ( 'issued_at' !== $key || get_date_from_gmt( current_time( 'mysql', true ), 'Y-m-d' ) !== $value ) {
+				$dates[ $key ] = get_gmt_from_date( $value . ' ' . $time );
+			}
+		}
+
+		return $dates;
 	}
 
 	/**

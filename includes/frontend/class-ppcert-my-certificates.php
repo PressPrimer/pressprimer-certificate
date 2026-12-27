@@ -50,10 +50,11 @@ class PressPrimer_Certificate_My_Certificates {
 	 * Render the list, with any addon sections before and after it
 	 *
 	 * @since 1.0.0
-	 * @since 2.2.0 Addon sections.
+	 * @since 2.2.0 Addon sections, and the show_status attribute.
 	 *
-	 * @param array|string $atts Shortcode attributes, passed on to addon
-	 *                           sections ('' when the shortcode has none).
+	 * @param array|string $atts Shortcode attributes ('' when it has none):
+	 *                           show_status, "no" to hide the status
+	 *                           control. Passed on to addon sections.
 	 * @return string
 	 */
 	public static function render_shortcode( $atts = [] ) {
@@ -67,11 +68,29 @@ class PressPrimer_Certificate_My_Certificates {
 				. '</p></div>';
 		}
 
-		$sections = self::render_sections( $user_id, is_array( $atts ) ? $atts : [] );
+		$atts     = is_array( $atts ) ? $atts : [];
+		$sections = self::render_sections( $user_id, $atts );
+		$options  = shortcode_atts( [ 'show_status' => 'yes' ], $atts, 'ppcert_my_certificates' );
 
 		return '<div class="ppcert-my-certificates">'
-			. $sections['before'] . self::render_list( $user_id ) . $sections['after']
+			. $sections['before'] . self::render_list( $user_id, self::is_on( $options['show_status'] ) ) . $sections['after']
 			. '</div>';
+	}
+
+	/**
+	 * Read a yes/no attribute: no, false, and 0 are off, anything else on
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param mixed $value Attribute value.
+	 * @return bool
+	 */
+	private static function is_on( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return true;
+		}
+
+		return false !== $value && ! in_array( strtolower( trim( (string) $value ) ), [ 'no', 'false', '0' ], true );
 	}
 
 	/**
@@ -131,10 +150,12 @@ class PressPrimer_Certificate_My_Certificates {
 	 *
 	 * @since 2.2.0
 	 *
-	 * @param int $user_id The person viewing their certificates.
+	 * @param int  $user_id     The person viewing their certificates.
+	 * @param bool $show_status Whether to offer the status filter and the
+	 *                          "Expiring soonest" sort.
 	 * @return string
 	 */
-	private static function render_list( $user_id ) {
+	private static function render_list( $user_id, $show_status ) {
 		// The controls render whenever the recipient has ANY
 		// certificates; the empty message below reflects the filter.
 		$overall = PressPrimer_Certificate_Certificate::count_for_recipient( $user_id );
@@ -154,9 +175,16 @@ class PressPrimer_Certificate_My_Certificates {
 		$sort = isset( $_GET['ppcert_sort'] ) ? sanitize_key( wp_unslash( $_GET['ppcert_sort'] ) ) : 'newest';
 		$sort = in_array( $sort, [ 'expiring', 'name' ], true ) ? $sort : 'newest';
 
+		// With the status control hidden there is no way out of a filtered
+		// view, so an old link must not lead into one.
+		if ( ! $show_status ) {
+			$status = 'all';
+			$sort   = 'expiring' === $sort ? 'newest' : $sort;
+		}
+
 		$total = PressPrimer_Certificate_Certificate::count_list_for_recipient( $user_id, $status );
 
-		$output = self::render_controls( $status, $sort );
+		$output = self::render_controls( $status, $sort, $show_status );
 
 		if ( $total < 1 ) {
 			$output .= '<p class="ppcert-my-certificates__empty">'
@@ -237,16 +265,17 @@ class PressPrimer_Certificate_My_Certificates {
 	 * Render the filter + sort control row
 	 *
 	 * Server-rendered chip links driven by GET parameters; changing
-	 * either control resets pagination. No JavaScript, no shortcode
-	 * attributes (visitor-driven view state, not author configuration).
+	 * either control resets pagination. No JavaScript.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $status Active status filter.
-	 * @param string $sort   Active sort.
+	 * @param string $status      Active status filter.
+	 * @param string $sort        Active sort.
+	 * @param bool   $show_status False leaves out the status filter and the
+	 *                            "Expiring soonest" sort (2.2).
 	 * @return string
 	 */
-	private static function render_controls( $status, $sort ) {
+	private static function render_controls( $status, $sort, $show_status ) {
 		$statuses = [
 			'all'     => __( 'All', 'pressprimer-certificate' ),
 			'valid'   => __( 'Valid', 'pressprimer-certificate' ),
@@ -259,17 +288,15 @@ class PressPrimer_Certificate_My_Certificates {
 			'name'     => __( 'Name', 'pressprimer-certificate' ),
 		];
 
-		$output = '<div class="ppcert-my-certificates__controls">';
-
-		$output .= '<span class="ppcert-my-certificates__control-group" role="group" aria-label="'
-			. esc_attr__( 'Filter certificates by status', 'pressprimer-certificate' ) . '">';
-		$output .= '<span class="ppcert-my-certificates__control-label">' . esc_html__( 'Show', 'pressprimer-certificate' ) . '</span>';
-
-		foreach ( $statuses as $key => $label ) {
-			$output .= self::render_chip( $label, [ 'ppcert_status' => $key ], $key === $status );
+		if ( ! $show_status ) {
+			unset( $sorts['expiring'] );
 		}
 
-		$output .= '</span>';
+		$output = '<div class="ppcert-my-certificates__controls">';
+
+		if ( $show_status ) {
+			$output .= self::render_status_filter( $statuses, $status );
+		}
 
 		$output .= '<span class="ppcert-my-certificates__control-group" role="group" aria-label="'
 			. esc_attr__( 'Sort certificates', 'pressprimer-certificate' ) . '">';
@@ -282,6 +309,27 @@ class PressPrimer_Certificate_My_Certificates {
 		$output .= '</span></div>';
 
 		return $output;
+	}
+
+	/**
+	 * Render the status filter
+	 *
+	 * @since 2.2.0 Split from render_controls().
+	 *
+	 * @param array  $statuses Status key => label.
+	 * @param string $status   Active status filter.
+	 * @return string
+	 */
+	private static function render_status_filter( array $statuses, $status ) {
+		$output  = '<span class="ppcert-my-certificates__control-group" role="group" aria-label="'
+			. esc_attr__( 'Filter certificates by status', 'pressprimer-certificate' ) . '">';
+		$output .= '<span class="ppcert-my-certificates__control-label">' . esc_html__( 'Show', 'pressprimer-certificate' ) . '</span>';
+
+		foreach ( $statuses as $key => $label ) {
+			$output .= self::render_chip( $label, [ 'ppcert_status' => $key ], $key === $status );
+		}
+
+		return $output . '</span>';
 	}
 
 	/**
