@@ -39,10 +39,12 @@ import {
 	UndoOutlined,
 } from '@ant-design/icons';
 import { useDesignerStore } from '../hooks/useDesignerStore';
+import { useDuplicate } from '../hooks/useDuplicate';
 import { DesignerViewContext } from '../view-context';
 import { loadMergeFields, getSampleMap } from '../mergeFields';
 import { CURRENT_SCHEMA_VERSION } from '../schema/migrations';
 import { interpolateTokens } from '../schema/interpolate';
+import { metaLabels } from '../schema/metaLabels';
 import {
 	getTriggers,
 	previewTemplate,
@@ -85,6 +87,39 @@ const ZOOM_OPTIONS_SMALL = [
 	{ value: 4, label: '400%' },
 ];
 
+const NOT_TEXT_INPUTS = [
+	'button',
+	'checkbox',
+	'color',
+	'file',
+	'image',
+	'radio',
+	'range',
+	'reset',
+	'submit',
+];
+
+/**
+ * Whether a node takes typed text.
+ *
+ * @param {Object} node Event target.
+ * @return {boolean} True for editable text inputs and editors.
+ */
+function isTextField( node ) {
+	if ( ! node || ! node.tagName ) {
+		return false;
+	}
+
+	if ( 'INPUT' === node.tagName ) {
+		return ! node.readOnly && ! NOT_TEXT_INPUTS.includes( node.type );
+	}
+
+	return (
+		( 'TEXTAREA' === node.tagName && ! node.readOnly ) ||
+		!! node.isContentEditable
+	);
+}
+
 /**
  * The shell.
  *
@@ -120,6 +155,11 @@ export default function DesignerApp( { boot } ) {
 
 	// Latest save callback for the keyboard shortcut (stable effect).
 	const doSaveRef = useRef( null );
+
+	// Likewise the latest duplicate action.
+	const { duplicate } = useDuplicate();
+	const duplicateRef = useRef( null );
+	duplicateRef.current = duplicate;
 	const [ previewing, setPreviewing ] = useState( false );
 
 	// Idempotent: Enter, blur, and the check button can all fire for
@@ -448,7 +488,10 @@ export default function DesignerApp( { boot } ) {
 
 	const samples = useMemo( () => {
 		const resolved = namePattern
-			? interpolateTokens( namePattern, rawSamples ).trim()
+			? interpolateTokens( namePattern, {
+					...metaLabels( namePattern ),
+					...rawSamples,
+			  } ).trim()
 			: '';
 
 		return {
@@ -458,7 +501,8 @@ export default function DesignerApp( { boot } ) {
 	}, [ rawSamples, namePattern, templateTitle ] );
 
 	// Undo/redo + save shortcuts (FR-008/FR-007): Cmd/Ctrl+Z,
-	// Shift+Cmd/Ctrl+Z or Ctrl+Y, Cmd/Ctrl+S. Skipped while typing.
+	// Shift+Cmd/Ctrl+Z or Ctrl+Y, Cmd/Ctrl+S, Cmd/Ctrl+D (2.2). Skipped
+	// while typing.
 	useEffect( () => {
 		const onKeyDown = ( event ) => {
 			const target = event.target;
@@ -482,6 +526,21 @@ export default function DesignerApp( { boot } ) {
 
 				if ( doSaveRef.current ) {
 					doSaveRef.current();
+				}
+				return;
+			}
+
+			if ( 'd' === key && ! event.shiftKey && ! event.altKey ) {
+				// The browser's bookmark shortcut, left alone only while
+				// text is being typed (not on a dropdown or checkbox).
+				if ( isTextField( target ) ) {
+					return;
+				}
+
+				event.preventDefault();
+
+				if ( ! event.repeat ) {
+					duplicateRef.current();
 				}
 				return;
 			}

@@ -387,6 +387,61 @@ class Test_Templates_REST extends TestCase {
 	}
 
 	/**
+	 * Custom field names follow the rule the canvas uses (2.2, Feature
+	 * 2.2-001 FR-002): one fixture for both.
+	 *
+	 * @return void
+	 */
+	public function test_meta_labels_match_the_shared_fixture() {
+		$labels = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/fixtures/meta-field-labels.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
+
+		$this->assertNotEmpty( $labels );
+
+		foreach ( $labels as $key => $label ) {
+			$this->assertSame( $label, PressPrimer_Certificate_Merge_Field_Registry::meta_label( $key ), $key );
+		}
+	}
+
+	/**
+	 * The designer's preview names custom fields in Text and Merge Field
+	 * elements and the certificate name; a preview of typed values and
+	 * other tokens get no label (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_only_the_designer_preview_names_custom_fields() {
+		$row    = (object) [
+			'id'       => 1,
+			'title'    => 'T',
+			'settings' => [ 'certificate_name' => 'For {{recipient.meta.team}}' ],
+		];
+		$layout = [
+			'layout_schema_version' => 2,
+			'elements'              => [
+				[
+					'type'  => 'merge_field',
+					'props' => [ 'token' => '{{recipient.meta.job_title}}' ],
+				],
+				[
+					'type'  => 'text',
+					'props' => [ 'content' => 'x {{source.meta.course-code}} {{source.gone}}' ],
+				],
+			],
+		];
+
+		$designer = PressPrimer_Certificate_REST_Templates_Controller::preview_merge_data( $row, null, $layout );
+
+		$this->assertSame( '[Job Title]', $designer['recipient.meta.job_title'] );
+		$this->assertSame( '[Course Code]', $designer['source.meta.course-code'] );
+		$this->assertSame( 'For [Team]', $designer['certificate.title'] );
+		$this->assertArrayNotHasKey( 'source.gone', $designer );
+
+		$typed = PressPrimer_Certificate_REST_Templates_Controller::preview_merge_data( $row, [] );
+
+		$this->assertArrayNotHasKey( 'recipient.meta.job_title', $typed );
+	}
+
+	/**
 	 * Creating from a starter stores no settings (the Geometric default
 	 * certificate_name preset was dropped 2026-09-17); the 1.0 starters
 	 * never stored any.

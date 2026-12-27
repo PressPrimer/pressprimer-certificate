@@ -389,6 +389,99 @@ export function addElement( layout, element ) {
 	};
 }
 
+/** How far a copy sits from its original, right and down. */
+export const DUPLICATE_OFFSET_PT = 12;
+
+/**
+ * The offset for a copy on one axis, keeping it on the page: forward,
+ * back when there is no room ahead, else none.
+ *
+ * @param {number} start    Leading edge of the copied elements.
+ * @param {number} end      Trailing edge.
+ * @param {number} pageSize Page dimension.
+ * @return {number} Points.
+ */
+function duplicateOffset( start, end, pageSize ) {
+	if ( end + DUPLICATE_OFFSET_PT <= pageSize ) {
+		return DUPLICATE_OFFSET_PT;
+	}
+
+	return start - DUPLICATE_OFFSET_PT >= 0 ? -DUPLICATE_OFFSET_PT : 0;
+}
+
+/**
+ * Whether elements can be copied without passing the element limit.
+ *
+ * @param {Object}   layout Layout document.
+ * @param {string[]} ids    Element ids to copy.
+ * @return {boolean} True when every copy fits.
+ */
+export function canDuplicate( layout, ids ) {
+	// A selection can still name elements an undo took away.
+	const copies = layout.elements.filter( ( element ) =>
+		ids.includes( element.id )
+	);
+
+	return layout.elements.length + copies.length <= MAX_ELEMENTS;
+}
+
+/**
+ * Copy elements (2.2, Feature 2.2-001 FR-001).
+ *
+ * The copies move together, so their arrangement is kept, and go on top
+ * in the originals' order. Everything but id, position, and z is copied
+ * as it is, addon properties included.
+ *
+ * @param {Object}   layout Layout document.
+ * @param {string[]} ids    Element ids to copy.
+ * @return {Object|null} { layout, ids } with the copies' ids; null when
+ *                       there is nothing to copy or no room for all.
+ */
+export function duplicateElements( layout, ids ) {
+	const originals = layout.elements.filter( ( element ) =>
+		ids.includes( element.id )
+	);
+
+	if ( 0 === originals.length || ! canDuplicate( layout, ids ) ) {
+		return null;
+	}
+
+	const { width, height } = layout.page;
+	const dx = duplicateOffset(
+		Math.min( ...originals.map( ( el ) => el.x ) ),
+		Math.max( ...originals.map( ( el ) => el.x + el.w ) ),
+		width
+	);
+	const dy = duplicateOffset(
+		Math.min( ...originals.map( ( el ) => el.y ) ),
+		Math.max( ...originals.map( ( el ) => el.y + el.h ) ),
+		height
+	);
+
+	const taken = layout.elements.map( ( element ) => element.id );
+	const copies = originals.map( ( element ) => {
+		const id = generateElementId( taken );
+		taken.push( id );
+
+		return {
+			...JSON.parse( JSON.stringify( element ) ),
+			id,
+			x: roundPt( element.x + dx ),
+			y: roundPt( element.y + dy ),
+		};
+	} );
+
+	return {
+		layout: {
+			...layout,
+			elements: [ ...layout.elements, ...copies ].map(
+				( element, index ) => ( { ...element, z: index + 1 } )
+			),
+		},
+		ids: copies.map( ( copy ) => copy.id ),
+	};
+}
+
 /**
  * Patch the document root background.
  *

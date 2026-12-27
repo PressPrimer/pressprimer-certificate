@@ -71,6 +71,11 @@ if ( ! empty( $ppcert_args['custom_fonts'] ) && is_array( $ppcert_args['custom_f
 	);
 }
 
+// Custom fields show their name, as in the designer's preview PDF (2.2).
+$ppcert_merge += PressPrimer_Certificate_Merge_Field_Registry::meta_labels(
+	PressPrimer_Certificate_Merge_Field_Registry::extract_tokens( $ppcert_layout )
+);
+
 $ppcert_renderer = new PressPrimer_Certificate_PDF_Renderer();
 $ppcert_png      = $ppcert_renderer->render_png( $ppcert_layout, $ppcert_merge, $ppcert_args );
 

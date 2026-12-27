@@ -27,6 +27,9 @@ export const initialState = {
 	// The last undo/redo, delivered to extension subscribers once:
 	// { seq, direction: 'undo'|'redo', state }.
 	historyEvent: null,
+	// Duplicate steps ({ from, to } element ids), so undoing or redoing
+	// one also puts its selection back (2.2).
+	duplicates: [],
 	dirty: false,
 	triggers: [],
 	// Trigger edits live outside the undo stack (FR-008) and save with
@@ -66,6 +69,31 @@ function historyEvent( previous, direction, stepState ) {
 }
 
 /**
+ * The selection after an undo or redo: a duplicate step brings its own,
+ * anything else keeps the current one.
+ *
+ * @param {Object} state    State before the step.
+ * @param {Object} restored The layout the step brings back.
+ * @param {string} side     'from' (undo) or 'to' (redo).
+ * @return {string[]} Element ids.
+ */
+function selectionAfterStep( state, restored, side ) {
+	const has = ( layout, ids ) =>
+		ids.every( ( id ) => layout.elements.some( ( el ) => el.id === id ) );
+	const [ without, withCopies ] =
+		'from' === side
+			? [ restored, state.layout ]
+			: [ state.layout, restored ];
+	const step = state.duplicates.find(
+		( { to } ) =>
+			has( withCopies, to ) &&
+			! to.some( ( id ) => has( without, [ id ] ) )
+	);
+
+	return step ? step[ side ] : state.selection;
+}
+
+/**
  * The designer reducer.
  *
  * @param {Object} state  Current state.
@@ -91,6 +119,21 @@ export function designerReducer( state, action ) {
 				...state,
 				layout: action.layout,
 				history: pushHistory( state.history, state.layout ),
+				dirty: true,
+			};
+
+		case 'DUPLICATE':
+			// One undo step: the copies arrive selected, and undo removes
+			// them and selects the originals again.
+			return {
+				...state,
+				layout: action.layout,
+				history: pushHistory( state.history, state.layout ),
+				selection: action.to,
+				duplicates: [
+					...state.duplicates,
+					{ from: state.selection, to: action.to },
+				].slice( -HISTORY_LIMIT ),
 				dirty: true,
 			};
 
@@ -205,6 +248,7 @@ export function designerReducer( state, action ) {
 			return {
 				...state,
 				layout: restored,
+				selection: selectionAfterStep( state, restored, 'from' ),
 				history: {
 					past,
 					future: [ state.layout, ...state.history.future ].slice(
@@ -236,6 +280,7 @@ export function designerReducer( state, action ) {
 			return {
 				...state,
 				layout: next,
+				selection: selectionAfterStep( state, next, 'to' ),
 				history: {
 					past: [ ...state.history.past, state.layout ].slice(
 						-HISTORY_LIMIT

@@ -12,12 +12,14 @@
  *
  * Schema v2 (Feature 1.1-001): content may carry inline merge tokens.
  * Samples mode substitutes the shared sample map exactly as the PDF
- * preview substitutes registry samples - unknown tokens render empty
- * on both sides; the token toggle shows the raw content.
+ * preview substitutes registry samples - custom fields show their name
+ * (2.2) and unknown tokens render empty on both sides; the token toggle
+ * shows the raw content.
  */
 
 import { useDesignerView } from '../view-context';
 import { interpolateTokens } from '../schema/interpolate';
+import { metaLabels } from '../schema/metaLabels';
 import { useTextFit } from './useTextFit';
 import { baselineCompensation, resolveFontFamily } from './baseline';
 
@@ -35,7 +37,10 @@ export default function TextElement( { element, box } ) {
 
 	const display = tokenView
 		? p.content
-		: interpolateTokens( p.content, samples );
+		: interpolateTokens( p.content, {
+				...metaLabels( p.content ),
+				...samples,
+		  } );
 
 	const fitted = useTextFit( display, box, p );
 	const dy = baselineCompensation( p, fitted.size );

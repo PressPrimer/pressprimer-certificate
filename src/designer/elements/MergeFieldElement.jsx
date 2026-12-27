@@ -3,12 +3,14 @@
  *
  * Renders the registry's sample value styled per the element's text
  * props with the dashed-underline affordance; the toolbar token toggle
- * flips every merge element to raw token display. Tokens without a
- * registry sample (meta tokens, orphaned adapter tokens) always show
- * the raw token - template syntax must be visible, never guessed at.
+ * flips every merge element to raw token display. Custom fields have no
+ * sample and show their name, [Job Title] (2.2). Other tokens without a
+ * sample (orphaned adapter tokens) show the raw token - template syntax
+ * must be visible, never guessed at.
  */
 
 import { useDesignerView } from '../view-context';
+import { metaLabels } from '../schema/metaLabels';
 import { useTextFit } from './useTextFit';
 import { baselineCompensation, resolveFontFamily } from './baseline';
 
@@ -26,7 +28,7 @@ export default function MergeFieldElement( { element, box } ) {
 
 	const token = p.token || '';
 	const key = token.replace( /^\{\{|\}\}$/g, '' );
-	const sample = samples[ key ];
+	const sample = samples[ key ] ?? metaLabels( token )[ key ];
 
 	const display = tokenView || undefined === sample ? token : sample;
 

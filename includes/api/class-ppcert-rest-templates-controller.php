@@ -679,7 +679,14 @@ class PressPrimer_Certificate_REST_Templates_Controller {
 			return $clean;
 		}
 
-		$merge_data = self::preview_merge_data( $row, $request->get_param( 'merge_overrides' ) );
+		$overrides  = $request->get_param( 'merge_overrides' );
+		$merge_data = self::preview_merge_data(
+			$row,
+			$overrides,
+			// The designer's own preview names custom fields; a preview of
+			// typed values (one-off certificates) never does.
+			null === $overrides ? $clean : []
+		);
 
 		$sample_credential = isset( $merge_data['certificate.credential_id'] )
 			? preg_replace( '/[^A-Z0-9]/', '', strtoupper( $merge_data['certificate.credential_id'] ) )
@@ -729,10 +736,22 @@ class PressPrimer_Certificate_REST_Templates_Controller {
 	 *
 	 * @param object $row       Template row (hydrated).
 	 * @param mixed  $overrides Raw merge_overrides input.
+	 * @param array  $layout    Layout whose custom fields show their name,
+	 *                          [Job Title] (2.2); empty leaves them blank.
 	 * @return array<string,string>
 	 */
-	public static function preview_merge_data( $row, $overrides = [] ) {
+	public static function preview_merge_data( $row, $overrides = [], array $layout = [] ) {
 		$merge_data = [];
+
+		if ( ! empty( $layout ) ) {
+			$settings   = is_array( $row->settings ) ? $row->settings : [];
+			$merge_data = PressPrimer_Certificate_Merge_Field_Registry::meta_labels(
+				array_merge(
+					PressPrimer_Certificate_Merge_Field_Registry::extract_tokens( $layout ),
+					PressPrimer_Certificate_Merge_Field_Registry::extract_tokens_from_text( isset( $settings['certificate_name'] ) ? (string) $settings['certificate_name'] : '' )
+				)
+			);
+		}
 
 		foreach ( PressPrimer_Certificate_Merge_Field_Registry::get_fields( 'designer' ) as $key => $field ) {
 			$merge_data[ $key ] = (string) $field['sample'];

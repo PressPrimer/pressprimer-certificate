@@ -282,6 +282,59 @@ class PressPrimer_Certificate_Merge_Field_Registry {
 	}
 
 	/**
+	 * A custom field's key as a readable name (2.2, Feature 2.2-001
+	 * FR-002): job_title reads Job Title
+	 *
+	 * The same rule as metaLabel() in src/designer/schema/metaLabels.js;
+	 * tests/fixtures/meta-field-labels.json checks both.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $key Meta key.
+	 * @return string Name, or the key when nothing readable is left.
+	 */
+	public static function meta_label( $key ) {
+		$words = preg_split( '/[ _\-]+/', (string) $key, -1, PREG_SPLIT_NO_EMPTY );
+
+		if ( empty( $words ) ) {
+			return (string) $key;
+		}
+
+		return implode(
+			' ',
+			array_map(
+				static function ( $word ) {
+					return mb_strtoupper( mb_substr( $word, 0, 1, 'UTF-8' ), 'UTF-8' ) . mb_substr( $word, 1, null, 'UTF-8' );
+				},
+				$words
+			)
+		);
+	}
+
+	/**
+	 * Display values for the custom fields among some tokens
+	 *
+	 * For the designer's preview only: certificates print the real value,
+	 * or nothing.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string[] $tokens Token keys.
+	 * @return array<string,string> Token key => '[Name]'.
+	 */
+	public static function meta_labels( array $tokens ) {
+		$labels = [];
+
+		foreach ( $tokens as $token ) {
+			if ( preg_match( '/^(?:recipient|source)\.meta\.(.+)$/', (string) $token, $matches ) ) {
+				$labels[ (string) $token ] = '[' . self::meta_label( $matches[1] ) . ']';
+			}
+		}
+
+		return $labels;
+	}
+
+	/**
 	 * Resolve tokens into the merge data snapshot
 	 *
 	 * Resolves each token via its registered resolver (meta tokens per

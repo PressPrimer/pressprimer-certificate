@@ -204,6 +204,8 @@ function fixtureLayout( slug: string, dir: string ) {
 const INLINE_TOKEN_FIXTURES = [
 	'parity-inline-tokens',
 	'parity-inline-tokens-portrait',
+	// Custom fields as their readable names (2.2).
+	'parity-custom-fields',
 ];
 
 /**

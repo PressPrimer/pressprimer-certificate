@@ -33,6 +33,8 @@ const KEY_LIMIT = 50;
  *                                     of the type (1.1).
  * @param {Function} props.onInsert    Called with the meta key.
  * @param {Function} props.onClose     Close handler.
+ * @param {Function} props.afterClose  Optional: runs once the modal is
+ *                                     gone and focus is back.
  * @return {JSX.Element} Modal.
  */
 export default function MetaPickerModal( {
@@ -42,6 +44,7 @@ export default function MetaPickerModal( {
 	triggerType = '',
 	onInsert,
 	onClose,
+	afterClose,
 } ) {
 	const [ search, setSearch ] = useState( '' );
 	const [ items, setItems ] = useState( [] );
@@ -84,6 +87,7 @@ export default function MetaPickerModal( {
 		<Modal
 			open={ open }
 			onCancel={ onClose }
+			afterClose={ afterClose }
 			footer={ null }
 			title={
 				'post' === scope

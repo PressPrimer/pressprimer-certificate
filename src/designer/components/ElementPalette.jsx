@@ -30,6 +30,8 @@ import {
 	UserOutlined,
 } from '@ant-design/icons';
 import { useDesignerStore } from '../hooks/useDesignerStore';
+import { elementLimitMessage } from '../hooks/useDuplicate';
+import { useSourceMeta } from '../hooks/useSourceMeta';
 import { getBoot } from '../boot';
 import {
 	MAX_ELEMENTS,
@@ -38,7 +40,6 @@ import {
 	roundPt,
 } from '../schema/geometry';
 import { loadMergeFields } from '../mergeFields';
-import { getTriggerTypes } from '../api';
 import MetaPickerModal from './MetaPickerModal';
 
 const { Text } = Typography;
@@ -63,7 +64,6 @@ export default function ElementPalette() {
 	const types = Object.values( getBoot().element_types );
 
 	const [ registry, setRegistry ] = useState( null );
-	const [ triggerTypes, setTriggerTypes ] = useState( [] );
 	const [ mergeOpen, setMergeOpen ] = useState( false );
 	const [ pickerOpen, setPickerOpen ] = useState( false );
 	const [ pickerScope, setPickerScope ] = useState( 'user' );
@@ -88,28 +88,9 @@ export default function ElementPalette() {
 		};
 	}, [ scope ] );
 
-	useEffect( () => {
-		getTriggerTypes().then( setTriggerTypes );
-	}, [] );
-
 	// The source-meta picker unlocks when the staged trigger points at a
-	// post-backed source (Feature 002 FR-004 / Prompt 3.7). An 'any'
-	// trigger (1.1) qualifies too: previews come from the most recent
-	// source of the type.
-	const postSourceTrigger = triggers.find( ( trigger ) => {
-		const type = triggerTypes.find(
-			( t ) => t.id === trigger.trigger_type
-		);
-
-		return (
-			type &&
-			Array.isArray( type.source_post_types ) &&
-			type.source_post_types.length > 0 &&
-			trigger.source_ref &&
-			( 'any' === String( trigger.source_ref ) ||
-				/^\d+$/.test( String( trigger.source_ref ) ) )
-		);
-	} );
+	// post-backed source (Feature 002 FR-004 / Prompt 3.7).
+	const source = useSourceMeta();
 
 	const atCap =
 		!! state.layout && state.layout.elements.length >= MAX_ELEMENTS;
@@ -198,9 +179,9 @@ export default function ElementPalette() {
 			type="button"
 			className="ppcert-designer__merge-item"
 			data-ppcert-merge-field="__source_meta"
-			disabled={ ! postSourceTrigger }
+			disabled={ ! source.available }
 			onClick={
-				postSourceTrigger
+				source.available
 					? () => {
 							setMergeOpen( false );
 							setPickerScope( 'post' );
@@ -209,7 +190,9 @@ export default function ElementPalette() {
 					: undefined
 			}
 		>
-			<span>{ __( 'Source meta…', 'pressprimer-certificate' ) }</span>
+			<span>
+				{ __( 'Custom source field', 'pressprimer-certificate' ) }
+			</span>
 		</button>
 	);
 
@@ -281,10 +264,10 @@ export default function ElementPalette() {
 				>
 					<span>
 						<UserOutlined />{ ' ' }
-						{ __( 'Custom user meta…', 'pressprimer-certificate' ) }
+						{ __( 'Custom user field', 'pressprimer-certificate' ) }
 					</span>
 				</button>
-				{ postSourceTrigger ? (
+				{ source.available ? (
 					sourceMetaButton
 				) : (
 					<Tooltip
@@ -341,10 +324,7 @@ export default function ElementPalette() {
 					if ( capped ) {
 						return (
 							<Tooltip
-								title={ __(
-									'This certificate has reached the 100-element limit.',
-									'pressprimer-certificate'
-								) }
+								title={ elementLimitMessage() }
 								placement="right"
 							>
 								<div>{ item }</div>
@@ -376,20 +356,8 @@ export default function ElementPalette() {
 			<MetaPickerModal
 				open={ pickerOpen }
 				scope={ pickerScope }
-				postId={
-					'post' === pickerScope &&
-					postSourceTrigger &&
-					'any' !== String( postSourceTrigger.source_ref )
-						? parseInt( postSourceTrigger.source_ref, 10 )
-						: 0
-				}
-				triggerType={
-					'post' === pickerScope &&
-					postSourceTrigger &&
-					'any' === String( postSourceTrigger.source_ref )
-						? postSourceTrigger.trigger_type
-						: ''
-				}
+				postId={ 'post' === pickerScope ? source.postId : 0 }
+				triggerType={ 'post' === pickerScope ? source.triggerType : '' }
 				onInsert={ ( key ) =>
 					insertToken(
 						'post' === pickerScope

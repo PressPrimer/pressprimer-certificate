@@ -83,10 +83,10 @@ test.describe( 'merge fields', () => {
 			'{{recipient.meta.membership_tier}}'
 		);
 
-		// Meta tokens have no registry sample: the raw token renders.
+		// Custom fields have no sample: the canvas shows their name (2.2).
 		await expect(
 			page.locator( `[data-ppcert-el="${ added.id }"]` )
-		).toHaveText( '{{recipient.meta.membership_tier}}' );
+		).toHaveText( '[Membership Tier]' );
 	} );
 
 	test( 'user-meta picker inserts via the raw-key input', async ( {

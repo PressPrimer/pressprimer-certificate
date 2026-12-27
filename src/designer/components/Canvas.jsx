@@ -20,10 +20,11 @@ import {
 	useState,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Dropdown } from 'antd';
+import { Dropdown, Tooltip } from 'antd';
 import { useDesignerStore } from '../hooks/useDesignerStore';
 import { getElementComponent } from '../elements';
 import { useAttachmentUrl } from '../hooks/useAttachment';
+import { elementLimitMessage, useDuplicate } from '../hooks/useDuplicate';
 import {
 	HANDLES,
 	NUDGE_PT,
@@ -61,6 +62,7 @@ const FIT_MAX_SMALL = 4;
 export default function Canvas( { layout, zoom, rulers = true } ) {
 	const { state, dispatch } = useDesignerStore();
 	const selection = state.selection;
+	const { duplicate, allowed: canCopy } = useDuplicate();
 
 	const surfaceRef = useRef( null );
 	const pageRef = useRef( null );
@@ -382,6 +384,9 @@ export default function Canvas( { layout, zoom, rulers = true } ) {
 				layout: removeElements( layout, ids ),
 			} );
 			dispatch( { type: 'SET_SELECTION', ids: [] } );
+		} else if ( 'duplicate' === op ) {
+			// Right-clicking selected the element first.
+			duplicate();
 		} else {
 			dispatch( {
 				type: 'APPLY_LAYOUT',
@@ -461,6 +466,19 @@ export default function Canvas( { layout, zoom, rulers = true } ) {
 		},
 		{ key: 'back', label: __( 'Send to back', 'pressprimer-certificate' ) },
 		{ type: 'divider' },
+		{
+			key: 'duplicate',
+			disabled: ! canCopy,
+			label: canCopy ? (
+				__( 'Duplicate', 'pressprimer-certificate' )
+			) : (
+				<Tooltip title={ elementLimitMessage() } placement="right">
+					<span>
+						{ __( 'Duplicate', 'pressprimer-certificate' ) }
+					</span>
+				</Tooltip>
+			),
+		},
 		{
 			key: 'delete',
 			danger: true,

@@ -6,15 +6,18 @@
  * label-plus-sample menu as the Elements panel's merge list, scoped to
  * the template's trigger. Used by the text panel and the Award tab's
  * certificate-name field (Feature 1.1-006); the caller owns where the
- * token lands.
+ * token lands. Custom user and source fields open the same picker as the
+ * Elements panel (2.2).
  */
 
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, Popover, Typography } from 'antd';
+import { Button, Popover, Tooltip, Typography } from 'antd';
 import { DownOutlined, PlusOutlined } from '@ant-design/icons';
 import { useDesignerStore } from '../hooks/useDesignerStore';
+import { useSourceMeta } from '../hooks/useSourceMeta';
 import { loadMergeFields } from '../mergeFields';
+import MetaPickerModal from './MetaPickerModal';
 
 const { Text } = Typography;
 
@@ -73,58 +76,145 @@ export default function InsertFieldButton( {
 } ) {
 	const [ open, setOpen ] = useState( false );
 	const groups = useFieldGroups();
+	const [ pickerOpen, setPickerOpen ] = useState( false );
+	const [ pickerScope, setPickerScope ] = useState( 'user' );
+	const source = useSourceMeta();
+
+	// Inserted once the picker has closed, so the cursor stays where the
+	// caller puts it.
+	const pendingRef = useRef( '' );
+
+	const openPicker = ( scope ) => {
+		setOpen( false );
+		setPickerScope( scope );
+		setPickerOpen( true );
+	};
+
+	const sourceButton = (
+		<button
+			type="button"
+			className="ppcert-designer__merge-item"
+			data-ppcert-insert-field="__source_meta"
+			disabled={ ! source.available }
+			onClick={ () => openPicker( 'post' ) }
+		>
+			<span>
+				{ __( 'Custom source field', 'pressprimer-certificate' ) }
+			</span>
+		</button>
+	);
 
 	return (
-		<Popover
-			open={ open }
-			onOpenChange={ setOpen }
-			trigger={ [ 'click' ] }
-			placement="bottomLeft"
-			content={
-				<div
-					className="ppcert-designer__merge-menu"
-					data-ppcert-insert-menu
-				>
-					{ groups.map( ( group ) => (
-						<div key={ group.id }>
+		<>
+			<Popover
+				open={ open }
+				onOpenChange={ setOpen }
+				trigger={ [ 'click' ] }
+				placement="bottomLeft"
+				content={
+					<div
+						className="ppcert-designer__merge-menu"
+						data-ppcert-insert-menu
+					>
+						{ groups.map( ( group ) => (
+							<div key={ group.id }>
+								<Text
+									type="secondary"
+									className="ppcert-designer__panel-heading"
+								>
+									{ group.label }
+								</Text>
+								{ group.fields.map( ( field ) => (
+									<button
+										key={ field.key }
+										type="button"
+										className="ppcert-designer__merge-item"
+										data-ppcert-insert-field={ field.key }
+										onClick={ () => {
+											setOpen( false );
+											onInsert( field.key );
+										} }
+									>
+										<span>{ field.label }</span>
+										<Text type="secondary" ellipsis>
+											{ field.sample }
+										</Text>
+									</button>
+								) ) }
+							</div>
+						) ) }
+						<div>
 							<Text
 								type="secondary"
 								className="ppcert-designer__panel-heading"
 							>
-								{ group.label }
+								{ __(
+									'Custom fields',
+									'pressprimer-certificate'
+								) }
 							</Text>
-							{ group.fields.map( ( field ) => (
-								<button
-									key={ field.key }
-									type="button"
-									className="ppcert-designer__merge-item"
-									data-ppcert-insert-field={ field.key }
-									onClick={ () => {
-										setOpen( false );
-										onInsert( field.key );
-									} }
+							<button
+								type="button"
+								className="ppcert-designer__merge-item"
+								data-ppcert-insert-field="__user_meta"
+								onClick={ () => openPicker( 'user' ) }
+							>
+								<span>
+									{ __(
+										'Custom user field',
+										'pressprimer-certificate'
+									) }
+								</span>
+							</button>
+							{ source.available ? (
+								sourceButton
+							) : (
+								<Tooltip
+									title={ __(
+										'Available once this template has an award trigger with a source.',
+										'pressprimer-certificate'
+									) }
+									placement="bottom"
 								>
-									<span>{ field.label }</span>
-									<Text type="secondary" ellipsis>
-										{ field.sample }
-									</Text>
-								</button>
-							) ) }
+									{ sourceButton }
+								</Tooltip>
+							) }
 						</div>
-					) ) }
-				</div>
-			}
-		>
-			<Button
-				size="small"
-				block
-				icon={ <PlusOutlined /> }
-				disabled={ 0 === groups.length }
-				data-ppcert-prop={ testId }
+					</div>
+				}
 			>
-				{ __( 'Insert merge field', 'pressprimer-certificate' ) }
-				<DownOutlined className="ppcert-designer__insert-caret" />
-			</Button>
-		</Popover>
+				<Button
+					size="small"
+					block
+					icon={ <PlusOutlined /> }
+					disabled={ 0 === groups.length }
+					data-ppcert-prop={ testId }
+				>
+					{ __( 'Insert merge field', 'pressprimer-certificate' ) }
+					<DownOutlined className="ppcert-designer__insert-caret" />
+				</Button>
+			</Popover>
+			<MetaPickerModal
+				open={ pickerOpen }
+				scope={ pickerScope }
+				postId={ 'post' === pickerScope ? source.postId : 0 }
+				triggerType={ 'post' === pickerScope ? source.triggerType : '' }
+				onInsert={ ( key ) => {
+					pendingRef.current =
+						'post' === pickerScope
+							? `source.meta.${ key }`
+							: `recipient.meta.${ key }`;
+				} }
+				onClose={ () => setPickerOpen( false ) }
+				afterClose={ () => {
+					const key = pendingRef.current;
+					pendingRef.current = '';
+
+					if ( key ) {
+						onInsert( key );
+					}
+				} }
+			/>
+		</>
 	);
 }
