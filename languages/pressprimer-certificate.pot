@@ -28,7 +28,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: pressprimer-certificate.php
-msgid "https://pressprimer.com/certificate"
+msgid "https://pressprimer.com/pressprimer-certificate/"
 msgstr ""
 
 #. Description of the plugin
