@@ -908,6 +908,7 @@ class Test_LearnDash_Adapter extends TestCase { // phpcs:ignore Generic.Files.On
 				[
 					'user_id'      => 7,
 					'completed_at' => gmdate( 'Y-m-d H:i:s', 1781256600 ),
+					'occurrence'   => gmdate( 'Y-m-d H:i:s', 1781256600 ),
 				],
 			],
 			$this->adapter->get_past_completions( '301' ),

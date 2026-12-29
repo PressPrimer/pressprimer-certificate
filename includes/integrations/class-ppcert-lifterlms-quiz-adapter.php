@@ -382,7 +382,7 @@ class PressPrimer_Certificate_LifterLMS_Quiz_Adapter extends PressPrimer_Certifi
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT student_id AS user_id, MIN(end_date) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( lesson_id ORDER BY end_date ASC ), ',', 1 ) AS lesson_id, MAX(grade) AS score FROM %i WHERE quiz_id = %d AND status = 'pass' AND student_id > 0 AND end_date IS NOT NULL GROUP BY student_id ORDER BY student_id ASC",
+				"SELECT student_id AS user_id, MIN(end_date) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( lesson_id ORDER BY end_date ASC, id ASC ), ',', 1 ) AS lesson_id, SUBSTRING_INDEX( GROUP_CONCAT( id ORDER BY end_date ASC, id ASC ), ',', 1 ) AS occurrence, MAX(grade) AS score FROM %i WHERE quiz_id = %d AND status = 'pass' AND student_id > 0 AND end_date IS NOT NULL GROUP BY student_id ORDER BY student_id ASC",
 				$wpdb->prefix . 'lifterlms_quiz_attempts',
 				$quiz_id
 			)
@@ -395,6 +395,8 @@ class PressPrimer_Certificate_LifterLMS_Quiz_Adapter extends PressPrimer_Certifi
 				'user_id'      => (int) $row->user_id,
 				// Local -> UTC (LifterLMS's storage convention).
 				'completed_at' => (string) get_gmt_from_date( (string) $row->completed_at ),
+				// The attempt, as the live listener names it (2.2).
+				'occurrence'   => (string) $row->occurrence,
 			];
 
 			// The best passing score (2.1, Feature 2.1-004 FR-016) for

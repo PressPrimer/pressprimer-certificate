@@ -371,7 +371,7 @@ class Test_LearnPress_Adapter extends TestCase {
 			// Still enrolled - excluded.
 			[ 'user_id' => 10, 'item_id' => 601, 'item_type' => 'lp_course', 'status' => 'enrolled', 'graduation' => 'in-progress', 'end_time' => '2026-06-15 09:30:00' ],
 			// Quiz rows: passed counts, failed does not.
-			[ 'user_id' => 7, 'item_id' => 602, 'item_type' => 'lp_quiz', 'status' => 'completed', 'graduation' => 'passed', 'end_time' => '2026-06-16 10:00:00' ],
+			[ 'user_item_id' => 5, 'user_id' => 7, 'item_id' => 602, 'item_type' => 'lp_quiz', 'status' => 'completed', 'graduation' => 'passed', 'end_time' => '2026-06-16 10:00:00' ],
 			[ 'user_id' => 8, 'item_id' => 602, 'item_type' => 'lp_quiz', 'status' => 'completed', 'graduation' => 'failed', 'end_time' => '2026-06-16 10:00:00' ],
 		];
 
@@ -387,10 +387,12 @@ class Test_LearnPress_Adapter extends TestCase {
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 09:30:00',
+					'occurrence'   => '2026-06-12 09:30:00',
 				],
 				[
 					'user_id'      => 8,
 					'completed_at' => '2026-06-13 09:30:00',
+					'occurrence'   => '2026-06-13 09:30:00',
 				],
 			],
 			$course->get_past_completions( '601' ),
@@ -404,6 +406,7 @@ class Test_LearnPress_Adapter extends TestCase {
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-16 10:00:00',
+					'occurrence'   => '5:2026-06-16 10:00:00',
 				],
 			],
 			$quiz->get_past_completions( '602' ),

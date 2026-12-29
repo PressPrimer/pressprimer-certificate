@@ -437,7 +437,7 @@ class PressPrimer_Certificate_PPQ_Adapter extends PressPrimer_Certificate_LMS_Ad
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT user_id, MIN(finished_at) AS completed_at, MAX(score_percent) AS score FROM %i WHERE quiz_id = %d AND user_id IS NOT NULL AND user_id > 0 AND status = 'submitted' AND passed = 1 AND is_practice = 0 AND finished_at IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
+				"SELECT user_id, MIN(finished_at) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( id ORDER BY finished_at ASC, id ASC ), ',', 1 ) AS occurrence, MAX(score_percent) AS score FROM %i WHERE quiz_id = %d AND user_id IS NOT NULL AND user_id > 0 AND status = 'submitted' AND passed = 1 AND is_practice = 0 AND finished_at IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
 				$wpdb->prefix . 'ppq_attempts',
 				$quiz_id
 			)
@@ -450,6 +450,8 @@ class PressPrimer_Certificate_PPQ_Adapter extends PressPrimer_Certificate_LMS_Ad
 				'user_id'      => (int) $row->user_id,
 				// Local -> UTC (PPQ's storage convention).
 				'completed_at' => (string) get_gmt_from_date( (string) $row->completed_at ),
+				// The attempt, as the live listener names it (2.2).
+				'occurrence'   => (string) $row->occurrence,
 			];
 
 			// The best passing score (2.1, Feature 2.1-004 FR-016) for

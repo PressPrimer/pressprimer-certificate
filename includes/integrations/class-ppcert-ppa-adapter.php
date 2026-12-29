@@ -602,7 +602,7 @@ class PressPrimer_Certificate_PPA_Adapter extends PressPrimer_Certificate_LMS_Ad
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT s.user_id, s.graded_at, s.score, COALESCE( NULLIF( s.max_points_at_grading, 0 ), a.max_points ) AS max_points FROM %i s LEFT JOIN %i a ON a.id = s.assignment_id WHERE s.assignment_id = %d AND s.passed = 1 AND s.graded_at IS NOT NULL ORDER BY s.user_id ASC, s.graded_at ASC',
+				'SELECT s.id, s.user_id, s.graded_at, s.score, COALESCE( NULLIF( s.max_points_at_grading, 0 ), a.max_points ) AS max_points FROM %i s LEFT JOIN %i a ON a.id = s.assignment_id WHERE s.assignment_id = %d AND s.passed = 1 AND s.graded_at IS NOT NULL ORDER BY s.user_id ASC, s.graded_at ASC, s.id ASC',
 				$wpdb->prefix . 'ppa_submissions',
 				$wpdb->prefix . 'ppa_assignments',
 				$assignment_id
@@ -618,12 +618,14 @@ class PressPrimer_Certificate_PPA_Adapter extends PressPrimer_Certificate_LMS_Ad
 				$users[ $user_id ] = [
 					// Already UTC (PPA's storage convention).
 					'completed_at' => (string) $row->graded_at,
+					'occurrence'   => (string) $row->id,
 					'best'         => null,
 				];
 			}
 
 			if ( (string) $row->graded_at < $users[ $user_id ]['completed_at'] ) {
 				$users[ $user_id ]['completed_at'] = (string) $row->graded_at;
+				$users[ $user_id ]['occurrence']   = (string) $row->id;
 			}
 
 			if ( ! is_numeric( $row->score ) ) {
@@ -648,8 +650,11 @@ class PressPrimer_Certificate_PPA_Adapter extends PressPrimer_Certificate_LMS_Ad
 
 		foreach ( $users as $user_id => $entry ) {
 			$completion = [
-				'user_id'      => $user_id,
-				'completed_at' => $entry['completed_at'],
+				'user_id'               => $user_id,
+				'completed_at'          => $entry['completed_at'],
+				// The submission, as the live listener names it (2.2).
+				'occurrence'            => $entry['occurrence'],
+				'single_per_occurrence' => true,
 			];
 
 			if ( null !== $entry['best'] ) {

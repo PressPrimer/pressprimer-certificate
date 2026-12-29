@@ -471,6 +471,7 @@ class Test_TutorLMS_Adapter extends TestCase { // phpcs:ignore Generic.Files.One
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 09:30:00',
+					'occurrence'   => '2026-06-12 11:30:00',
 				],
 			],
 			$course->get_past_completions( '501' ),
@@ -478,7 +479,7 @@ class Test_TutorLMS_Adapter extends TestCase { // phpcs:ignore Generic.Files.One
 		);
 
 		$attempts = [
-			[ 'user_id' => 7, 'quiz_id' => 503, 'result' => 'pass', 'attempt_status' => 'attempt_ended', 'attempt_ended_at' => '2026-06-12 11:30:00' ],
+			[ 'attempt_id' => 1, 'user_id' => 7, 'quiz_id' => 503, 'result' => 'pass', 'attempt_status' => 'attempt_ended', 'attempt_ended_at' => '2026-06-12 11:30:00' ],
 			[ 'user_id' => 8, 'quiz_id' => 503, 'result' => 'fail', 'attempt_status' => 'attempt_ended', 'attempt_ended_at' => '2026-06-12 11:30:00' ],
 			[ 'user_id' => 9, 'quiz_id' => 503, 'result' => 'pending', 'attempt_status' => 'review_required', 'attempt_ended_at' => '2026-06-12 11:30:00' ],
 		];
@@ -494,6 +495,8 @@ class Test_TutorLMS_Adapter extends TestCase { // phpcs:ignore Generic.Files.One
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 09:30:00',
+					'occurrence'   => '1',
+					'single_per_occurrence' => true,
 				],
 			],
 			$quiz->get_past_completions( '503' ),

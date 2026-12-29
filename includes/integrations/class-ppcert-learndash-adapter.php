@@ -350,7 +350,7 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 				)
 			);
 
-			return $this->completion_rows( $rows );
+			return $this->completion_rows( $rows, 'U' );
 		}
 
 		$rows = $wpdb->get_results(
@@ -370,10 +370,12 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param array $rows Query rows (user_id, completed_at, course_id, score?).
+	 * @param array  $rows   Query rows (user_id, completed_at, course_id, score?).
+	 * @param string $format How the live listener writes the completion time
+	 *                       it names the completion by (2.2).
 	 * @return array
 	 */
-	private function completion_rows( $rows ) {
+	private function completion_rows( $rows, $format = 'Y-m-d H:i:s' ) {
 		$completions = [];
 
 		foreach ( (array) $rows as $row ) {
@@ -381,6 +383,7 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 				'user_id'      => (int) $row->user_id,
 				// UNIX timestamp, already UTC (time() in LearnDash).
 				'completed_at' => gmdate( 'Y-m-d H:i:s', (int) $row->completed_at ),
+				'occurrence'   => gmdate( $format, (int) $row->completed_at ),
 			];
 
 			// The best passing score (2.1, Feature 2.1-004 FR-016);

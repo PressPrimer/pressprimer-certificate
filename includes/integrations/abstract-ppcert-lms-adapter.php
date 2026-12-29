@@ -155,6 +155,11 @@ abstract class PressPrimer_Certificate_LMS_Adapter {
 	 * Any semantics). Callers are capability-checked admin flows; this
 	 * interface adds no endpoint of its own.
 	 *
+	 * Since 2.2 a tuple may also carry `occurrence` and
+	 * `single_per_occurrence`, exactly as the live listener puts them in
+	 * the context for the same completion, so an award someone rejected
+	 * is recognized when it is asked for again.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @param string $source_ref Concrete source reference.

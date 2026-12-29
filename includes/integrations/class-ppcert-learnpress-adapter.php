@@ -371,7 +371,7 @@ class PressPrimer_Certificate_LearnPress_Adapter extends PressPrimer_Certificate
 		if ( $require_passed ) {
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT user_id, MIN(end_time) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( ref_id ORDER BY end_time ASC ), ',', 1 ) AS course_id FROM %i WHERE item_type = %s AND item_id = %d AND status = %s AND graduation = 'passed' AND user_id > 0 AND end_time IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
+					"SELECT user_id, MIN(end_time) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( ref_id ORDER BY end_time ASC, user_item_id ASC ), ',', 1 ) AS course_id, SUBSTRING_INDEX( GROUP_CONCAT( user_item_id ORDER BY end_time ASC, user_item_id ASC ), ',', 1 ) AS item FROM %i WHERE item_type = %s AND item_id = %d AND status = %s AND graduation = 'passed' AND user_id > 0 AND end_time IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
 					$wpdb->prefix . 'learnpress_user_items',
 					$item_type,
 					$item_id,
@@ -397,6 +397,9 @@ class PressPrimer_Certificate_LearnPress_Adapter extends PressPrimer_Certificate
 				'user_id'      => (int) $row->user_id,
 				// end_time is already UTC (LearnPress 4 convention).
 				'completed_at' => (string) $row->completed_at,
+				// As the live listeners name it (2.2): a quiz's record and
+				// end time, a course's end time.
+				'occurrence'   => ( isset( $row->item ) ? $row->item . ':' : '' ) . $row->completed_at,
 			];
 
 			// A quiz item points at the course it was taken in (2.2,

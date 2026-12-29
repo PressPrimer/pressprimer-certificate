@@ -559,10 +559,14 @@ class Test_PPA_Adapter extends TestCase { // phpcs:ignore Generic.Files.OneObjec
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 14:30:00',
+					'occurrence'   => '1',
+					'single_per_occurrence' => true,
 				],
 				[
 					'user_id'      => 8,
 					'completed_at' => '2026-06-13 14:30:00',
+					'occurrence'   => '2',
+					'single_per_occurrence' => true,
 				],
 			],
 			$completions,
@@ -712,6 +716,8 @@ class Test_PPA_Adapter extends TestCase { // phpcs:ignore Generic.Files.OneObjec
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 14:30:00',
+					'occurrence'   => '1',
+					'single_per_occurrence' => true,
 					'score'        => 95.38,
 					'points'       => 62.0,
 					'max_points'   => 65.0,
@@ -719,6 +725,8 @@ class Test_PPA_Adapter extends TestCase { // phpcs:ignore Generic.Files.OneObjec
 				[
 					'user_id'      => 8,
 					'completed_at' => '2026-06-13 14:30:00',
+					'occurrence'   => '3',
+					'single_per_occurrence' => true,
 					'score'        => 75.0,
 					'points'       => 30.0,
 					'max_points'   => 40.0,

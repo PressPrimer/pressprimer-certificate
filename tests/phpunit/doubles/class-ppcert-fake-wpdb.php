@@ -909,7 +909,8 @@ class PPCert_Fake_WPDB {
 				'finished_at',
 				static function ( $row ) {
 					return isset( $row['score_percent'] ) && is_numeric( $row['score_percent'] ) ? (float) $row['score_percent'] : null;
-				}
+				},
+				[ 'occurrence' => 'id' ]
 			);
 		}
 
@@ -917,7 +918,7 @@ class PPCert_Fake_WPDB {
 		// submission with its points and max (max_points_at_grading,
 		// else the assignment's max_points), user then date order.
 		// args: [submissions, assignments, assignment_id].
-		if ( false !== strpos( $query, 'SELECT s.user_id, s.graded_at, s.score, COALESCE( NULLIF( s.max_points_at_grading, 0 ), a.max_points ) AS max_points' ) ) {
+		if ( false !== strpos( $query, 'SELECT s.id, s.user_id, s.graded_at, s.score, COALESCE( NULLIF( s.max_points_at_grading, 0 ), a.max_points ) AS max_points' ) ) {
 			$assignments = $this->rows( (string) $args[1] );
 			$matches     = $this->filter_rows(
 				$rows,
@@ -950,6 +951,7 @@ class PPCert_Fake_WPDB {
 					}
 
 					return [
+						'id'         => $row['id'],
 						'user_id'    => $row['user_id'],
 						'graded_at'  => $row['graded_at'],
 						'score'      => isset( $row['score'] ) ? $row['score'] : null,
@@ -988,7 +990,7 @@ class PPCert_Fake_WPDB {
 
 					return null;
 				},
-				[ 'course_id', 'course_id' ]
+				[ 'course_id' => 'course_id' ]
 			);
 		}
 
@@ -1033,7 +1035,7 @@ class PPCert_Fake_WPDB {
 				),
 				'activity_completed',
 				null,
-				[ 'course_id', 'course_id' ]
+				[ 'course_id' => 'course_id' ]
 			);
 		}
 
@@ -1080,7 +1082,10 @@ class PPCert_Fake_WPDB {
 				static function ( $row ) {
 					return isset( $row['grade'] ) && is_numeric( $row['grade'] ) ? (float) $row['grade'] : null;
 				},
-				[ 'lesson_id', 'lesson_id' ]
+				[
+					'lesson_id'  => 'lesson_id',
+					'occurrence' => 'id',
+				]
 			);
 		}
 
@@ -1097,7 +1102,9 @@ class PPCert_Fake_WPDB {
 							&& (int) ( isset( $row['comment_post_ID'] ) ? $row['comment_post_ID'] : 0 ) === (int) $args[1];
 					}
 				),
-				'comment_date_gmt'
+				'comment_date_gmt',
+				null,
+				[ 'occurrence' => 'comment_date' ]
 			);
 		}
 
@@ -1119,7 +1126,10 @@ class PPCert_Fake_WPDB {
 
 					return $total > 0 && isset( $row['earned_marks'] ) ? (float) $row['earned_marks'] * 100 / $total : null;
 				},
-				[ 'course_id', 'course_id' ]
+				[
+					'course_id'  => 'course_id',
+					'occurrence' => 'attempt_id',
+				]
 			);
 		}
 
@@ -1152,7 +1162,12 @@ class PPCert_Fake_WPDB {
 				),
 				'end_time',
 				null,
-				$require_passed ? [ 'ref_id', 'course_id' ] : null
+				$require_passed
+					? [
+						'course_id' => 'ref_id',
+						'item'      => 'user_item_id',
+					]
+					: []
 			);
 		}
 
@@ -2934,11 +2949,11 @@ class PPCert_Fake_WPDB {
 	 * @param string        $column Datetime column to minimize.
 	 * @param callable|null $score  Since 2.1: row => float|null; adds the
 	 *                              MAX(score) column (null when none).
-	 * @param array|null    $extra  Since 2.2: [ column, alias ]; adds that
-	 *                              column of the earliest row.
+	 * @param array         $extra  Since 2.2: alias => column; adds those
+	 *                              columns of the earliest row.
 	 * @return array[] Rows of [ user_id, completed_at (, score) ], user_id order.
 	 */
-	private function group_earliest( $rows, $column, $score = null, $extra = null ) {
+	private function group_earliest( $rows, $column, $score = null, $extra = [] ) {
 		$earliest = [];
 		$extras   = [];
 		$best     = [];
@@ -2952,7 +2967,11 @@ class PPCert_Fake_WPDB {
 
 			if ( ! isset( $earliest[ $user_id ] ) || $value < $earliest[ $user_id ] ) {
 				$earliest[ $user_id ] = $value;
-				$extras[ $user_id ]   = $extra && isset( $row[ $extra[0] ] ) ? $row[ $extra[0] ] : null;
+				$extras[ $user_id ]   = [];
+
+				foreach ( $extra as $alias => $name ) {
+					$extras[ $user_id ][ $alias ] = isset( $row[ $name ] ) ? $row[ $name ] : null;
+				}
 			}
 
 			// MAX(score) semantics (2.1): NULLs ignored.
@@ -2977,11 +2996,7 @@ class PPCert_Fake_WPDB {
 				$entry['score'] = isset( $best[ $user_id ] ) ? $best[ $user_id ] : null;
 			}
 
-			if ( $extra ) {
-				$entry[ $extra[1] ] = $extras[ $user_id ];
-			}
-
-			$result[] = $entry;
+			$result[] = $entry + $extras[ $user_id ];
 		}
 
 		return $result;

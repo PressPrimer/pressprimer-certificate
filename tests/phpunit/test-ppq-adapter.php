@@ -510,10 +510,12 @@ class Test_PPQ_Adapter extends TestCase { // phpcs:ignore Generic.Files.OneObjec
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 07:30:00',
+					'occurrence'   => '1',
 				],
 				[
 					'user_id'      => 12,
 					'completed_at' => '2026-06-17 10:00:00',
+					'occurrence'   => '8',
 				],
 			],
 			$completions,

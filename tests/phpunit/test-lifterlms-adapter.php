@@ -586,6 +586,7 @@ class Test_LifterLMS_Adapter extends TestCase { // phpcs:ignore Generic.Files.On
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 07:30:00',
+					'occurrence'   => '2026-06-12 09:30:00',
 				],
 			],
 			$course->get_past_completions( '401' ),
@@ -609,6 +610,7 @@ class Test_LifterLMS_Adapter extends TestCase { // phpcs:ignore Generic.Files.On
 				[
 					'user_id'      => 7,
 					'completed_at' => '2026-06-12 08:00:00',
+					'occurrence'   => '1',
 				],
 			],
 			$quiz->get_past_completions( '402' ),

@@ -293,7 +293,7 @@ class PressPrimer_Certificate_TutorLMS_Adapter extends PressPrimer_Certificate_L
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT user_id, MIN(comment_date_gmt) AS completed_at FROM %i WHERE comment_type = 'course_completed' AND comment_agent = 'TutorLMSPlugin' AND comment_approved = 'approved' AND comment_post_ID = %d AND user_id > 0 GROUP BY user_id ORDER BY user_id ASC",
+				"SELECT user_id, MIN(comment_date_gmt) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( comment_date ORDER BY comment_date_gmt ASC, comment_ID ASC ), ',', 1 ) AS occurrence FROM %i WHERE comment_type = 'course_completed' AND comment_agent = 'TutorLMSPlugin' AND comment_approved = 'approved' AND comment_post_ID = %d AND user_id > 0 GROUP BY user_id ORDER BY user_id ASC",
 				$wpdb->comments,
 				$course_id
 			)
@@ -306,6 +306,8 @@ class PressPrimer_Certificate_TutorLMS_Adapter extends PressPrimer_Certificate_L
 				'user_id'      => (int) $row->user_id,
 				// comment_date_gmt is already UTC.
 				'completed_at' => (string) $row->completed_at,
+				// Tutor's own date, as the live listener reads it (2.2).
+				'occurrence'   => (string) $row->occurrence,
 			];
 		}
 

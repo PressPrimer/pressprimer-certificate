@@ -308,6 +308,8 @@ class PressPrimer_Certificate_LifterLMS_Adapter extends PressPrimer_Certificate_
 				'user_id'      => (int) $row->user_id,
 				// Local -> UTC (LifterLMS's storage convention).
 				'completed_at' => (string) get_gmt_from_date( (string) $row->completed_at ),
+				// LifterLMS's own date, as the live listener reads it (2.2).
+				'occurrence'   => (string) $row->completed_at,
 			];
 		}
 

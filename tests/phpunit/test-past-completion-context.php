@@ -178,6 +178,14 @@ class Test_Past_Completion_Context extends TestCase { // phpcs:ignore Generic.Fi
 
 		$this->assertSame( $completions[0]['completed_at'], $past['src_completed_at'] );
 
+		// Named as the live listener named it, where the stand-ins know (2.2,
+		// School S-016): someone who rejected it isn't asked again.
+		if ( ! empty( $live['occurrence'] ) ) {
+			$this->assertSame( $live['occurrence'], $completions[0]['occurrence'], $adapter->get_id() );
+		}
+
+		$this->assertSame( ! empty( $live['single_per_occurrence'] ), ! empty( $completions[0]['single_per_occurrence'] ), $adapter->get_id() );
+
 		// Live listeners stamp the moment and which completion it was; issuing adds the recipient.
 		unset( $live['occurrence'], $live['single_per_occurrence'], $live['src_completed_at'], $live['recipient'], $past['src_completed_at'] );
 		$this->assertSame( $live, $past, $adapter->get_id() );
@@ -314,6 +322,7 @@ class Test_Past_Completion_Context extends TestCase { // phpcs:ignore Generic.Fi
 		$this->wpdb->seed_row(
 			'wp_lifterlms_quiz_attempts',
 			[
+				'id'         => 55,
 				'student_id' => 7,
 				'quiz_id'    => self::QUIZ,
 				'lesson_id'  => self::LESSON,
@@ -372,6 +381,7 @@ class Test_Past_Completion_Context extends TestCase { // phpcs:ignore Generic.Fi
 		$this->wpdb->seed_row(
 			'wp_tutor_quiz_attempts',
 			[
+				'attempt_id'       => 78,
 				'user_id'          => 7,
 				'quiz_id'          => self::QUIZ,
 				'course_id'        => self::COURSE,
