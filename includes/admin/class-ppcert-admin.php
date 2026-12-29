@@ -557,6 +557,17 @@ class PressPrimer_Certificate_Admin {
 
 		echo '<h1 class="wp-heading-inline">' . esc_html__( 'Certificate Templates', 'pressprimer-certificate' ) . '</h1> ';
 		echo '<a href="' . esc_url( $add_new_url ) . '" class="page-title-action">' . esc_html__( 'Add New', 'pressprimer-certificate' ) . '</a>';
+
+		/**
+		 * Fires after the Templates list's Add New button.
+		 *
+		 * Addons print their own `page-title-action` links here
+		 * (Educator's Import). Printed as is: escape everything.
+		 *
+		 * @since 2.2.0
+		 */
+		do_action( 'ppcert_template_list_header_actions' );
+
 		PressPrimer_Certificate_Touchpoints::render_templates_prompt();
 		echo '<hr class="wp-header-end" />';
 
