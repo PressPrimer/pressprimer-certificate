@@ -20,27 +20,27 @@ https://www.youtube.com/watch?v=3MVuPFKdhzo
 
 = Why PressPrimer Certificate? =
 
-Certificate tools built into LMS plugins are often afterthoughts: rigid and awkward layouts, no way to verify what students have earned, and no easy way to track certificate activity. Standalone certificate services charge monthly fees and hold your credentials on someone else's infrastructure.
+Certificate tools built into LMS plugins are often afterthoughts: rigid layouts, no way to verify what students have earned, and no easy way to track certificate activity. Standalone certificate services charge monthly fees and hold your credentials on someone else's infrastructure.
 
-PressPrimer Certificate delivers a complete, self-hosted credential workflow, including:
+PressPrimer Certificate is a complete, self-hosted credential workflow:
 
 * **A true-size designer** – The canvas is the PDF. What you build on screen is exactly what recipients download.
 * **Credentials that can be checked** – Every certificate carries a unique, non-guessable credential ID and a QR code linking to a public verification page on your site.
-* **Comprehensive integrations** – Certificates award themselves when a learner passes a quiz, earns a grade, or completes a course. Manual certificate generation is also available.
-* **Records that outlive the template** – Issued certificates snapshot their design and data at issue time. Editing a template later never changes a certificate that has already been earned.
+* **Comprehensive integrations** – Certificates award themselves when a learner passes a quiz, earns a grade, or completes a course. You can also issue them by hand.
+* **Records that outlive the template** – Issued certificates keep the design and data they were issued with, even if the template changes later.
 
 = Features Included Free =
 
 **Certificate Designer**
 
 * Interactive WYSIWYG canvas with drag, resize, keyboard nudging, undo/redo, and zoom
-* Eight starter designs - Formal, Modern, Playful, and Geometric, each in portrait and landscape - every one in Letter and A4, plus a blank option
-* Image, logo, signature, and background elements accept PNG, JPEG, and GIF, plus WebP and AVIF where your server supports them
+* Eight starter designs in Letter and A4, portrait and landscape, plus a blank option
+* PNG, JPEG, and GIF images, plus WebP and AVIF where your server supports them
 * Six bundled open-license fonts (SIL OFL) with real bold and italic faces
 * Text, merge field, image, signature, line/shape, QR code, and background elements
 * Merge fields for recipient, certificate, site, quiz, assignment, and course data, including custom user and post meta
-* Merge fields inside text: write "Expires:" and insert the expiry date field, and the whole line centers and wraps as one piece
-* Alignment tools: align and distribute grouped elements, and guides to help with alignment
+* Merge fields inside text, so a line like "Expires:" and its date centers and wraps as one piece
+* Tools to align and distribute elements, with alignment guides
 * Live PDF preview from the real renderer
 
 **Design Defaults**
@@ -52,11 +52,11 @@ PressPrimer Certificate delivers a complete, self-hosted credential workflow, in
 **Issuance & Automation**
 
 * Automatic triggers: PressPrimer Quiz pass thresholds, PressPrimer Assignment grades, and course, lesson, topic, or quiz completion in LearnDash, LifterLMS, Tutor LMS, and LearnPress
-* "Any" award options: one trigger can cover any quiz, any course, or any lesson in a chosen course, so one certificate serves your whole catalog
-* Certificate display names built from merge fields, so a template reused across courses names each certificate after its course everywhere it appears
+* "Any" award options: one trigger can cover any quiz, any course, or any lesson in a chosen course
+* Certificate display names built from merge fields, so one template can name each certificate after its course
 * Manually issue certificates with optional backdating and expiry dates
-* Validity periods: set how long certificates from a template stay valid (days, months, or years), pick an exact expiry date, or let them last forever
-* Per-trigger control over repeat completions: suppress duplicates or issue a fresh certificate every time (for compliance and recertification courses)
+* Validity periods in days, months, or years, an exact expiry date, or no expiry
+* Per-trigger control over repeat completions: suppress duplicates or issue a fresh certificate every time
 * Revoke certificates and reinstate them if revoked by mistake
 
 **Credentials & Verification**
@@ -64,72 +64,72 @@ PressPrimer Certificate delivers a complete, self-hosted credential workflow, in
 * Unique, non-guessable credential IDs with a check that catches typos
 * Public verification page (shortcode and block) that anyone can use, no account needed
 * Optional QR code on every certificate linking to its verification page
-* The QR code and credential ID on issued PDFs are clickable, so an emailed certificate verifies in one click
+* Clickable QR code and credential ID on issued PDFs
 * A shareable certificate view page with PDF download
-* Download PDF on the verification page for valid and expired certificates, so a verifier can keep a copy
-* Certificate Link block and shortcode: one button on a course, lesson, topic, or quiz page that downloads the logged-in learner's own certificate for that item (or opens its page, your choice), hidden until it is earned
-* My Certificates list (shortcode and block) so logged-in learners can see, verify, and download everything they have earned, with status filters and sorting by date, name, or upcoming expiry
+* PDF download on the verification page for valid and expired certificates
+* Certificate Link block and shortcode: a button on a course, lesson, topic, or quiz page for the learner's own certificate, hidden until it is earned
+* My Certificates list (shortcode and block) where learners see, verify, and download everything they have earned, with status filters and sorting
 
 **Admin**
 
 * Dashboard with certificate statistics, an awarded-over-time chart, quick actions, and recent certificates
-* A guided setup tour that walks you from a starter template to your first issued certificate in five minutes
-* Certificates screen with search by recipient, certificate name, or exact credential ID, and template, status, source, and issue-date filters
-* Bulk actions: revoke, reinstate, resend, or delete the certificates you check, or every certificate matching your filters, with a progress bar and a summary of anything skipped
+* A guided setup tour from a starter template to your first issued certificate
+* Certificates screen with search and template, status, source, and issue-date filters
+* Bulk actions: revoke, reinstate, resend, or delete the certificates you check, or every certificate matching your filters
 * Earned certificates listed on each user's profile page with verify and download links
 * Certificate templates list with trigger, page size, and status columns
 
 **Email**
 
-* Branded HTML certificate emails: your logo or site name at the top, the message in a clean white card, and the certificate PDF attached
+* Branded HTML certificate emails with your logo or site name and the certificate PDF attached
 * A formatted message editor (bold, italics, lists, and links) and a View Certificate button
-* Certificate merge fields in the email subject and body, so the email can name the exact course or quiz that was completed
+* Merge fields in the email subject and body
 * Send a test email to any address
 * Resend a certificate's email with one click
 
 **Security, Privacy & Accessibility**
 
 * PDF and QR code generation happen locally on your server
-* PDFs are protected against editing: Acrobat and other tools refuse to change text like the student name, while printing and copying stay available
+* PDFs are protected against editing, while printing and copying stay available
 * WordPress Privacy API integration (Tools > Export/Erase Personal Data)
 * Clean uninstall with optional complete data removal
 * Keyboard navigation, screen reader support, and reduced motion preferences
 
 = Premium Add-ons =
 
-Everything above is free on WordPress.org. Optional add-ons from [pressprimer.com](https://pressprimer.com/pressprimer-certificate-pricing/) extend the plugin in three tiers, each building on the one below it:
+Everything above is free. Optional add-ons from [pressprimer.com](https://pressprimer.com/pressprimer-certificate-pricing/) come in three tiers, each building on the one below it:
 
 **Educator**
 
-* **Custom Fonts** – Upload your brand's TTF fonts; they appear in every designer font control and render identically on screen and in the PDF.
-* **Multi-Page Certificates** – Add, duplicate, and reorder pages in the designer; every page renders in the PDF.
-* **Bulk Awarding** – Award a certificate to many recipients at once from a user list or a CSV, with a full per-row preview before anything sends.
-* **Wallet Cards** – A credit-card or business-card size card designed in the same designer and issued with every certificate, as a card PDF or a print sheet with cut marks.
+* **Custom Fonts** – Upload your brand's TTF fonts and use them throughout the designer.
+* **Multi-Page Certificates** – Add, duplicate, and reorder pages in the designer.
+* **Bulk Awarding** – Award a certificate to many recipients from a user list or a CSV, with a full preview first.
+* **Wallet Cards** – Issue a wallet-size card with every certificate, as a card PDF or a print sheet with cut marks.
 * **Custom Page Sizes** – Any width and height from 1 to 24 inches.
-* **Email Templates** – As many named award and expiry reminder emails as you need, chosen for each certificate template.
-* **Brand Kit** – Up to 10 brands, each with its colors, fonts, and logos, offered first in the designer, with Replace Colors to recolor a design in one step.
-* **One-Off Certificates** – Issue a certificate to anyone by name and email, with no account or course needed.
-* **Expiry Reminder Emails** – Remind recipients before their certificate expires, on a schedule you control, with a rich-text message (or a different reminder email per template) and a test send to any address.
-* **Branded Verification Page** – Your logo, accent color, intro line, and footer on the public verification page, with a live preview.
-* **Social Sharing** – One-click LinkedIn add-to-profile, share composers for LinkedIn, X, and Facebook, copy link, and link previews that show the certificate itself.
+* **Email Templates** – Create named award and expiry reminder emails and choose them for each certificate template.
+* **Brand Kit** – Up to 10 brands, each with its colors, fonts, and logos, plus Replace Colors to recolor a design in one step.
+* **One-Off Certificates** – Issue a certificate to anyone by name and email, with no account needed.
+* **Expiry Reminder Emails** – Remind recipients before their certificate expires, on a schedule you control.
+* **Branded Verification Page** – Your logo, accent color, intro line, and footer on the public verification page.
+* **Social Sharing** – LinkedIn add-to-profile, sharing to LinkedIn, X, and Facebook, and link previews that show the certificate.
 
 **School** *(everything in Educator, plus)*
 
-* **Issuing Organizations** – Issuer profiles with their own name, logo, and web address; members as owners or issuers; templates assigned per organization so members see and award only their own.
-* **Public Registry** – An issuer profile page and per-credential program pages with a sample certificate image and earner count.
-* **Credential Directory** – A searchable public directory of credential holders, listed according to your site policy and per-certificate consent.
-* **Organization-Branded Verification** – The verification page carries the issuing organization's logo, accent color, intro, and footer.
-* **Award Past Completions** – Find everyone who completed a course, lesson, quiz, or assignment before the trigger existed, in the dates you choose, preview every row, and award them in one run, each certificate dated to its completion.
-* **Credential ID Formats** – Each organization's own ID format, like ACME-2026-00042, that never reuses a number and verifies however it is typed.
-* **Organization Brands and Emails** – Choose which of the site's brands and emails each organization's templates can use, and let owners manage their organizations' certificates in bulk.
-* **Email Copies** – Per-template CC and BCC on award emails, plus optional copies to LearnDash Group Leaders and PressPrimer Teachers.
+* **Issuing Organizations** – Issuer profiles with their own name, logo, members, and templates, so members see and award only their own.
+* **Public Registry** – An issuer profile page and program pages with a sample certificate image and earner count.
+* **Credential Directory** – A searchable public directory of credential holders, with per-certificate consent.
+* **Organization-Branded Verification** – The verification page carries the issuing organization's branding.
+* **Award Past Completions** – Find everyone who finished a course, lesson, quiz, or assignment before the trigger existed, and award them in one run.
+* **Credential ID Formats** – Each organization's own ID format, like ACME-2026-00042.
+* **Organization Brands and Emails** – Choose which brands and emails each organization's templates can use.
+* **Email Copies** – CC and BCC on award emails, plus optional copies to LearnDash Group Leaders and PressPrimer Teachers.
 
 **Enterprise** *(everything in School, plus)*
 
-* **Audit Log** – A single, filterable record of who did what and when across the suite, with per-category retention controls, CSV export, and support for WordPress's Export and Erase Personal Data tools.
-* **Open Badges 3.0** – Every certificate can also be a signed Open Badges 3.0 credential that learners add to a digital wallet, upload to Credly or Open Badge Passport, or share as a badge image, and revoking the certificate revokes the badge for verifiers (PHP 8.2 or later required).
-* **White Label** – Run the certificate system under your own brand: the admin menu, dashboard, and logos, email footers, PDF document details, and custom admin styles.
-* **Verification API and Embeddable Widget** – A key-authenticated JSON endpoint that answers what the verification page shows, and a drop-in widget partners paste into their own pages.
+* **Audit Log** – A filterable record of who did what and when, with retention controls and CSV export.
+* **Open Badges 3.0** – Certificates can also be signed Open Badges 3.0 credentials that learners add to a digital wallet or upload to Credly or Open Badge Passport (PHP 8.2 or later required).
+* **White Label** – Your own brand on the admin menu, dashboard, emails, and PDF details.
+* **Verification API and Embeddable Widget** – A key-authenticated JSON endpoint, and a widget partners paste into their own pages.
 
 = Perfect For =
 
@@ -155,9 +155,7 @@ PressPrimer Certificate automatically detects and integrates with:
 
 **LearnPress:** Award on course or quiz completion, including quizzes inside course sections.
 
-Every integration also offers "Any" options, so one template can cover every course or quiz without a trigger per item.
-
-All integrations are bundled in the free version, and the plugin is still fully functional if you don't use an LMS plugin.
+All integrations are included in the free version, and the plugin is fully functional without an LMS.
 
 = Built for Developers =
 
