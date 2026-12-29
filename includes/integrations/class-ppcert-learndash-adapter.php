@@ -321,7 +321,8 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 	 * activity_status as the PASS flag). Since 2.1 quiz rows carry
 	 * `score`, the best passing `percentage` from activity meta, so
 	 * callers can apply min_score conditions
-	 * (Trigger_Registry::conditions_met()).
+	 * (Trigger_Registry::conditions_met()). Since 2.2 each row carries
+	 * `course_id`, the course that completion happened in.
 	 *
 	 * @since 2.0.0
 	 * @since 2.1.0 The $with_score argument.
@@ -341,7 +342,7 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 		if ( $with_score ) {
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT a.user_id, MIN(a.activity_completed) AS completed_at, MAX( CAST( m.activity_meta_value AS DECIMAL(10,2) ) ) AS score FROM %i a LEFT JOIN %i m ON m.activity_id = a.activity_id AND m.activity_meta_key = 'percentage' WHERE a.activity_type = %s AND a.post_id = %d AND a.activity_status = 1 AND a.user_id > 0 AND a.activity_completed > 0 GROUP BY a.user_id ORDER BY a.user_id ASC",
+					"SELECT a.user_id, MIN(a.activity_completed) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( a.course_id ORDER BY a.activity_completed ASC ), ',', 1 ) AS course_id, MAX( CAST( m.activity_meta_value AS DECIMAL(10,2) ) ) AS score FROM %i a LEFT JOIN %i m ON m.activity_id = a.activity_id AND m.activity_meta_key = 'percentage' WHERE a.activity_type = %s AND a.post_id = %d AND a.activity_status = 1 AND a.user_id > 0 AND a.activity_completed > 0 GROUP BY a.user_id ORDER BY a.user_id ASC",
 					$wpdb->prefix . 'learndash_user_activity',
 					$wpdb->prefix . 'learndash_user_activity_meta',
 					$activity_type,
@@ -354,7 +355,7 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT user_id, MIN(activity_completed) AS completed_at FROM %i WHERE activity_type = %s AND post_id = %d AND activity_status = 1 AND user_id > 0 AND activity_completed > 0 GROUP BY user_id ORDER BY user_id ASC',
+				"SELECT user_id, MIN(activity_completed) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( course_id ORDER BY activity_completed ASC ), ',', 1 ) AS course_id FROM %i WHERE activity_type = %s AND post_id = %d AND activity_status = 1 AND user_id > 0 AND activity_completed > 0 GROUP BY user_id ORDER BY user_id ASC",
 				$wpdb->prefix . 'learndash_user_activity',
 				$activity_type,
 				$post_id
@@ -369,7 +370,7 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param array $rows Query rows (user_id, completed_at, score?).
+	 * @param array $rows Query rows (user_id, completed_at, course_id, score?).
 	 * @return array
 	 */
 	private function completion_rows( $rows ) {
@@ -388,9 +389,27 @@ class PressPrimer_Certificate_LearnDash_Adapter extends PressPrimer_Certificate_
 				$completion['score'] = round( (float) $row->score, 2 );
 			}
 
+			// The course this completion happened in (2.2, School S-016 S2).
+			if ( ! empty( $row->course_id ) ) {
+				$completion['course_id'] = (int) $row->course_id;
+			}
+
 			$completions[] = $completion;
 		}
 
 		return $completions;
+	}
+
+	/**
+	 * The course's details, for an award for a past completion
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Course post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->past_course_context( $source_ref, $completion );
 	}
 }

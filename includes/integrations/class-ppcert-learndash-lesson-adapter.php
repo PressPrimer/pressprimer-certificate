@@ -348,4 +348,31 @@ class PressPrimer_Certificate_LearnDash_Lesson_Adapter extends PressPrimer_Certi
 	public function get_past_completions( string $source_ref ) {
 		return $this->activity_completions( 'lesson', absint( $source_ref ) );
 	}
+
+	/**
+	 * The lesson's and its course's details, for an award for a past
+	 * completion
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Lesson post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		$lesson = get_post( absint( $source_ref ) );
+		$course = empty( $completion['course_id'] ) ? null : get_post( absint( $completion['course_id'] ) );
+
+		if ( ! is_object( $lesson ) ) {
+			return [];
+		}
+
+		return [
+			'source_post_id'   => (int) $lesson->ID,
+			'lms_lesson_title' => (string) $lesson->post_title,
+			'lms_course_title' => is_object( $course ) ? (string) $course->post_title : '',
+			'src_completed_at' => isset( $completion['completed_at'] ) ? (string) $completion['completed_at'] : '',
+			'lms_instructor'   => $this->author_display_name( is_object( $course ) ? $course : $lesson ),
+		];
+	}
 }

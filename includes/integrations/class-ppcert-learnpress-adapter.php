@@ -371,7 +371,7 @@ class PressPrimer_Certificate_LearnPress_Adapter extends PressPrimer_Certificate
 		if ( $require_passed ) {
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT user_id, MIN(end_time) AS completed_at FROM %i WHERE item_type = %s AND item_id = %d AND status = %s AND graduation = 'passed' AND user_id > 0 AND end_time IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
+					"SELECT user_id, MIN(end_time) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( ref_id ORDER BY end_time ASC ), ',', 1 ) AS course_id FROM %i WHERE item_type = %s AND item_id = %d AND status = %s AND graduation = 'passed' AND user_id > 0 AND end_time IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
 					$wpdb->prefix . 'learnpress_user_items',
 					$item_type,
 					$item_id,
@@ -393,13 +393,34 @@ class PressPrimer_Certificate_LearnPress_Adapter extends PressPrimer_Certificate
 		$completions = [];
 
 		foreach ( (array) $rows as $row ) {
-			$completions[] = [
+			$completion = [
 				'user_id'      => (int) $row->user_id,
 				// end_time is already UTC (LearnPress 4 convention).
 				'completed_at' => (string) $row->completed_at,
 			];
+
+			// A quiz item points at the course it was taken in (2.2,
+			// School S-016 S2).
+			if ( ! empty( $row->course_id ) ) {
+				$completion['course_id'] = (int) $row->course_id;
+			}
+
+			$completions[] = $completion;
 		}
 
 		return $completions;
+	}
+
+	/**
+	 * The course's details, for an award for a past completion
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Course post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->past_course_context( $source_ref, $completion );
 	}
 }

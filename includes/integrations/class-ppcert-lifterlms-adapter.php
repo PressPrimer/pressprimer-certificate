@@ -313,4 +313,17 @@ class PressPrimer_Certificate_LifterLMS_Adapter extends PressPrimer_Certificate_
 
 		return $completions;
 	}
+
+	/**
+	 * The course's details, for an award for a past completion
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Course post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->past_course_context( $source_ref, $completion );
+	}
 }

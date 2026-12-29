@@ -435,4 +435,17 @@ class PressPrimer_Certificate_LearnPress_Quiz_Adapter extends PressPrimer_Certif
 
 		return $scores;
 	}
+
+	/**
+	 * The quiz's and its course's details, for an award for a past pass
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Quiz post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->past_quiz_context( $source_ref, $completion, isset( $completion['course_id'] ) ? absint( $completion['course_id'] ) : 0 );
+	}
 }

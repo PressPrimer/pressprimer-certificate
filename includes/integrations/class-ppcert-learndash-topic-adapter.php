@@ -345,4 +345,54 @@ class PressPrimer_Certificate_LearnDash_Topic_Adapter extends PressPrimer_Certif
 	public function get_past_completions( string $source_ref ) {
 		return $this->activity_completions( 'topic', absint( $source_ref ) );
 	}
+
+	/**
+	 * The lesson of each "course:topic" looked up for past completions (a
+	 * scan asks once per learner)
+	 *
+	 * @since 2.2.0
+	 * @var array<string,int>
+	 */
+	private $topic_lessons = [];
+
+	/**
+	 * The topic's, its lesson's, and its course's details, for an award
+	 * for a past completion
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Topic post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		$topic     = get_post( absint( $source_ref ) );
+		$course_id = empty( $completion['course_id'] ) ? 0 : absint( $completion['course_id'] );
+		$course    = $course_id > 0 ? get_post( $course_id ) : null;
+
+		if ( ! is_object( $topic ) ) {
+			return [];
+		}
+
+		// The lesson the topic sits under in that course (LearnDash's own
+		// lookup, which its completion event uses).
+		$key = $course_id . ':' . (int) $topic->ID;
+
+		if ( ! isset( $this->topic_lessons[ $key ] ) ) {
+			$this->topic_lessons[ $key ] = $course_id > 0 && function_exists( 'learndash_course_get_single_parent_step' )
+				? absint( learndash_course_get_single_parent_step( $course_id, (int) $topic->ID ) )
+				: 0;
+		}
+
+		$lesson = $this->topic_lessons[ $key ] > 0 ? get_post( $this->topic_lessons[ $key ] ) : null;
+
+		return [
+			'source_post_id'   => (int) $topic->ID,
+			'lms_topic_title'  => (string) $topic->post_title,
+			'lms_lesson_title' => is_object( $lesson ) ? (string) $lesson->post_title : '',
+			'lms_course_title' => is_object( $course ) ? (string) $course->post_title : '',
+			'src_completed_at' => isset( $completion['completed_at'] ) ? (string) $completion['completed_at'] : '',
+			'lms_instructor'   => $this->author_display_name( is_object( $course ) ? $course : $topic ),
+		];
+	}
 }

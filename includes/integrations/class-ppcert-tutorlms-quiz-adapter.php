@@ -445,7 +445,7 @@ class PressPrimer_Certificate_TutorLMS_Quiz_Adapter extends PressPrimer_Certific
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT user_id, MIN(attempt_ended_at) AS completed_at, MAX( CASE WHEN total_marks > 0 THEN earned_marks * 100 / total_marks END ) AS score FROM %i WHERE quiz_id = %d AND result = 'pass' AND user_id > 0 AND attempt_ended_at IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
+				"SELECT user_id, MIN(attempt_ended_at) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( course_id ORDER BY attempt_ended_at ASC ), ',', 1 ) AS course_id, MAX( CASE WHEN total_marks > 0 THEN earned_marks * 100 / total_marks END ) AS score FROM %i WHERE quiz_id = %d AND result = 'pass' AND user_id > 0 AND attempt_ended_at IS NOT NULL GROUP BY user_id ORDER BY user_id ASC",
 				$wpdb->prefix . 'tutor_quiz_attempts',
 				$quiz_id
 			)
@@ -467,9 +467,27 @@ class PressPrimer_Certificate_TutorLMS_Quiz_Adapter extends PressPrimer_Certific
 				$completion['score'] = round( (float) $row->score, 2 );
 			}
 
+			// The course this completion happened in (2.2, School S-016 S2).
+			if ( ! empty( $row->course_id ) ) {
+				$completion['course_id'] = (int) $row->course_id;
+			}
+
 			$completions[] = $completion;
 		}
 
 		return $completions;
+	}
+
+	/**
+	 * The quiz's and its course's details, for an award for a past pass
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Quiz post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->past_quiz_context( $source_ref, $completion, isset( $completion['course_id'] ) ? absint( $completion['course_id'] ) : 0 );
 	}
 }

@@ -382,7 +382,7 @@ class PressPrimer_Certificate_LifterLMS_Quiz_Adapter extends PressPrimer_Certifi
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT student_id AS user_id, MIN(end_date) AS completed_at, MAX(grade) AS score FROM %i WHERE quiz_id = %d AND status = 'pass' AND student_id > 0 AND end_date IS NOT NULL GROUP BY student_id ORDER BY student_id ASC",
+				"SELECT student_id AS user_id, MIN(end_date) AS completed_at, SUBSTRING_INDEX( GROUP_CONCAT( lesson_id ORDER BY end_date ASC ), ',', 1 ) AS lesson_id, MAX(grade) AS score FROM %i WHERE quiz_id = %d AND status = 'pass' AND student_id > 0 AND end_date IS NOT NULL GROUP BY student_id ORDER BY student_id ASC",
 				$wpdb->prefix . 'lifterlms_quiz_attempts',
 				$quiz_id
 			)
@@ -404,9 +404,38 @@ class PressPrimer_Certificate_LifterLMS_Quiz_Adapter extends PressPrimer_Certifi
 				$completion['score'] = round( (float) $row->score, 2 );
 			}
 
+			// The lesson of that attempt, which leads to its course (2.2, School S-016 S2).
+			if ( ! empty( $row->lesson_id ) ) {
+				$completion['lesson_id'] = (int) $row->lesson_id;
+			}
+
 			$completions[] = $completion;
 		}
 
 		return $completions;
+	}
+
+	/**
+	 * The quiz's and its course's details, for an award for a past pass
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Quiz post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		$course_id = 0;
+
+		// Like the live listener: the course of the attempt's lesson.
+		if ( ! empty( $completion['lesson_id'] ) && function_exists( 'llms_get_post' ) ) {
+			$lesson = llms_get_post( absint( $completion['lesson_id'] ) );
+
+			if ( is_object( $lesson ) && method_exists( $lesson, 'get' ) ) {
+				$course_id = absint( $lesson->get( 'parent_course' ) );
+			}
+		}
+
+		return $this->past_quiz_context( $source_ref, $completion, $course_id );
 	}
 }

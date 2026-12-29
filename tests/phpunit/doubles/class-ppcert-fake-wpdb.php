@@ -987,7 +987,8 @@ class PPCert_Fake_WPDB {
 					}
 
 					return null;
-				}
+				},
+				[ 'course_id', 'course_id' ]
 			);
 		}
 
@@ -1030,7 +1031,9 @@ class PPCert_Fake_WPDB {
 							&& (int) ( isset( $row['activity_completed'] ) ? $row['activity_completed'] : 0 ) > 0;
 					}
 				),
-				'activity_completed'
+				'activity_completed',
+				null,
+				[ 'course_id', 'course_id' ]
 			);
 		}
 
@@ -1076,7 +1079,8 @@ class PPCert_Fake_WPDB {
 				'end_date',
 				static function ( $row ) {
 					return isset( $row['grade'] ) && is_numeric( $row['grade'] ) ? (float) $row['grade'] : null;
-				}
+				},
+				[ 'lesson_id', 'lesson_id' ]
 			);
 		}
 
@@ -1114,7 +1118,8 @@ class PPCert_Fake_WPDB {
 					$total = isset( $row['total_marks'] ) ? (float) $row['total_marks'] : 0.0;
 
 					return $total > 0 && isset( $row['earned_marks'] ) ? (float) $row['earned_marks'] * 100 / $total : null;
-				}
+				},
+				[ 'course_id', 'course_id' ]
 			);
 		}
 
@@ -1145,7 +1150,9 @@ class PPCert_Fake_WPDB {
 							&& ! empty( $row['end_time'] );
 					}
 				),
-				'end_time'
+				'end_time',
+				null,
+				$require_passed ? [ 'ref_id', 'course_id' ] : null
 			);
 		}
 
@@ -2927,10 +2934,13 @@ class PPCert_Fake_WPDB {
 	 * @param string        $column Datetime column to minimize.
 	 * @param callable|null $score  Since 2.1: row => float|null; adds the
 	 *                              MAX(score) column (null when none).
+	 * @param array|null    $extra  Since 2.2: [ column, alias ]; adds that
+	 *                              column of the earliest row.
 	 * @return array[] Rows of [ user_id, completed_at (, score) ], user_id order.
 	 */
-	private function group_earliest( $rows, $column, $score = null ) {
+	private function group_earliest( $rows, $column, $score = null, $extra = null ) {
 		$earliest = [];
+		$extras   = [];
 		$best     = [];
 
 		foreach ( $rows as $row ) {
@@ -2942,6 +2952,7 @@ class PPCert_Fake_WPDB {
 
 			if ( ! isset( $earliest[ $user_id ] ) || $value < $earliest[ $user_id ] ) {
 				$earliest[ $user_id ] = $value;
+				$extras[ $user_id ]   = $extra && isset( $row[ $extra[0] ] ) ? $row[ $extra[0] ] : null;
 			}
 
 			// MAX(score) semantics (2.1): NULLs ignored.
@@ -2964,6 +2975,10 @@ class PPCert_Fake_WPDB {
 
 			if ( null !== $score ) {
 				$entry['score'] = isset( $best[ $user_id ] ) ? $best[ $user_id ] : null;
+			}
+
+			if ( $extra ) {
+				$entry[ $extra[1] ] = $extras[ $user_id ];
 			}
 
 			$result[] = $entry;

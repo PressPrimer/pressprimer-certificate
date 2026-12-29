@@ -382,4 +382,17 @@ class PressPrimer_Certificate_LearnDash_Quiz_Adapter extends PressPrimer_Certifi
 	public function get_past_completions( string $source_ref ) {
 		return $this->activity_completions( 'quiz', absint( $source_ref ), true );
 	}
+
+	/**
+	 * The quiz's and its course's details, for an award for a past pass
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Quiz post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->past_quiz_context( $source_ref, $completion, isset( $completion['course_id'] ) ? absint( $completion['course_id'] ) : 0 );
+	}
 }

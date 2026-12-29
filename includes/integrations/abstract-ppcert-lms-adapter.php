@@ -419,6 +419,75 @@ abstract class PressPrimer_Certificate_LMS_Adapter {
 	}
 
 	/**
+	 * The full merge context for a past completion (2.2, School S-016 S2)
+	 *
+	 * What the live listener would set for this completion: the title keys,
+	 * the course, lesson, and instructor, and the score, so an award for a
+	 * past completion prints the same details as a live one. The default is
+	 * completion_context() (the score fields); the bundled LMS adapters add
+	 * the rest. Concrete and overridable.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Concrete source reference.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array Context keys to set; a missing key is not known.
+	 */
+	public function past_completion_context( string $source_ref, array $completion ): array {
+		return $this->completion_context( $completion );
+	}
+
+	/**
+	 * The past completion of a course, as the live listener describes it
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Course post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @return array Nothing when the course no longer exists.
+	 */
+	protected function past_course_context( string $source_ref, array $completion ): array {
+		$course = get_post( absint( $source_ref ) );
+
+		return is_object( $course )
+			? $this->build_course_context( $course, isset( $completion['completed_at'] ) ? (string) $completion['completed_at'] : '' )
+			: [];
+	}
+
+	/**
+	 * A past quiz pass, as the live listener describes it
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $source_ref Quiz post id.
+	 * @param array  $completion A get_past_completions() row.
+	 * @param int    $course_id  The course it was passed in (0 = unknown).
+	 * @return array Only the score fields when the quiz no longer exists.
+	 */
+	protected function past_quiz_context( string $source_ref, array $completion, int $course_id ): array {
+		$quiz = get_post( absint( $source_ref ) );
+
+		if ( ! is_object( $quiz ) ) {
+			return $this->completion_context( $completion );
+		}
+
+		$scored  = isset( $completion['score'] ) && is_numeric( $completion['score'] );
+		$context = $this->build_quiz_context(
+			$quiz,
+			$scored ? (float) $completion['score'] : 0.0,
+			$course_id > 0 ? get_post( $course_id ) : null,
+			isset( $completion['completed_at'] ) ? (string) $completion['completed_at'] : ''
+		);
+
+		// A pass the LMS kept no score for: nothing to print, not 0%.
+		if ( ! $scored ) {
+			$context['src_score_display'] = '';
+		}
+
+		return $context;
+	}
+
+	/**
 	 * Post types list_sources() and get_source_title() read
 	 *
 	 * The source post types by default; an adapter whose sources are
