@@ -30,6 +30,7 @@ import {
 	SafetyCertificateOutlined,
 	PrinterOutlined,
 	FileAddOutlined,
+	FileDoneOutlined,
 } from '@ant-design/icons';
 
 import GeneralTab from './GeneralTab';
@@ -58,6 +59,8 @@ const ADDON_ICONS = {
 	print: <PrinterOutlined />,
 	// Educator outside certificates (2.2).
 	outside: <FileAddOutlined />,
+	// Enterprise approval queue (2.2).
+	approvals: <FileDoneOutlined />,
 	default: <SettingOutlined />,
 };
 
