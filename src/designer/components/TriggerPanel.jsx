@@ -1108,9 +1108,6 @@ function TestEmailSection( { state } ) {
 
 export default function TriggerPanel() {
 	const { state, dispatch } = useDesignerStore();
-	// Premium touchpoints for this surface, resolved server-side by the
-	// touchpoint registry (empty for non-admins or when the tier is active).
-	const touchpoints = getBoot().touchpoints || {};
 	const [ types, setTypes ] = useState( null );
 	const [ modalOpen, setModalOpen ] = useState( false );
 	const [ editIndex, setEditIndex ] = useState( null );
@@ -1479,17 +1476,6 @@ export default function TriggerPanel() {
 			) }
 
 			<TestEmailSection state={ state } />
-
-			{ /* Expiry reminders touchpoint (2.0, Feature 2.0-005):
-			     renders where Educator's reminder schedule section mounts
-			     once active. Server-gated; a sibling of the slot, never
-			     inside it, so the addon's React root owns the slot. */ }
-			{ touchpoints[ 'award-tab' ] && (
-				<UpsellPrompt
-					touchpoint={ touchpoints[ 'award-tab' ] }
-					style={ { marginTop: 16 } }
-				/>
-			) }
 
 			{ /* Addon extension slot (2.0, Feature 2.0-006): addon
 			     template-settings sections (Educator's E-005 reminders)

@@ -568,7 +568,6 @@ class PressPrimer_Certificate_Admin {
 		 */
 		do_action( 'ppcert_template_list_header_actions' );
 
-		PressPrimer_Certificate_Touchpoints::render_templates_prompt();
 		echo '<hr class="wp-header-end" />';
 
 		echo '<form method="get">';

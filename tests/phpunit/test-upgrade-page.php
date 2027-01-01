@@ -203,8 +203,8 @@ class Test_Upgrade_Page extends TestCase {
 	}
 
 	/**
-	 * The 2.1 features are listed at their tier, and unbuilt 2.2 features
-	 * are not (2.2, Feature 2.2-005 FR-001, FR-004).
+	 * The 2.1 and 2.2 features are listed at their tier (2.2, Feature
+	 * 2.2-005 FR-001, FR-005).
 	 *
 	 * @return void
 	 */
@@ -227,6 +227,11 @@ class Test_Upgrade_Page extends TestCase {
 			'Program groups on issuer pages'                    => 'school',
 			'Brands and emails for each organization'           => 'school',
 			'Open Badges 3.0 (needs PHP 8.2 or later)'          => 'enterprise',
+			'Uncanny Automator trigger when a certificate is awarded' => 'free',
+			'Template import and export between sites'          => 'educator',
+			'Learners can add certificates they earned elsewhere' => 'educator',
+			'Printed certificates mailed to recipients, through your own Prodigi account' => 'school',
+			'Approval before certificates are issued'           => 'enterprise',
 		];
 		$order    = [ 'free', 'educator', 'school', 'enterprise' ];
 
@@ -238,10 +243,10 @@ class Test_Upgrade_Page extends TestCase {
 			}
 		}
 
-		$html = strtolower( $this->render() );
+		$html = $this->render();
 
-		foreach ( [ 'approval', 'printed certificate', 'import and export' ] as $word ) {
-			$this->assertStringNotContainsString( $word, $html );
+		foreach ( array_keys( $expected ) as $feature ) {
+			$this->assertStringContainsString( $feature, $html );
 		}
 	}
 

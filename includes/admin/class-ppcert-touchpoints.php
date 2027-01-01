@@ -53,14 +53,6 @@ class PressPrimer_Certificate_Touchpoints {
 	const SURFACE_DESIGNER = 'designer';
 
 	/**
-	 * Surface: the Templates list (rendered in PHP by render_templates_prompt()).
-	 *
-	 * @since 2.2.0
-	 * @var string
-	 */
-	const SURFACE_TEMPLATES = 'templates';
-
-	/**
 	 * Hook the default entries
 	 *
 	 * @since 2.0.0
@@ -73,9 +65,8 @@ class PressPrimer_Certificate_Touchpoints {
 	 * Register the free plugin's touchpoints (FR-001 / FR-002)
 	 *
 	 * Every entry declares:
-	 * - surface:  Which admin surface carries it ('settings',
-	 *             'designer', or 'templates'); matches the boot payload
-	 *             it ships in.
+	 * - surface:  Which admin surface carries it ('settings'
+	 *             or 'designer'); matches the boot payload it ships in.
 	 * - location: Slot within the surface. The surface renders the
 	 *             touchpoint at the slot with this name, which is where
 	 *             the real addon UI mounts once the tier is active. One
@@ -112,22 +103,6 @@ class PressPrimer_Certificate_Touchpoints {
 				'location' => 'canvas-rail',
 				'tier'     => 'educator',
 				'copy'     => __( 'Design certificates with more than one page, each rendered in the PDF.', 'pressprimer-certificate' ),
-			],
-			// Designer Award tab, at the slot where Educator's reminder
-			// schedule section mounts.
-			'expiry-reminder-schedule' => [
-				'surface'  => self::SURFACE_DESIGNER,
-				'location' => 'award-tab',
-				'tier'     => 'educator',
-				'copy'     => __( 'Remind recipients before certificates from this template expire, on a schedule you set here.', 'pressprimer-certificate' ),
-			],
-			// Templates list, beside Add New (2.2): Educator's Issue
-			// One-Off opens from this list.
-			'one-off-certificates'     => [
-				'surface'  => self::SURFACE_TEMPLATES,
-				'location' => 'list-header',
-				'tier'     => 'educator',
-				'copy'     => __( 'Issue a certificate to anyone, with no account or course needed.', 'pressprimer-certificate' ),
 			],
 			// Designer Design tab with nothing selected (2.2), at the
 			// slot where Educator's Brand section mounts.
@@ -187,7 +162,7 @@ class PressPrimer_Certificate_Touchpoints {
 	 *
 	 * @since 2.0.0
 	 *
-	 * @param string $surface Surface slug ('settings', 'designer', or 'templates').
+	 * @param string $surface Surface slug ('settings' or 'designer').
 	 * @return array<string, array<string, string>> Map of location => payload
 	 *                                              (key, copy, linkText, url, optional label).
 	 */
@@ -246,32 +221,5 @@ class PressPrimer_Certificate_Touchpoints {
 		}
 
 		return $eligible;
-	}
-
-	/**
-	 * Print the Templates list prompt, beside Add New
-	 *
-	 * The PHP twin of src/shared/components/UpsellPrompt.jsx (the list is
-	 * a WP_List_Table screen with no React app). Prints nothing when the
-	 * user may see no prompt here.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @return void
-	 */
-	public static function render_templates_prompt() {
-		$eligible = self::get_eligible_for_surface( self::SURFACE_TEMPLATES );
-
-		if ( ! isset( $eligible['list-header'] ) ) {
-			return;
-		}
-
-		$prompt = $eligible['list-header'];
-
-		echo '<span class="ppcert-list-upsell" data-touchpoint="' . esc_attr( $prompt['key'] ) . '">';
-		echo '<span class="dashicons dashicons-lock" aria-hidden="true"></span>';
-		echo '<span class="ppcert-list-upsell__copy">' . esc_html( $prompt['copy'] ) . '</span> ';
-		echo '<a href="' . esc_url( $prompt['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $prompt['linkText'] ) . '<span aria-hidden="true"> &rarr;</span></a>';
-		echo '</span>';
 	}
 }

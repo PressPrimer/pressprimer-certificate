@@ -541,7 +541,7 @@ class Test_Credential_Seams extends TestCase {
 	public function test_admin_search_finds_pattern_ids() {
 		$core_id = $this->issue();
 		$this->add_generator();
-		$pattern_id = $this->issue();
+		$pattern_id = $this->issue( [ 'issued_at' => '2026-03-15 09:00:00' ] );
 
 		$found = PressPrimer_Certificate_Certificate::query( [ 'search' => 'acme-2026-00042' ] );
 		$this->assertSame( [ $pattern_id ], array_map( 'intval', array_column( $found['items'], 'id' ) ) );

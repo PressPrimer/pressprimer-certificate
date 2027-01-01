@@ -120,7 +120,7 @@ class Test_My_Certificates extends TestCase {
 		$valid_id = $this->seed_certificate(
 			[
 				'credential_id' => 'CERTAAAA0001',
-				'expires_at'    => '2027-07-01 12:00:00',
+				'expires_at'    => '2097-07-01 12:00:00',
 			]
 		);
 		$this->seed_certificate(
@@ -308,13 +308,13 @@ class Test_My_Certificates extends TestCase {
 		$this->seed_certificate(
 			[
 				'credential_id' => 'SRTAAAAA0002',
-				'expires_at'    => '2028-01-01 00:00:00',
+				'expires_at'    => '2098-01-01 00:00:00',
 			]
 		);
 		$this->seed_certificate(
 			[
 				'credential_id' => 'SRTAAAAA0003',
-				'expires_at'    => '2027-01-01 00:00:00',
+				'expires_at'    => '2097-01-01 00:00:00',
 			]
 		);
 
