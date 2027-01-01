@@ -50,6 +50,7 @@ import {
 import { useDesignerStore } from '../hooks/useDesignerStore';
 import InsertFieldButton, { useFieldGroups } from './InsertFieldButton';
 import { ADMIN_DATE_FORMAT } from '../../shared/date-formats';
+import LearnMore from '../../shared/components/LearnMore';
 import UpsellPrompt from '../../shared/components/UpsellPrompt';
 import { getBoot } from '../boot';
 import {
@@ -1242,7 +1243,15 @@ export default function TriggerPanel() {
 						'No trigger yet.',
 						'pressprimer-certificate'
 					) }
-				/>
+				>
+					<LearnMore
+						url={ getBoot().help_links?.triggers }
+						about={ __(
+							'Awarding certificates automatically',
+							'pressprimer-certificate'
+						) }
+					/>
+				</Empty>
 			) }
 
 			{ triggers.length > 0 &&

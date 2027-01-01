@@ -278,6 +278,65 @@
 }
 
 /* ==========================================================================
+   Setup checklist
+   ========================================================================== */
+
+.ppcert-setup-checklist {
+	position: relative;
+	margin-bottom: 24px;
+}
+
+.ppcert-setup-checklist__count {
+	margin-left: 10px;
+	font-size: 13px;
+	font-weight: 400;
+	color: #646970;
+}
+
+.ppcert-setup-checklist__steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ppcert-setup-checklist__steps li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 10px 0;
+	border-top: 1px solid #f0f0f0;
+}
+
+.ppcert-setup-checklist__steps .anticon {
+	flex-shrink: 0;
+	font-size: 18px;
+	color: #8c8c8c;
+}
+
+.ppcert-setup-checklist__steps .is-done .anticon {
+	color: #389e0d;
+}
+
+.ppcert-setup-checklist__text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	color: #50575e;
+}
+
+.ppcert-setup-checklist__text strong {
+	color: #1d2327;
+}
+
+.ppcert-setup-checklist__steps .is-done strong {
+	font-weight: 400;
+	color: #646970;
+}
+
+/* ==========================================================================
    Top templates
    ========================================================================== */
 
@@ -383,6 +442,19 @@ a.ppcert-top-template-title:hover {
 
 	.ppcert-dashboard-card {
 		padding: 16px;
+	}
+
+	.ppcert-setup-checklist__steps li {
+		flex-wrap: wrap;
+	}
+
+	/* Under the text, past the icon. */
+	.ppcert-setup-checklist__steps .ant-btn {
+		margin-left: 30px;
+	}
+
+	.ppcert-setup-checklist__text {
+		flex-basis: calc(100% - 30px);
 	}
 
 	/* The table scrolls inside its card on small screens. */

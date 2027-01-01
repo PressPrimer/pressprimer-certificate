@@ -26,6 +26,7 @@ import {
 	PictureOutlined,
 	SendOutlined,
 } from '@ant-design/icons';
+import LearnMore from '../../shared/components/LearnMore';
 import UpsellPrompt from '../../shared/components/UpsellPrompt';
 import RichTextEditor from '../../shared/components/RichTextEditor';
 import { toEditorHtml } from '../../shared/email-body';
@@ -337,7 +338,14 @@ const EmailTab = ( {
 					{ __(
 						'Sent to the recipient when a certificate is issued, with the certificate PDF attached and a verification link in the body.',
 						'pressprimer-certificate'
-					) }
+					) }{ ' ' }
+					<LearnMore
+						url={ settingsData.helpLinks?.emails }
+						about={ __(
+							'Issuance Email',
+							'pressprimer-certificate'
+						) }
+					/>
 				</Paragraph>
 
 				<div className="ppcert-settings-field">

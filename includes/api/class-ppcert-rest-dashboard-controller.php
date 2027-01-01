@@ -89,6 +89,16 @@ class PressPrimer_Certificate_REST_Dashboard_Controller {
 
 		register_rest_route(
 			'ppcert/v1',
+			'/dashboard/checklist/dismiss',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'dismiss_checklist' ],
+				'permission_callback' => [ 'PressPrimer_Certificate_Setup_Checklist', 'can_view' ],
+			]
+		);
+
+		register_rest_route(
+			'ppcert/v1',
 			'/dashboard/chart',
 			[
 				'methods'             => 'GET',
@@ -151,9 +161,24 @@ class PressPrimer_Certificate_REST_Dashboard_Controller {
 				],
 				'recent'        => $this->recent_certificates(),
 				'top_templates' => $this->top_templates(),
+				'checklist'     => PressPrimer_Certificate_Setup_Checklist::steps(),
 			],
 			200
 		);
+	}
+
+	/**
+	 * POST /dashboard/checklist/dismiss: hide the setup checklist for
+	 * the current user
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function dismiss_checklist() {
+		PressPrimer_Certificate_Setup_Checklist::dismiss();
+
+		return new WP_REST_Response( [ 'success' => true ], 200 );
 	}
 
 	/**

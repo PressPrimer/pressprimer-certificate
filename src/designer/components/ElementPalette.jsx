@@ -39,6 +39,7 @@ import {
 	generateElementId,
 	roundPt,
 } from '../schema/geometry';
+import LearnMore from '../../shared/components/LearnMore';
 import { loadMergeFields } from '../mergeFields';
 import MetaPickerModal from './MetaPickerModal';
 
@@ -281,6 +282,17 @@ export default function ElementPalette() {
 					</Tooltip>
 				) }
 			</div>
+			{ getBoot().help_links?.[ 'merge-fields' ] && (
+				<div className="ppcert-designer__merge-hint">
+					<LearnMore
+						url={ getBoot().help_links[ 'merge-fields' ] }
+						about={ __(
+							'Merge fields',
+							'pressprimer-certificate'
+						) }
+					/>
+				</div>
+			) }
 		</div>
 	);
 

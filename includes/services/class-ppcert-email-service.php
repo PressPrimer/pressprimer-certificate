@@ -1077,7 +1077,7 @@ class PressPrimer_Certificate_Email_Service {
 		$settings = self::settings();
 		$resolved = self::resolve_content( $template );
 
-		return self::send_test_message(
+		$sent = self::send_test_message(
 			[
 				'subject'  => null !== $resolved ? $resolved['subject'] : (string) $settings['email_issued_subject'],
 				'body'     => null !== $resolved ? $resolved['body'] : (string) $settings['email_issued_body'],
@@ -1085,6 +1085,12 @@ class PressPrimer_Certificate_Email_Service {
 				'template' => $template,
 			]
 		);
+
+		if ( true === $sent ) {
+			PressPrimer_Certificate_Setup_Checklist::record_test_email();
+		}
+
+		return $sent;
 	}
 
 	/**

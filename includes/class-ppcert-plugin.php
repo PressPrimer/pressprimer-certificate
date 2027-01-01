@@ -183,6 +183,11 @@ class PressPrimer_Certificate_Plugin {
 			$upgrade_page->init();
 		}
 
+		// Help links on the Plugins screen (2.2).
+		if ( class_exists( 'PressPrimer_Certificate_Help' ) ) {
+			PressPrimer_Certificate_Help::init();
+		}
+
 		// The review prompt (2.1, Feature 2.1-006).
 		if ( class_exists( 'PressPrimer_Certificate_Review_Notice' ) ) {
 			PressPrimer_Certificate_Review_Notice::init();

@@ -22,6 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'PPCERT_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
 
 // URL + version constants used by asset registration code paths.
+if ( ! defined( 'PPCERT_PLUGIN_BASENAME' ) ) {
+	define( 'PPCERT_PLUGIN_BASENAME', 'pressprimer-certificate/pressprimer-certificate.php' );
+}
+
 define( 'PPCERT_PLUGIN_URL', 'https://test.example/wp-content/plugins/pressprimer-certificate/' );
 
 if ( ! defined( 'PPCERT_VERSION' ) ) {

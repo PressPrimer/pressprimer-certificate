@@ -12,17 +12,19 @@ import {
 	UnorderedListOutlined,
 	SettingOutlined,
 	PlayCircleOutlined,
+	ReadOutlined,
 } from '@ant-design/icons';
 
 /**
  * Quick actions component.
  *
- * @param {Object} props      Component props.
- * @param {Object} props.urls URL mappings for actions.
- * @param {Object} props.caps Capability flags for the viewer.
+ * @param {Object} props         Component props.
+ * @param {Object} props.urls    URL mappings for actions.
+ * @param {Object} props.caps    Capability flags for the viewer.
+ * @param {string} props.helpUrl Knowledge Base address; empty hides its button.
  * @return {JSX.Element} Rendered component.
  */
-const QuickActions = ( { urls = {}, caps = {} } ) => {
+const QuickActions = ( { urls = {}, caps = {}, helpUrl = '' } ) => {
 	const actions = [
 		{
 			key: 'create_template',
@@ -90,6 +92,25 @@ const QuickActions = ( { urls = {}, caps = {} } ) => {
 							'Watch Onboarding Tour',
 							'pressprimer-certificate'
 						) }
+					</Button>
+				) }
+				{ helpUrl && (
+					<Button
+						type="default"
+						icon={ <ReadOutlined /> }
+						href={ helpUrl }
+						target="_blank"
+						rel="noopener noreferrer"
+						block
+						className="ppcert-quick-action-button"
+					>
+						{ __( 'Knowledge Base', 'pressprimer-certificate' ) }
+						<span className="screen-reader-text">
+							{ __(
+								'(opens in a new tab)',
+								'pressprimer-certificate'
+							) }
+						</span>
 					</Button>
 				) }
 			</div>

@@ -849,6 +849,13 @@ class PressPrimer_Certificate_Certificates_List_Table extends WP_List_Table {
 
 		if ( empty( $criteria ) ) {
 			esc_html_e( 'No certificates issued yet. Add an award trigger to a published template, or issue one manually.', 'pressprimer-certificate' );
+
+			$help = PressPrimer_Certificate_Help::url( 'issuing' );
+
+			if ( '' !== $help ) {
+				echo ' <a href="' . esc_url( $help ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Learn more', 'pressprimer-certificate' ) . '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'pressprimer-certificate' ) . '</span></a>';
+			}
+
 			return;
 		}
 

@@ -166,6 +166,8 @@ class PressPrimer_Certificate_Admin_Dashboard {
 				'issue_certificates' => current_user_can( PressPrimer_Certificate_Capabilities::CAP_ISSUE_CERTIFICATES ),
 				'manage_settings'    => current_user_can( PressPrimer_Certificate_Capabilities::CAP_MANAGE_SETTINGS ),
 			],
+			// Help articles; none under white-label (2.2).
+			'helpLinks'     => PressPrimer_Certificate_Help::links(),
 			// The email-course card: admins only, dismissed and
 			// answered states resolve server-side.
 			'emailOptin'    => [

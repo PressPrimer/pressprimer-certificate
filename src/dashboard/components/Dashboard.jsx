@@ -17,6 +17,7 @@ import QuickActions from './QuickActions';
 import RecentCertificates from './RecentCertificates';
 import TopTemplates from './TopTemplates';
 import EmailCourseCard from './EmailCourseCard';
+import SetupChecklist from './SetupChecklist';
 
 /**
  * Dashboard component.
@@ -29,6 +30,7 @@ const Dashboard = ( { bootData = {} } ) => {
 	const [ stats, setStats ] = useState( null );
 	const [ recent, setRecent ] = useState( [] );
 	const [ topTemplates, setTopTemplates ] = useState( [] );
+	const [ checklist, setChecklist ] = useState( [] );
 	const [ loading, setLoading ] = useState( true );
 	const [ error, setError ] = useState( null );
 
@@ -39,6 +41,7 @@ const Dashboard = ( { bootData = {} } ) => {
 					setStats( response.stats || null );
 					setRecent( response.recent || [] );
 					setTopTemplates( response.top_templates || [] );
+					setChecklist( response.checklist || [] );
 				}
 				setError( null );
 			} )
@@ -91,11 +94,17 @@ const Dashboard = ( { bootData = {} } ) => {
 
 			<Spin spinning={ loading }>
 				<div className="ppcert-dashboard-content">
+					<SetupChecklist
+						steps={ checklist }
+						helpLinks={ bootData.helpLinks || {} }
+					/>
+
 					<div className="ppcert-dashboard-top-row">
 						<StatsCards stats={ stats } loading={ loading } />
 						<QuickActions
 							urls={ bootData.urls || {} }
 							caps={ bootData.caps || {} }
+							helpUrl={ ( bootData.helpLinks || {} ).home || '' }
 						/>
 					</div>
 

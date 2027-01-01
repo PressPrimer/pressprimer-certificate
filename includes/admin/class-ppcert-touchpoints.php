@@ -90,7 +90,7 @@ class PressPrimer_Certificate_Touchpoints {
 		$defaults = [
 			// Settings > Email, at the slot where Educator's reminder
 			// email section mounts.
-			'expiry-reminder-email'    => [
+			'expiry-reminder-email' => [
 				'surface'  => self::SURFACE_SETTINGS,
 				'location' => 'email-tab',
 				'tier'     => 'educator',
@@ -98,7 +98,7 @@ class PressPrimer_Certificate_Touchpoints {
 			],
 			// Designer canvas, at the slot where Educator's page rail
 			// mounts.
-			'multi-page'               => [
+			'multi-page'            => [
 				'surface'  => self::SURFACE_DESIGNER,
 				'location' => 'canvas-rail',
 				'tier'     => 'educator',
@@ -106,7 +106,7 @@ class PressPrimer_Certificate_Touchpoints {
 			],
 			// Designer Design tab with nothing selected (2.2), at the
 			// slot where Educator's Brand section mounts.
-			'brand-kit'                => [
+			'brand-kit'             => [
 				'surface'  => self::SURFACE_DESIGNER,
 				'location' => 'page-panel',
 				'tier'     => 'educator',
@@ -114,7 +114,7 @@ class PressPrimer_Certificate_Touchpoints {
 			],
 			// Designer Page panel, under the Size menu (2.2), where
 			// Educator's custom size fields mount.
-			'custom-sizes'             => [
+			'custom-sizes'          => [
 				'surface'  => self::SURFACE_DESIGNER,
 				'location' => 'page-size',
 				'tier'     => 'educator',
@@ -122,7 +122,7 @@ class PressPrimer_Certificate_Touchpoints {
 			],
 			// Designer Award tab, Award email section (2.2), at the slot
 			// where Educator's award email menu mounts.
-			'email-templates'          => [
+			'email-templates'       => [
 				'surface'  => self::SURFACE_DESIGNER,
 				'location' => 'award-email',
 				'tier'     => 'educator',
@@ -130,7 +130,7 @@ class PressPrimer_Certificate_Touchpoints {
 			],
 			// Designer sidebar, as a locked tab where School's
 			// Organization tab appears.
-			'organization'             => [
+			'organization'          => [
 				'surface'  => self::SURFACE_DESIGNER,
 				'location' => 'sidebar-tab',
 				'tier'     => 'school',

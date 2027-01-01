@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { Form, Select, Spin, Typography, Alert } from 'antd';
+import LearnMore from '../../shared/components/LearnMore';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -97,7 +98,14 @@ const GeneralTab = ( { settings, updateSetting, settingsData } ) => {
 					{ __(
 						'The public page where visitors verify certificates. QR codes on rendered certificates and links in issuance emails point here.',
 						'pressprimer-certificate'
-					) }
+					) }{ ' ' }
+					<LearnMore
+						url={ settingsData.helpLinks?.verification }
+						about={ __(
+							'Verification',
+							'pressprimer-certificate'
+						) }
+					/>
 				</Paragraph>
 
 				{ ! pageExists && (

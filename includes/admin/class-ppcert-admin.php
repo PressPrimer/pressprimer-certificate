@@ -762,6 +762,7 @@ class PressPrimer_Certificate_Admin {
 				// The page-size registry in menu order, with labels
 				// (2.1.0; was a hand-copied A4/Letter table).
 				'page_presets'  => PressPrimer_Certificate_Page_Sizes::all(),
+				'help_links'    => PressPrimer_Certificate_Help::links(),
 				// Upsell touchpoints this user may see in the designer
 				// (2.0, Feature 2.0-005): resolved server-side, empty
 				// for non-admins and for active tiers.

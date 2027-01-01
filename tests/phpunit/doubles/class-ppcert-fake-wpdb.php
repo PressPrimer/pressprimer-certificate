@@ -438,6 +438,11 @@ class PPCert_Fake_WPDB {
 	public function get_col( $prepared ) {
 		$payload = json_decode( (string) $prepared, true );
 
+		// Setup checklist: pages with the My Certificates block (2.2).
+		if ( is_array( $payload ) && 0 === strpos( $payload['q'], "SELECT ID FROM %i WHERE post_status = 'publish'" ) ) {
+			return isset( $GLOBALS['ppcert_test_my_certificates_pages'] ) ? $GLOBALS['ppcert_test_my_certificates_pages'] : [];
+		}
+
 		// Bulk action service: the names of stored jobs (2.2).
 		if ( is_array( $payload ) && 'SELECT option_name FROM %i WHERE option_name LIKE %s' === $payload['q'] ) {
 			$prefix = stripslashes( rtrim( (string) $payload['args'][1], '%' ) );
