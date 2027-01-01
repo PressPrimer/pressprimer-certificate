@@ -79,6 +79,31 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 	const INDEX_OPTION = 'ppcert_bulk_jobs';
 
 	/**
+	 * Option row that lets one request at a time check and change the
+	 * site lock, the run marker, and the job index
+	 *
+	 * @since 2.2.0
+	 * @var string
+	 */
+	const GUARD_OPTION = 'ppcert_bulk_guard';
+
+	/**
+	 * Seconds after which a guard row belongs to a request that died
+	 *
+	 * @since 2.2.0
+	 * @var int
+	 */
+	const GUARD_TIMEOUT = 10;
+
+	/**
+	 * Seconds a request waits for the guard
+	 *
+	 * @since 2.2.0
+	 * @var int
+	 */
+	const GUARD_WAIT = 2;
+
+	/**
 	 * Default most certificates per job (filter ppcert_bulk_max_items)
 	 *
 	 * @since 2.1.0
@@ -293,12 +318,25 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 
 		$run_key = self::RUN_PREFIX . $job['id'];
 
-		if ( get_transient( $run_key ) ) {
+		$budget = self::time_budget();
+
+		if ( ! self::claim_run( $run_key, $budget + 60 ) ) {
 			return new WP_Error( 'ppcert_bulk_busy', __( 'This bulk action is already running in another window.', 'pressprimer-certificate' ), [ 'status' => 409 ] );
 		}
 
-		$budget = self::time_budget();
-		set_transient( $run_key, 1, $budget + 60 );
+		// Another window may have processed rows since the job was read:
+		// going on from the old position would process them again.
+		wp_cache_delete( self::JOB_PREFIX . $job['id'], 'options' );
+		$latest = self::get( $job['id'] );
+
+		if ( null === $latest || ! self::is_unfinished( $latest ) ) {
+			delete_transient( $run_key );
+			self::release_lock( $job['id'] );
+
+			return null === $latest ? self::owned_job( $job_id, $user_id ) : self::public_view( $latest );
+		}
+
+		$job = $latest;
 
 		$started = microtime( true );
 		$size    = self::chunk_size( $job['action'] );
@@ -521,15 +559,22 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 		$finished = gmdate( 'Y-m-d H:i:s', time() - ( self::RETENTION_DAYS * DAY_IN_SECONDS ) );
 		$stale    = gmdate( 'Y-m-d H:i:s', time() - ( self::STALE_DAYS * DAY_IN_SECONDS ) );
 
+		self::restore_lost_jobs();
+
 		foreach ( self::index() as $job_id => $entry ) {
 			$updated = (string) $entry['updated_at'];
-			$done    = in_array( $entry['status'], [ 'done', 'discarded' ], true );
 
-			if ( ( $done && $updated >= $finished ) || ( ! $done && $updated >= $stale ) ) {
+			if ( $updated >= $finished ) {
 				continue;
 			}
 
-			$job = self::get( (string) $job_id );
+			// The record knows best: before 2.2 the list could be behind.
+			$job  = self::get( (string) $job_id );
+			$done = in_array( null === $job ? $entry['status'] : $job['status'], [ 'done', 'discarded' ], true );
+
+			if ( ! $done && $updated >= $stale ) {
+				continue;
+			}
 
 			if ( ! $done && null !== $job ) {
 				$job['status'] = 'discarded';
@@ -812,14 +857,7 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 	private static function save( array $job ) {
 		update_option( self::JOB_PREFIX . $job['id'], $job, false );
 
-		$index               = self::index();
-		$index[ $job['id'] ] = [
-			'created_by' => (int) $job['created_by'],
-			'status'     => (string) $job['status'],
-			'updated_at' => (string) $job['updated_at'],
-		];
-
-		update_option( self::INDEX_OPTION, $index, false );
+		self::change_index( [ $job ] );
 	}
 
 	/**
@@ -833,9 +871,226 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 	private static function remove( $job_id ) {
 		delete_option( self::JOB_PREFIX . $job_id );
 
+		self::change_index( [], (string) $job_id );
+	}
+
+	/**
+	 * Write jobs to the index, or take one out
+	 *
+	 * On the index as it is stored now, one request at a time: two
+	 * requests used to overwrite each other's entry.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param array[] $jobs   Jobs to write.
+	 * @param string  $remove Optional. Job id to take out.
+	 * @return void
+	 */
+	private static function change_index( array $jobs, $remove = '' ) {
+		self::guarded(
+			static function () use ( $jobs, $remove ) {
+				wp_cache_delete( self::INDEX_OPTION, 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+
+				$index = self::index();
+
+				foreach ( $jobs as $job ) {
+					$index[ $job['id'] ] = [
+						'created_by' => (int) $job['created_by'],
+						'status'     => (string) $job['status'],
+						'updated_at' => (string) $job['updated_at'],
+					];
+				}
+
+				unset( $index[ $remove ] );
+				update_option( self::INDEX_OPTION, $index, false );
+			}
+		);
+	}
+
+	/**
+	 * Put job records missing from the index back on it
+	 *
+	 * Before 2.2 two bulk actions started at the same moment could lose
+	 * one entry, and a lost record was never removed. Nothing runs until
+	 * its creator chooses to continue it.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return void
+	 */
+	private static function restore_lost_jobs() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A daily read of option names; no API lists them.
+		$names = (array) $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT option_name FROM %i WHERE option_name LIKE %s',
+				$wpdb->options,
+				$wpdb->esc_like( self::JOB_PREFIX ) . '%'
+			)
+		);
+
 		$index = self::index();
-		unset( $index[ $job_id ] );
-		update_option( self::INDEX_OPTION, $index, false );
+		$lost  = [];
+
+		foreach ( $names as $name ) {
+			$job_id = substr( (string) $name, strlen( self::JOB_PREFIX ) );
+			$job    = isset( $index[ $job_id ] ) ? null : self::get( $job_id );
+
+			if ( null !== $job ) {
+				$lost[] = $job;
+			}
+		}
+
+		if ( ! empty( $lost ) ) {
+			self::change_index( $lost );
+		}
+	}
+
+	/**
+	 * Mark a job as running, unless another request is running it
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $run_key Run marker transient.
+	 * @param int    $ttl     Seconds the marker lasts.
+	 * @return bool Whether this request may run the job.
+	 */
+	private static function claim_run( $run_key, $ttl ) {
+		return self::guarded(
+			static function () use ( $run_key, $ttl ) {
+				self::refresh_transient( $run_key );
+
+				if ( get_transient( $run_key ) ) {
+					return false;
+				}
+
+				set_transient( $run_key, 1, $ttl );
+
+				return true;
+			}
+		);
+	}
+
+	/**
+	 * Run a check and its write while no other request does the same
+	 *
+	 * The migrator's lock pattern: INSERT IGNORE lets exactly one request
+	 * create the row, and a compare-and-swap UPDATE lets exactly one take
+	 * over a row whose request died. A request that can't get the guard
+	 * goes on without it, as every request did before 2.2.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param callable $callback Work to do. Short, and never nested.
+	 * @return mixed What the callback returns.
+	 */
+	private static function guarded( callable $callback ) {
+		$token   = time() . '|' . wp_generate_uuid4();
+		$give_up = microtime( true ) + self::GUARD_WAIT;
+		$held    = self::take_guard( $token );
+
+		while ( ! $held && microtime( true ) < $give_up ) {
+			usleep( 20000 );
+			$held = self::take_guard( $token );
+		}
+
+		try {
+			return $callback();
+		} finally {
+			if ( $held ) {
+				self::drop_guard( $token );
+			}
+		}
+	}
+
+	/**
+	 * Try once to take the guard
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $token This request's value: the time and a UUID.
+	 * @return bool Whether this request holds the guard.
+	 */
+	private static function take_guard( $token ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock must read and write the row itself, never a cached copy.
+		$created = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO %i ( option_name, option_value, autoload ) VALUES ( %s, %s, 'off' )",
+				$wpdb->options,
+				self::GUARD_OPTION,
+				$token
+			)
+		);
+
+		if ( $created ) {
+			return true;
+		}
+
+		$holder = $wpdb->get_var(
+			$wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, self::GUARD_OPTION )
+		);
+
+		if ( null === $holder || (int) $holder > time() - self::GUARD_TIMEOUT ) {
+			return false;
+		}
+
+		return 1 === (int) $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s',
+				$wpdb->options,
+				$token,
+				self::GUARD_OPTION,
+				$holder
+			)
+		);
+		// phpcs:enable
+	}
+
+	/**
+	 * Release the guard, only while it is still this request's
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $token This request's value.
+	 * @return void
+	 */
+	private static function drop_guard( $token ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See take_guard().
+		$wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE option_name = %s AND option_value = %s',
+				$wpdb->options,
+				self::GUARD_OPTION,
+				$token
+			)
+		);
+	}
+
+	/**
+	 * Make the next get_transient() read what other requests stored
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string $name Transient name.
+	 * @return void
+	 */
+	private static function refresh_transient( $name ) {
+		if ( wp_using_ext_object_cache() ) {
+			// The object cache is the only copy: read it again, not delete it.
+			wp_cache_get( $name, 'transient', true );
+
+			return;
+		}
+
+		wp_cache_delete( '_transient_' . $name, 'options' );
+		wp_cache_delete( '_transient_timeout_' . $name, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 	}
 
 	/**
@@ -873,9 +1128,31 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 	 * @return true|WP_Error
 	 */
 	private static function acquire_lock( $job_id, $user_id, $action ) {
-		$holder = self::lock_holder();
+		$holder = self::guarded(
+			static function () use ( $job_id, $user_id, $action ) {
+				self::refresh_transient( self::LOCK_KEY );
 
-		if ( null !== $holder && (string) $holder['job'] !== (string) $job_id ) {
+				$holder = self::lock_holder();
+
+				if ( null !== $holder && (string) $holder['job'] !== (string) $job_id ) {
+					return $holder;
+				}
+
+				set_transient(
+					self::LOCK_KEY,
+					[
+						'job'    => (string) $job_id,
+						'user'   => absint( $user_id ),
+						'action' => (string) $action,
+					],
+					self::LOCK_TTL
+				);
+
+				return null;
+			}
+		);
+
+		if ( null !== $holder ) {
 			$message = __( 'Another bulk action is running. Try again when it finishes.', 'pressprimer-certificate' );
 			$starter = get_userdata( (int) $holder['user'] );
 
@@ -890,16 +1167,6 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 			return new WP_Error( 'ppcert_bulk_locked', $message, [ 'status' => 409 ] );
 		}
 
-		set_transient(
-			self::LOCK_KEY,
-			[
-				'job'    => (string) $job_id,
-				'user'   => absint( $user_id ),
-				'action' => (string) $action,
-			],
-			self::LOCK_TTL
-		);
-
 		return true;
 	}
 
@@ -912,11 +1179,17 @@ class PressPrimer_Certificate_Bulk_Action_Service {
 	 * @return void
 	 */
 	private static function release_lock( $job_id ) {
-		$holder = self::lock_holder();
+		self::guarded(
+			static function () use ( $job_id ) {
+				self::refresh_transient( self::LOCK_KEY );
 
-		if ( null !== $holder && (string) $holder['job'] === (string) $job_id ) {
-			delete_transient( self::LOCK_KEY );
-		}
+				$holder = self::lock_holder();
+
+				if ( null !== $holder && (string) $holder['job'] === (string) $job_id ) {
+					delete_transient( self::LOCK_KEY );
+				}
+			}
+		);
 	}
 
 	/**

@@ -2250,6 +2250,17 @@ if ( ! function_exists( 'wp_cache_delete' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_using_ext_object_cache' ) ) {
+	/**
+	 * WordPress wp_using_ext_object_cache() test double: no object cache.
+	 *
+	 * @return bool
+	 */
+	function wp_using_ext_object_cache() {
+		return false;
+	}
+}
+
 if ( ! function_exists( 'add_option' ) ) {
 	/**
 	 * Stub: add an option unless it exists.

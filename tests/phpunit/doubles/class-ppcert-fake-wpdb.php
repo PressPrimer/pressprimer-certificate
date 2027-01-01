@@ -436,6 +436,22 @@ class PPCert_Fake_WPDB {
 	 * @throws RuntimeException On an unsupported query shape.
 	 */
 	public function get_col( $prepared ) {
+		$payload = json_decode( (string) $prepared, true );
+
+		// Bulk action service: the names of stored jobs (2.2).
+		if ( is_array( $payload ) && 'SELECT option_name FROM %i WHERE option_name LIKE %s' === $payload['q'] ) {
+			$prefix = stripslashes( rtrim( (string) $payload['args'][1], '%' ) );
+
+			return array_values(
+				array_filter(
+					array_map( 'strval', array_keys( (array) $GLOBALS['ppcert_test_options'] ) ),
+					static function ( $name ) use ( $prefix ) {
+						return 0 === strpos( $name, $prefix );
+					}
+				)
+			);
+		}
+
 		return array_map(
 			static function ( $row ) {
 				$values = array_values( (array) $row );

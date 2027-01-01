@@ -706,6 +706,99 @@ class Test_Bulk_Actions extends TestCase {
 	}
 
 	/**
+	 * A row whose request died is taken over, the guard is always
+	 * released, and work goes on when another request keeps it (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_guard_is_released_and_taken_over() {
+		$guard = PressPrimer_Certificate_Bulk_Action_Service::GUARD_OPTION;
+		$ids   = $this->issue( 1 );
+
+		update_option( $guard, ( time() - 60 ) . '|dead' );
+		$this->run_job( 'revoke', $ids );
+		$this->assertArrayNotHasKey( $guard, $GLOBALS['ppcert_test_options'], 'Taken over, then released' );
+
+		$held = time() . '|other';
+		update_option( $guard, $held );
+		PressPrimer_Certificate_Bulk_Action_Service::prune();
+		$job = PressPrimer_Certificate_Bulk_Action_Service::create( 1, 'reinstate', $ids );
+		$this->assertIsArray( $job, 'Not blocked by a guard it cannot get' );
+		$this->assertSame( $held, get_option( $guard ), "Another request's guard is left alone" );
+	}
+
+	/**
+	 * Rows another window processed after this request read the job are
+	 * not processed again (2.2).
+	 *
+	 * @return void
+	 */
+	public function test_run_continues_from_the_stored_position() {
+		$ids = $this->issue( 2 );
+		$job = PressPrimer_Certificate_Bulk_Action_Service::create( 1, 'resend', $ids );
+		$key = PressPrimer_Certificate_Bulk_Action_Service::JOB_PREFIX . $job['id'];
+
+		$GLOBALS['ppcert_test_mail'] = [];
+
+		// Another window finishes the first row between this request's
+		// read of the job and its claim.
+		$GLOBALS['ppcert_test_before_lock_insert'] = static function () use ( $key ) {
+			$GLOBALS['ppcert_test_options'][ $key ]['cursor']         = 1;
+			$GLOBALS['ppcert_test_options'][ $key ]['counts']['done'] = 1;
+			unset( $GLOBALS['ppcert_test_before_lock_insert'] );
+		};
+
+		$after = PressPrimer_Certificate_Bulk_Action_Service::run( $job['id'], 1 );
+		unset( $GLOBALS['ppcert_test_before_lock_insert'] );
+
+		$this->assertSame( 'done', $after['status'] );
+		$this->assertSame( 2, $after['counts']['done'] );
+		$this->assertCount( 1, $GLOBALS['ppcert_test_mail'], 'Only the remaining row is emailed' );
+	}
+
+	/**
+	 * Records lost from the list before 2.2 come back, or go when old;
+	 * a finished record listed as running goes without being announced
+	 * as cancelled.
+	 *
+	 * @return void
+	 */
+	public function test_prune_finds_lost_records() {
+		$ids    = $this->issue( 1 );
+		$old    = $this->run_job( 'revoke', $ids );
+		$behind = $this->run_job( 'reinstate', $ids );
+		$open   = PressPrimer_Certificate_Bulk_Action_Service::create( 1, 'revoke', $ids );
+		$prefix = PressPrimer_Certificate_Bulk_Action_Service::JOB_PREFIX;
+		$list   = PressPrimer_Certificate_Bulk_Action_Service::INDEX_OPTION;
+		$past   = gmdate( 'Y-m-d H:i:s', time() - ( 40 * DAY_IN_SECONDS ) );
+
+		$GLOBALS['ppcert_test_options'][ $prefix . $old['id'] ]['updated_at']    = $past;
+		$GLOBALS['ppcert_test_options'][ $prefix . $behind['id'] ]['updated_at'] = $past;
+		$GLOBALS['ppcert_test_options'][ $list ]                                 = [
+			$behind['id'] => [
+				'created_by' => 1,
+				'status'     => 'running',
+				'updated_at' => $past,
+			],
+		];
+
+		$cancelled = 0;
+		add_action(
+			'ppcert_certificates_bulk_cancelled',
+			static function () use ( &$cancelled ) {
+				++$cancelled;
+			}
+		);
+
+		$this->assertSame( [], PressPrimer_Certificate_Bulk_Action_Service::unfinished_for( 1 ) );
+		$this->assertSame( 2, PressPrimer_Certificate_Bulk_Action_Service::prune() );
+		$this->assertSame( 0, $cancelled );
+		$this->assertSame( [ $open['id'] ], array_keys( get_option( $list ) ) );
+		$this->assertSame( $open['id'], PressPrimer_Certificate_Bulk_Action_Service::unfinished_for( 1 )[0]['id'] );
+		$this->assertSame( 'issued', PressPrimer_Certificate_Certificate::get( $ids[0] )->status, 'Listing a job runs nothing' );
+	}
+
+	/**
 	 * The REST routes: registration, the create permission, validation,
 	 * and a full run through the controller.
 	 *
