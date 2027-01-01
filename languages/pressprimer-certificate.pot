@@ -1,15 +1,15 @@
-# Copyright (C) 2026 PressPrimer
+# Copyright (C) 2027 PressPrimer
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PressPrimer Certificate 2.1.2\n"
+"Project-Id-Version: PressPrimer Certificate 2.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pressprimer-certificate\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T15:07:11+00:00\n"
+"POT-Creation-Date: 2027-01-01T15:41:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressprimer-certificate\n"
@@ -18,9 +18,9 @@ msgstr ""
 #: pressprimer-certificate.php
 #: includes/admin/class-ppcert-admin-dashboard.php:138
 #: includes/admin/class-ppcert-admin.php:291
-#: includes/admin/class-ppcert-admin.php:356
+#: includes/admin/class-ppcert-admin.php:350
+#: includes/admin/class-ppcert-admin.php:370
 #: includes/admin/class-ppcert-onboarding.php:346
-#: includes/admin/class-ppcert-review-notice.php:126
 #: includes/utilities/class-ppcert-privacy.php:76
 #: src/onboarding/components/Tooltip.jsx:176
 msgid "PressPrimer Certificate"
@@ -95,7 +95,8 @@ msgid "Certificates"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-certificates.php:310
-#: src/issue/index.js:166
+#: src/dashboard/components/SetupChecklist.jsx:48
+#: src/issue/index.js:173
 msgid "Issue Certificate"
 msgstr ""
 
@@ -132,7 +133,7 @@ msgid "Certificate email sent to the recipient."
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-certificates.php:360
-#: includes/services/class-ppcert-bulk-action-service.php:603
+#: includes/services/class-ppcert-bulk-action-service.php:685
 msgid "This certificate is revoked, so it can't be resent."
 msgstr ""
 
@@ -191,12 +192,13 @@ msgstr ""
 
 #: includes/admin/class-ppcert-admin-certificates.php:614
 #: includes/api/class-ppcert-rest-certificates-controller.php:249
-#: includes/api/class-ppcert-rest-certificates-controller.php:459
+#: includes/api/class-ppcert-rest-certificates-controller.php:470
 #: includes/models/class-ppcert-certificate.php:517
 #: includes/models/class-ppcert-certificate.php:597
 #: includes/models/class-ppcert-certificate.php:659
 #: includes/models/class-ppcert-certificate.php:923
-#: includes/services/class-ppcert-pdf-renderer.php:302
+#: includes/services/class-ppcert-pdf-renderer.php:310
+#: includes/services/class-ppcert-pdf-renderer.php:422
 msgid "Certificate not found."
 msgstr ""
 
@@ -208,22 +210,25 @@ msgstr ""
 
 #: includes/admin/class-ppcert-admin-settings.php:55
 #: includes/admin/class-ppcert-admin-settings.php:56
+#: blocks/my-certificates/index.js:50
 msgid "Settings"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-settings.php:166
-#: src/settings/components/SettingsPage.jsx:65
+#: src/settings/components/SettingsPage.jsx:74
 msgid "General"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-settings.php:170
-#: src/settings/components/SettingsPage.jsx:72
+#: src/settings/components/SettingsPage.jsx:81
 msgid "Appearance"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-settings.php:174
-#: includes/services/class-ppcert-merge-field-registry.php:572
-#: src/settings/components/SettingsPage.jsx:79
+#: includes/services/class-ppcert-merge-field-registry.php:724
+#: includes/utilities/class-ppcert-addon-records.php:577
+#: includes/utilities/class-ppcert-addon-records.php:646
+#: src/settings/components/SettingsPage.jsx:88
 msgid "Email"
 msgstr ""
 
@@ -231,23 +236,25 @@ msgstr ""
 #: includes/admin/class-ppcert-admin-user-profile.php:160
 #: includes/admin/class-ppcert-certificates-list-table.php:79
 #: includes/admin/class-ppcert-templates-list-table.php:96
+#: includes/utilities/class-ppcert-addon-records.php:579
+#: includes/utilities/class-ppcert-addon-records.php:648
 #: includes/utilities/class-ppcert-privacy.php:230
 #: src/dashboard/components/RecentCertificates.jsx:132
-#: src/settings/components/SettingsPage.jsx:86
+#: src/settings/components/SettingsPage.jsx:95
 #: src/settings/components/StatusTab.jsx:706
 msgid "Status"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-settings.php:182
-#: src/settings/components/SettingsPage.jsx:93
+#: src/settings/components/SettingsPage.jsx:102
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin/class-ppcert-admin-settings.php:497
+#: includes/admin/class-ppcert-admin-settings.php:498
 msgid "You are not allowed to repair tables."
 msgstr ""
 
-#: includes/admin/class-ppcert-admin-settings.php:507
+#: includes/admin/class-ppcert-admin-settings.php:508
 msgid "Database tables repaired."
 msgstr ""
 
@@ -257,9 +264,10 @@ msgstr ""
 #: includes/admin/class-ppcert-certificates-list-table.php:393
 #: includes/admin/class-ppcert-certificates-list-table.php:753
 #: includes/admin/class-ppcert-certificates-list-table.php:820
-#: includes/frontend/class-ppcert-verification-page.php:102
-#: includes/frontend/class-ppcert-verification-page.php:289
-#: includes/frontend/class-ppcert-view-page.php:364
+#: includes/frontend/class-ppcert-verification-page.php:118
+#: includes/frontend/class-ppcert-verification-page.php:305
+#: includes/frontend/class-ppcert-view-page.php:366
+#: includes/utilities/class-ppcert-addon-records.php:613
 #: includes/utilities/class-ppcert-privacy.php:234
 #: src/dashboard/components/RecentCertificates.jsx:62
 msgid "Issued"
@@ -270,7 +278,7 @@ msgstr ""
 #: includes/admin/class-ppcert-certificates-list-table.php:394
 #: includes/admin/class-ppcert-certificates-list-table.php:754
 #: includes/admin/class-ppcert-certificates-list-table.php:821
-#: includes/frontend/class-ppcert-my-certificates.php:269
+#: includes/frontend/class-ppcert-my-certificates.php:384
 #: src/dashboard/components/RecentCertificates.jsx:70
 msgid "Revoked"
 msgstr ""
@@ -280,18 +288,18 @@ msgstr ""
 #: includes/admin/class-ppcert-certificates-list-table.php:395
 #: includes/admin/class-ppcert-certificates-list-table.php:755
 #: includes/admin/class-ppcert-certificates-list-table.php:822
-#: includes/frontend/class-ppcert-my-certificates.php:186
-#: includes/frontend/class-ppcert-my-certificates.php:268
-#: includes/frontend/class-ppcert-my-certificates.php:296
-#: includes/frontend/class-ppcert-verification-page.php:104
-#: includes/frontend/class-ppcert-verification-page.php:282
-#: includes/frontend/class-ppcert-view-page.php:357
+#: includes/frontend/class-ppcert-my-certificates.php:282
+#: includes/frontend/class-ppcert-my-certificates.php:383
+#: includes/frontend/class-ppcert-my-certificates.php:411
+#: includes/frontend/class-ppcert-verification-page.php:120
+#: includes/frontend/class-ppcert-verification-page.php:298
+#: includes/frontend/class-ppcert-view-page.php:359
 #: src/dashboard/components/RecentCertificates.jsx:66
 msgid "Expired"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:155
-#: includes/frontend/class-ppcert-verification-page.php:408
+#: includes/frontend/class-ppcert-verification-page.php:424
 #: includes/utilities/class-ppcert-privacy.php:173
 #: includes/utilities/class-ppcert-privacy.php:190
 msgid "PressPrimer Certificates"
@@ -299,41 +307,48 @@ msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:158
 #: includes/admin/class-ppcert-certificates-list-table.php:75
-#: includes/frontend/class-ppcert-verification-page.php:144
-#: includes/frontend/class-ppcert-view-page.php:363
-#: includes/services/class-ppcert-merge-field-registry.php:586
+#: includes/frontend/class-ppcert-verification-page.php:160
+#: includes/frontend/class-ppcert-view-page.php:365
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:80
+#: includes/services/class-ppcert-merge-field-registry.php:738
 #: includes/utilities/class-ppcert-privacy.php:218
 #: src/dashboard/components/RecentCertificates.jsx:112
 msgid "Credential ID"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:159
-#: includes/frontend/class-ppcert-verification-page.php:100
-#: includes/frontend/class-ppcert-verification-page.php:287
-#: includes/frontend/class-ppcert-view-page.php:216
-#: includes/frontend/class-ppcert-view-page.php:362
+#: includes/frontend/class-ppcert-verification-page.php:116
+#: includes/frontend/class-ppcert-verification-page.php:303
+#: includes/frontend/class-ppcert-view-page.php:218
+#: includes/frontend/class-ppcert-view-page.php:364
 #: includes/services/class-ppcert-merge-field-registry.php:168
-#: includes/services/class-ppcert-pdf-renderer.php:451
+#: includes/services/class-ppcert-pdf-renderer.php:734
+#: includes/utilities/class-ppcert-addon-records.php:575
+#: includes/utilities/class-ppcert-addon-records.php:611
+#: includes/utilities/class-ppcert-addon-records.php:645
 #: includes/utilities/class-ppcert-privacy.php:222
 #: src/dashboard/components/RecentCertificates.jsx:104
-#: src/designer/components/TriggerPanel.jsx:289
+#: src/designer/components/TriggerPanel.jsx:290
 msgid "Certificate"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:161
-#: includes/frontend/class-ppcert-my-certificates.php:289
+#: includes/frontend/class-ppcert-my-certificates.php:404
+#: includes/utilities/class-ppcert-addon-records.php:580
 #: src/dashboard/components/RecentCertificates.jsx:144
 msgid "Earned"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:162
 #: includes/admin/class-ppcert-certificates-list-table.php:81
-#: includes/frontend/class-ppcert-my-certificates.php:297
-#: includes/frontend/class-ppcert-verification-page.php:103
-#: includes/frontend/class-ppcert-verification-page.php:283
-#: includes/frontend/class-ppcert-view-page.php:358
+#: includes/frontend/class-ppcert-my-certificates.php:412
+#: includes/frontend/class-ppcert-verification-page.php:119
+#: includes/frontend/class-ppcert-verification-page.php:299
+#: includes/frontend/class-ppcert-view-page.php:360
+#: includes/utilities/class-ppcert-addon-records.php:581
+#: includes/utilities/class-ppcert-addon-records.php:614
 #: includes/utilities/class-ppcert-privacy.php:241
-#: src/designer/components/TriggerPanel.jsx:412
+#: src/designer/components/TriggerPanel.jsx:413
 msgid "Expires"
 msgstr ""
 
@@ -342,32 +357,35 @@ msgid "Links"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:172
-#: includes/frontend/class-ppcert-my-certificates.php:317
-#: includes/frontend/class-ppcert-verification-page.php:149
+#: includes/frontend/class-ppcert-my-certificates.php:432
+#: includes/frontend/class-ppcert-verification-page.php:165
 #: blocks/verify/index.js:84
 msgid "Verify"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:173
 #: includes/admin/class-ppcert-certificates-list-table.php:552
-#: includes/frontend/class-ppcert-view-page.php:573
-#: includes/frontend/class-ppcert-view-page.php:611
+#: includes/admin/class-ppcert-certificates-list-table.php:856
+#: includes/frontend/class-ppcert-view-page.php:575
+#: includes/frontend/class-ppcert-view-page.php:613
+#: src/dashboard/components/QuickActions.jsx:109
+#: src/shared/components/LearnMore.jsx:36
 msgid "(opens in a new tab)"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:185
 #: includes/admin/class-ppcert-certificates-list-table.php:553
 #: includes/api/class-ppcert-rest-verification-controller.php:261
-#: includes/frontend/class-ppcert-my-certificates.php:309
-#: includes/frontend/class-ppcert-view-page.php:384
+#: includes/frontend/class-ppcert-my-certificates.php:424
+#: includes/frontend/class-ppcert-view-page.php:386
 msgid "Download PDF"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:190
 #: includes/admin/class-ppcert-certificates-list-table.php:711
-#: includes/api/class-ppcert-rest-certificates-controller.php:633
-#: includes/api/class-ppcert-rest-certificates-controller.php:637
-#: includes/frontend/class-ppcert-my-certificates.php:263
+#: includes/api/class-ppcert-rest-certificates-controller.php:644
+#: includes/api/class-ppcert-rest-certificates-controller.php:648
+#: includes/frontend/class-ppcert-my-certificates.php:378
 #: src/dashboard/components/RecentCertificates.jsx:109
 #: src/dashboard/components/TopTemplates.jsx:74
 msgid "(deleted template)"
@@ -379,12 +397,12 @@ msgid "Never expires"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:215
-#: includes/frontend/class-ppcert-my-certificates.php:373
+#: includes/frontend/class-ppcert-my-certificates.php:488
 msgid "&laquo; Previous"
 msgstr ""
 
 #: includes/admin/class-ppcert-admin-user-profile.php:216
-#: includes/frontend/class-ppcert-my-certificates.php:374
+#: includes/frontend/class-ppcert-my-certificates.php:489
 msgid "Next &raquo;"
 msgstr ""
 
@@ -404,70 +422,71 @@ msgstr ""
 msgid "You are not allowed to trash this template."
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:397
-#: includes/admin/class-ppcert-admin.php:398
+#: includes/admin/class-ppcert-admin.php:411
+#: includes/admin/class-ppcert-admin.php:412
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:406
-#: includes/admin/class-ppcert-admin.php:488
+#: includes/admin/class-ppcert-admin.php:420
+#: includes/admin/class-ppcert-admin.php:558
 msgid "Certificate Templates"
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:407
-#: src/designer/components/DesignerApp.jsx:706
+#: includes/admin/class-ppcert-admin.php:421
+#: src/designer/components/DesignerApp.jsx:836
 #: src/settings/components/StatusTab.jsx:523
 msgid "Templates"
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:471
+#: includes/admin/class-ppcert-admin.php:541
 msgid "Template moved to the trash."
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:472
+#: includes/admin/class-ppcert-admin.php:542
 msgid "The template could not be trashed."
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:483
+#: includes/admin/class-ppcert-admin.php:553
 msgid "Template duplicated. The copy is a draft with no trigger - open it to attach one."
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:484
+#: includes/admin/class-ppcert-admin.php:554
 msgid "The template could not be duplicated."
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:489
+#: includes/admin/class-ppcert-admin.php:559
 msgid "Add New"
 msgstr ""
 
-#: includes/admin/class-ppcert-admin.php:494
+#: includes/admin/class-ppcert-admin.php:575
 msgid "Search templates"
 msgstr ""
 
 #: includes/admin/class-ppcert-certificates-list-table.php:76
-#: includes/frontend/class-ppcert-verification-page.php:99
-#: includes/frontend/class-ppcert-verification-page.php:286
-#: includes/frontend/class-ppcert-view-page.php:361
+#: includes/frontend/class-ppcert-verification-page.php:115
+#: includes/frontend/class-ppcert-verification-page.php:302
+#: includes/frontend/class-ppcert-view-page.php:363
 #: includes/services/class-ppcert-merge-field-registry.php:167
 #: src/dashboard/components/RecentCertificates.jsx:91
-#: src/issue/index.js:208
+#: src/issue/index.js:215
 msgid "Recipient"
 msgstr ""
 
 #: includes/admin/class-ppcert-certificates-list-table.php:77
 #: blocks/certificate-link/index.js:202
-#: src/issue/index.js:184
+#: src/issue/index.js:191
 msgid "Template"
 msgstr ""
 
 #: includes/admin/class-ppcert-certificates-list-table.php:78
-#: includes/integrations/abstract-ppcert-lms-adapter.php:219
+#: includes/integrations/abstract-ppcert-lms-adapter.php:224
 #: includes/services/class-ppcert-merge-field-registry.php:170
+#: includes/utilities/class-ppcert-addon-records.php:578
 #: includes/utilities/class-ppcert-privacy.php:226
 #: blocks/certificate-link/index.js:147
-#: src/designer/components/ElementPalette.jsx:251
-#: src/designer/components/TriggerPanel.jsx:892
-#: src/designer/components/TriggerPanel.jsx:1264
+#: src/designer/components/ElementPalette.jsx:235
+#: src/designer/components/TriggerPanel.jsx:893
+#: src/designer/components/TriggerPanel.jsx:1280
 msgid "Source"
 msgstr ""
 
@@ -491,7 +510,7 @@ msgstr ""
 
 #: includes/admin/class-ppcert-certificates-list-table.php:103
 #: includes/admin/class-ppcert-certificates-list-table.php:660
-#: src/designer/components/Canvas.jsx:467
+#: src/designer/components/Canvas.jsx:485
 msgid "Delete"
 msgstr ""
 
@@ -641,8 +660,8 @@ msgstr ""
 #: assets/js/ppcert-admin.js:505
 #: assets/js/ppcert-admin.js:564
 #: assets/js/ppcert-admin.js:649
-#: src/designer/components/DesignerApp.jsx:303
-#: src/issue/index.js:126
+#: src/designer/components/DesignerApp.jsx:414
+#: src/issue/index.js:133
 msgid "Cancel"
 msgstr ""
 
@@ -673,7 +692,7 @@ msgid "%s (no account)"
 msgstr ""
 
 #: includes/admin/class-ppcert-certificates-list-table.php:707
-#: includes/api/class-ppcert-rest-certificates-controller.php:621
+#: includes/api/class-ppcert-rest-certificates-controller.php:632
 msgid "(deleted user)"
 msgstr ""
 
@@ -723,11 +742,24 @@ msgstr ""
 msgid "No certificates issued yet. Add an award trigger to a published template, or issue one manually."
 msgstr ""
 
+#: includes/admin/class-ppcert-certificates-list-table.php:856
+#: src/shared/components/LearnMore.jsx:33
+msgid "Learn more"
+msgstr ""
+
 #. translators: %s: comma-separated list of the active filters
-#: includes/admin/class-ppcert-certificates-list-table.php:857
+#: includes/admin/class-ppcert-certificates-list-table.php:864
 #, php-format
 msgid "No certificates match the current filters: %s. Clear or adjust the filters above."
 msgstr ""
+
+#. translators: %s: number of certificates issued.
+#: includes/admin/class-ppcert-email-milestone.php:167
+#, php-format
+msgid "🎉 Your site has issued %s certificate!"
+msgid_plural "🎉 Your site has issued %s certificates!"
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/admin/class-ppcert-onboarding.php:473
 #: includes/admin/class-ppcert-onboarding.php:527
@@ -739,6 +771,7 @@ msgid "Invalid action type."
 msgstr ""
 
 #: includes/admin/class-ppcert-review-notice.php:244
+#: src/onboarding/components/MilestoneNotice.jsx:48
 msgid "Dismiss this notice"
 msgstr ""
 
@@ -779,12 +812,12 @@ msgid "Title"
 msgstr ""
 
 #: includes/admin/class-ppcert-templates-list-table.php:97
-#: src/designer/components/TriggerPanel.jsx:798
+#: src/designer/components/TriggerPanel.jsx:799
 msgid "Trigger"
 msgstr ""
 
 #: includes/admin/class-ppcert-templates-list-table.php:98
-#: src/designer/components/properties/PageSection.jsx:158
+#: src/designer/components/properties/PageSection.jsx:160
 msgid "Page"
 msgstr ""
 
@@ -815,11 +848,13 @@ msgid "(untitled)"
 msgstr ""
 
 #: includes/admin/class-ppcert-templates-list-table.php:300
-#: src/designer/components/TriggerPanel.jsx:1399
+#: src/designer/components/TriggerPanel.jsx:1415
 msgid "Edit"
 msgstr ""
 
 #: includes/admin/class-ppcert-templates-list-table.php:301
+#: src/designer/components/Canvas.jsx:473
+#: src/designer/components/Canvas.jsx:477
 msgid "Duplicate"
 msgstr ""
 
@@ -845,28 +880,36 @@ msgstr ""
 msgid "No certificate templates found. Click \"Add New\" to start from a template, or adjust the filters above."
 msgstr ""
 
-#: includes/admin/class-ppcert-touchpoints.php:96
+#: includes/admin/class-ppcert-touchpoints.php:97
 msgid "Remind recipients before their certificate expires, with an editable reminder email and a test send."
 msgstr ""
 
-#: includes/admin/class-ppcert-touchpoints.php:104
+#: includes/admin/class-ppcert-touchpoints.php:105
 msgid "Design certificates with more than one page, each rendered in the PDF."
 msgstr ""
 
-#: includes/admin/class-ppcert-touchpoints.php:112
-msgid "Remind recipients before certificates from this template expire, on a schedule you set here."
-msgstr ""
-
-#: includes/admin/class-ppcert-touchpoints.php:120
-msgid "Organization"
+#: includes/admin/class-ppcert-touchpoints.php:113
+msgid "Keep each brand's colors, fonts, and logos at hand, and recolor a design in one step."
 msgstr ""
 
 #: includes/admin/class-ppcert-touchpoints.php:121
-msgid "Assign this template to an issuing organization, publish its program page, and copy award emails to staff."
+msgid "Design at any size from 1 to 24 inches, and include a wallet card with every certificate."
+msgstr ""
+
+#: includes/admin/class-ppcert-touchpoints.php:129
+msgid "Write as many award emails as you need, and choose the one this template sends."
+msgstr ""
+
+#: includes/admin/class-ppcert-touchpoints.php:137
+msgid "Organization"
+msgstr ""
+
+#: includes/admin/class-ppcert-touchpoints.php:138
+msgid "Assign this template to an issuing organization, give its certificates their own ID format, publish its program page, and copy award emails to staff."
 msgstr ""
 
 #. translators: %s: premium tier name (Educator, School, or Enterprise).
-#: includes/admin/class-ppcert-touchpoints.php:190
+#: includes/admin/class-ppcert-touchpoints.php:210
 #, php-format
 msgid "Upgrade to %s"
 msgstr ""
@@ -881,235 +924,328 @@ msgid "For individual instructors and course creators"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:106
-msgid "Design without limits and award at scale — custom fonts, multi-page certificates, bulk awarding, and automatic expiry reminders."
+msgid "Design without limits and award at scale: custom fonts, a brand kit, wallet cards, bulk awarding, one-off certificates, and automatic expiry reminders."
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:108
-#: includes/admin/class-ppcert-upgrade-page.php:504
+#: includes/admin/class-ppcert-upgrade-page.php:513
 msgid "Custom font uploads"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:109
-#: includes/admin/class-ppcert-upgrade-page.php:512
-msgid "Multi-page certificates"
+msgid "Brand kit with your colors, fonts, and logos"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:110
-#: includes/admin/class-ppcert-upgrade-page.php:546
-msgid "Bulk awarding from user lists or CSV"
+msgid "Multi-page certificates, custom sizes, and wallet cards"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:111
-#: includes/admin/class-ppcert-upgrade-page.php:596
-msgid "LinkedIn and social sharing"
+msgid "Template import and export"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:112
-#: includes/admin/class-ppcert-upgrade-page.php:562
-msgid "Expiry reminder emails"
+#: includes/admin/class-ppcert-upgrade-page.php:595
+msgid "Bulk awarding from user lists or CSV"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:113
-#: includes/admin/class-ppcert-upgrade-page.php:604
+#: includes/admin/class-ppcert-upgrade-page.php:611
+msgid "One-off certificates for anyone, no account needed"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:114
+#: includes/admin/class-ppcert-upgrade-page.php:635
+msgid "Award and reminder email templates"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:115
+#: includes/admin/class-ppcert-upgrade-page.php:693
+msgid "LinkedIn and social sharing"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:116
+#: includes/admin/class-ppcert-upgrade-page.php:627
+msgid "Expiry reminder emails"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:117
+#: includes/admin/class-ppcert-upgrade-page.php:701
 msgid "Branded verification page"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:118
+#: includes/admin/class-ppcert-upgrade-page.php:122
 #: includes/admin/views/upgrade-page.php:182
 msgid "School"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:119
+#: includes/admin/class-ppcert-upgrade-page.php:123
 msgid "For programs and organizations that issue as a brand"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:120
-msgid "Everything in Educator plus issuer profiles with roles and permissions, public program pages, a credential directory, and awards for past completions."
-msgstr ""
-
-#: includes/admin/class-ppcert-upgrade-page.php:122
-msgid "Everything in Educator"
-msgstr ""
-
-#: includes/admin/class-ppcert-upgrade-page.php:123
-#: includes/admin/class-ppcert-upgrade-page.php:638
-msgid "Multiple issuers with roles and permissions"
-msgstr ""
-
 #: includes/admin/class-ppcert-upgrade-page.php:124
-#: includes/admin/class-ppcert-upgrade-page.php:612
-msgid "Public issuer and program pages"
-msgstr ""
-
-#: includes/admin/class-ppcert-upgrade-page.php:125
-#: includes/admin/class-ppcert-upgrade-page.php:620
-msgid "Searchable credential directory"
+msgid "Everything in Educator plus printed certificates by mail, issuer profiles with roles and permissions, public program pages, custom credential ID formats, a credential directory, and awards for past completions."
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:126
-msgid "Award certificates for past completions"
+msgid "Everything in Educator"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:127
-#: includes/admin/class-ppcert-upgrade-page.php:570
-msgid "CC and BCC on certificate emails"
+msgid "Printed certificates mailed to recipients"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:128
+#: includes/admin/class-ppcert-upgrade-page.php:751
+msgid "Multiple issuers with roles and permissions"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:129
+msgid "Public issuer pages with programs in groups"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:130
+msgid "Credential IDs in each organization's own format"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:131
+msgid "A brand and emails for each organization"
 msgstr ""
 
 #: includes/admin/class-ppcert-upgrade-page.php:132
+#: includes/admin/class-ppcert-upgrade-page.php:725
+msgid "Searchable credential directory"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:133
+msgid "Award certificates for past completions"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:134
+#: includes/admin/class-ppcert-upgrade-page.php:643
+msgid "CC and BCC on certificate emails"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:139
 #: includes/admin/views/upgrade-page.php:188
 msgid "Enterprise"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:133
+#: includes/admin/class-ppcert-upgrade-page.php:140
 msgid "For organizations with compliance requirements"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:134
-msgid "Everything in School plus a complete audit log, white-label branding, and a verification API for the systems you already run."
+#: includes/admin/class-ppcert-upgrade-page.php:141
+msgid "Everything in School plus an approval step, Open Badges, a complete audit log, white-label branding, and a verification API for the systems you already run."
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:136
+#: includes/admin/class-ppcert-upgrade-page.php:143
 msgid "Everything in School"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:137
+#: includes/admin/class-ppcert-upgrade-page.php:144
+#: includes/admin/class-ppcert-upgrade-page.php:659
+msgid "Approval before certificates are issued"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:145
+msgid "Open Badges 3.0 for every certificate"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:146
 msgid "Audit log of every change, exportable"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:138
+#: includes/admin/class-ppcert-upgrade-page.php:147
 msgid "White-label the entire plugin"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:139
+#: includes/admin/class-ppcert-upgrade-page.php:148
 msgid "Verification API for your other systems"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:140
+#: includes/admin/class-ppcert-upgrade-page.php:149
 msgid "Show live certificate checks on any website"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:253
+#: includes/admin/class-ppcert-upgrade-page.php:262
 msgid "Upgrade PressPrimer Certificate"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:254
+#: includes/admin/class-ppcert-upgrade-page.php:263
 #: includes/admin/views/upgrade-page.php:265
 msgid "Upgrade"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:337
+#: includes/admin/class-ppcert-upgrade-page.php:346
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:338
+#: includes/admin/class-ppcert-upgrade-page.php:347
 msgid "Permission Denied"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:434
+#: includes/admin/class-ppcert-upgrade-page.php:443
 msgid "Included"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:438
+#: includes/admin/class-ppcert-upgrade-page.php:447
 msgid "Not included"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:471
+#: includes/admin/class-ppcert-upgrade-page.php:480
 msgid "Design & Templates"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:472
+#: includes/admin/class-ppcert-upgrade-page.php:481
 msgid "Awarding & Delivery"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:473
+#: includes/admin/class-ppcert-upgrade-page.php:482
 msgid "Sharing & Verification"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:474
+#: includes/admin/class-ppcert-upgrade-page.php:483
 msgid "Organization & Compliance"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:480
+#: includes/admin/class-ppcert-upgrade-page.php:489
 msgid "Drag-and-drop certificate designer"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:488
+#: includes/admin/class-ppcert-upgrade-page.php:497
 msgid "Starter template gallery with brand colors and logo"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:496
+#: includes/admin/class-ppcert-upgrade-page.php:505
 msgid "Merge fields from your quiz, course, and site data"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:522
+#: includes/admin/class-ppcert-upgrade-page.php:521
+msgid "Multi-page certificates"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:529
+msgid "Custom page sizes from 1 to 24 inches"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:537
+msgid "Wallet cards issued with certificates"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:545
+msgid "Brand kit with one-step recoloring"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:553
+msgid "Template import and export between sites"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:563
 msgid "Automatic awards from your quiz and course plugins"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:530
+#: includes/admin/class-ppcert-upgrade-page.php:571
 msgid "Manual awarding with backdating and expiry dates"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:538
+#: includes/admin/class-ppcert-upgrade-page.php:579
 msgid "Award emails with the certificate PDF attached"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:554
+#: includes/admin/class-ppcert-upgrade-page.php:587
+msgid "Uncanny Automator trigger when a certificate is awarded"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:603
+msgid "Your own credential IDs in bulk award files"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:619
 msgid "Award for past completions, retroactively"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:580
+#: includes/admin/class-ppcert-upgrade-page.php:651
+msgid "Printed certificates mailed to recipients, through your own Prodigi account"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:669
 msgid "QR-verified certificates with a public verification page"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:588
+#: includes/admin/class-ppcert-upgrade-page.php:677
 msgid "My Certificates page with PDF downloads"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:606
+#: includes/admin/class-ppcert-upgrade-page.php:685
+msgid "Learners can add certificates they earned elsewhere"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:703
 msgid "Site-level"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:607
+#: includes/admin/class-ppcert-upgrade-page.php:704
 msgid "Per issuer"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:608
+#: includes/admin/class-ppcert-upgrade-page.php:705
 msgid "White-label"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:628
+#: includes/admin/class-ppcert-upgrade-page.php:709
+msgid "Public issuer and program pages"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:717
+msgid "Program groups on issuer pages"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:733
+msgid "Open Badges 3.0 (needs PHP 8.2 or later)"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:741
 msgid "Verification API and website embed"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:646
+#: includes/admin/class-ppcert-upgrade-page.php:759
+msgid "Credential ID formats for each organization"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:767
+msgid "Brands and emails for each organization"
+msgstr ""
+
+#: includes/admin/class-ppcert-upgrade-page.php:775
 msgid "Audit logging with retention controls"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:654
+#: includes/admin/class-ppcert-upgrade-page.php:783
 msgid "White-label branding (remove PressPrimer references)"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:662
+#: includes/admin/class-ppcert-upgrade-page.php:791
 msgid "Priority support"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:670
+#: includes/admin/class-ppcert-upgrade-page.php:799
 msgid "Site licenses included"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:671
+#: includes/admin/class-ppcert-upgrade-page.php:800
 msgid "Unlimited"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:672
+#: includes/admin/class-ppcert-upgrade-page.php:801
 msgid "1 site"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:673
+#: includes/admin/class-ppcert-upgrade-page.php:802
 msgid "2 sites"
 msgstr ""
 
-#: includes/admin/class-ppcert-upgrade-page.php:674
+#: includes/admin/class-ppcert-upgrade-page.php:803
 msgid "5 sites"
 msgstr ""
 
@@ -1118,7 +1254,7 @@ msgid "You Have the Complete PressPrimer Certificate Suite"
 msgstr ""
 
 #: includes/admin/views/upgrade-page.php:49
-msgid "Every tier is active on this site — thank you. The Knowledge Base covers everything from issuer setup to the verification API, and our support team is a message away."
+msgid "Every tier is active on this site. Thank you! The Knowledge Base covers everything from issuer setup to the verification API, and our support team is a message away."
 msgstr ""
 
 #: includes/admin/views/upgrade-page.php:55
@@ -1130,7 +1266,7 @@ msgid "Do More with PressPrimer Certificate"
 msgstr ""
 
 #: includes/admin/views/upgrade-page.php:61
-msgid "The plugin you're using now is complete and free on WordPress.org — design, award, and verify certificates forever. The premium tiers add professional issuing power: custom fonts and multi-page designs, bulk awarding, issuer brands with public credential pages, and the audit and white-label tools organizations need."
+msgid "The plugin you're using now is complete and free on WordPress.org: design, award, and verify certificates forever. The premium tiers add professional issuing power: brand kits and wallet cards, bulk awarding, issuer brands with public credential pages, Open Badges, and the audit and white-label tools organizations need."
 msgstr ""
 
 #: includes/admin/views/upgrade-page.php:67
@@ -1197,7 +1333,7 @@ msgid "Try Risk-Free for 14 Days"
 msgstr ""
 
 #: includes/admin/views/upgrade-page.php:244
-msgid "Every premium plan comes with a 14-day money-back guarantee. If PressPrimer Certificate isn't the right fit, we'll refund your purchase — no questions asked."
+msgid "Every premium plan comes with a 14-day money-back guarantee. If PressPrimer Certificate isn't the right fit, we'll refund your purchase, no questions asked."
 msgstr ""
 
 #: includes/admin/views/upgrade-page.php:255
@@ -1254,14 +1390,19 @@ msgstr ""
 msgid "This recipient already has a certificate from this template."
 msgstr ""
 
-#: includes/api/class-ppcert-rest-certificates-controller.php:441
+#: includes/api/class-ppcert-rest-certificates-controller.php:413
+#: includes/utilities/class-ppcert-addon-records.php:579
+msgid "Waiting for approval"
+msgstr ""
+
+#: includes/api/class-ppcert-rest-certificates-controller.php:452
 msgid "Too many requests. Please wait a minute and try again."
 msgstr ""
 
-#: includes/api/class-ppcert-rest-certificates-controller.php:467
-#: includes/frontend/class-ppcert-verification-page.php:93
-#: includes/frontend/class-ppcert-verification-page.php:249
-#: includes/frontend/class-ppcert-view-page.php:339
+#: includes/api/class-ppcert-rest-certificates-controller.php:478
+#: includes/frontend/class-ppcert-verification-page.php:109
+#: includes/frontend/class-ppcert-verification-page.php:265
+#: includes/frontend/class-ppcert-view-page.php:341
 msgid "This certificate has been revoked."
 msgstr ""
 
@@ -1288,8 +1429,8 @@ msgid "(no title) #%d"
 msgstr ""
 
 #: includes/api/class-ppcert-rest-settings-controller.php:198
-#: includes/services/class-ppcert-email-service.php:1116
-#: src/settings/components/EmailTab.jsx:174
+#: includes/services/class-ppcert-email-service.php:1142
+#: src/settings/components/EmailTab.jsx:175
 msgid "Enter a valid email address to send the test to."
 msgstr ""
 
@@ -1317,8 +1458,8 @@ msgstr ""
 #: includes/api/class-ppcert-rest-triggers-controller.php:295
 #: includes/models/class-ppcert-template.php:227
 #: includes/models/class-ppcert-template.php:406
-#: includes/models/class-ppcert-template.php:488
-#: includes/services/class-ppcert-issuance-service.php:127
+#: includes/models/class-ppcert-template.php:486
+#: includes/services/class-ppcert-issuance-service.php:142
 msgid "Template not found."
 msgstr ""
 
@@ -1350,16 +1491,20 @@ msgstr ""
 msgid "You are not allowed to assign this template to that issuer."
 msgstr ""
 
-#: includes/api/class-ppcert-rest-templates-controller.php:777
+#: includes/api/class-ppcert-rest-templates-controller.php:766
+msgid "The preview dates must be valid dates."
+msgstr ""
+
+#: includes/api/class-ppcert-rest-templates-controller.php:910
 msgid "The uploads directory is not writable."
 msgstr ""
 
-#: includes/api/class-ppcert-rest-templates-controller.php:789
+#: includes/api/class-ppcert-rest-templates-controller.php:922
 #: includes/services/class-ppcert-preview-service.php:251
 msgid "The preview directory could not be created."
 msgstr ""
 
-#: includes/api/class-ppcert-rest-templates-controller.php:815
+#: includes/api/class-ppcert-rest-templates-controller.php:944
 msgid "The preview file could not be stored."
 msgstr ""
 
@@ -1376,7 +1521,7 @@ msgid "Certificates support a single award trigger in this version. Duplicate th
 msgstr ""
 
 #: includes/api/class-ppcert-rest-triggers-controller.php:419
-#: src/designer/components/TriggerPanel.jsx:1333
+#: src/designer/components/TriggerPanel.jsx:1349
 msgid "Any source"
 msgstr ""
 
@@ -1395,23 +1540,23 @@ msgstr ""
 msgid "A credential ID lookup form visitors use to verify certificates."
 msgstr ""
 
-#: includes/blocks/class-ppcert-blocks.php:187
-#: blocks/my-certificates/index.js:48
-#: blocks/my-certificates/index.js:80
+#: includes/blocks/class-ppcert-blocks.php:188
+#: blocks/my-certificates/index.js:71
+#: blocks/my-certificates/index.js:103
 msgid "My Certificates"
 msgstr ""
 
-#: includes/blocks/class-ppcert-blocks.php:188
-#: blocks/my-certificates/index.js:81
+#: includes/blocks/class-ppcert-blocks.php:189
+#: blocks/my-certificates/index.js:104
 msgid "Lists the logged-in visitor's earned certificates with verification and download links."
 msgstr ""
 
-#: includes/blocks/class-ppcert-blocks.php:314
+#: includes/blocks/class-ppcert-blocks.php:334
 #: blocks/certificate-link/index.js:355
 msgid "Certificate Link"
 msgstr ""
 
-#: includes/blocks/class-ppcert-blocks.php:315
+#: includes/blocks/class-ppcert-blocks.php:335
 #: blocks/certificate-link/index.js:356
 msgid "A button to the logged-in learner's certificate for this course, lesson, quiz, or assignment. Shows only once it is earned."
 msgstr ""
@@ -1437,192 +1582,193 @@ msgstr ""
 msgid "Verify your certificate"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:64
+#: includes/frontend/class-ppcert-my-certificates.php:67
 msgid "Log in to see your certificates."
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:74
+#: includes/frontend/class-ppcert-my-certificates.php:165
 msgid "No certificates yet. Certificates you earn will appear here."
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:95
+#: includes/frontend/class-ppcert-my-certificates.php:191
 msgid "No certificates match this view."
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:184
+#: includes/frontend/class-ppcert-my-certificates.php:280
 msgid "All"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:185
-#: includes/frontend/class-ppcert-my-certificates.php:267
+#: includes/frontend/class-ppcert-my-certificates.php:281
+#: includes/frontend/class-ppcert-my-certificates.php:382
 msgid "Valid"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:190
+#: includes/frontend/class-ppcert-my-certificates.php:286
 msgid "Newest"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:191
+#: includes/frontend/class-ppcert-my-certificates.php:287
 msgid "Expiring soonest"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:192
+#: includes/frontend/class-ppcert-my-certificates.php:288
+#: includes/utilities/class-ppcert-addon-records.php:576
 msgid "Name"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:198
-msgid "Filter certificates by status"
-msgstr ""
-
-#: includes/frontend/class-ppcert-my-certificates.php:199
-msgid "Show"
-msgstr ""
-
-#: includes/frontend/class-ppcert-my-certificates.php:208
+#: includes/frontend/class-ppcert-my-certificates.php:302
 msgid "Sort certificates"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:209
+#: includes/frontend/class-ppcert-my-certificates.php:303
 msgid "Sort"
 msgstr ""
 
-#: includes/frontend/class-ppcert-my-certificates.php:384
+#: includes/frontend/class-ppcert-my-certificates.php:325
+msgid "Filter certificates by status"
+msgstr ""
+
+#: includes/frontend/class-ppcert-my-certificates.php:326
+msgid "Show"
+msgstr ""
+
+#: includes/frontend/class-ppcert-my-certificates.php:499
 msgid "Certificates pagination"
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:91
-#: includes/frontend/class-ppcert-verification-page.php:247
+#: includes/frontend/class-ppcert-verification-page.php:107
+#: includes/frontend/class-ppcert-verification-page.php:263
 msgid "Valid certificate"
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:92
-#: includes/frontend/class-ppcert-verification-page.php:248
+#: includes/frontend/class-ppcert-verification-page.php:108
+#: includes/frontend/class-ppcert-verification-page.php:264
 msgid "Expired certificate"
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:94
-#: includes/frontend/class-ppcert-verification-page.php:250
+#: includes/frontend/class-ppcert-verification-page.php:110
+#: includes/frontend/class-ppcert-verification-page.php:266
 msgid "No certificate found for that credential ID."
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:95
+#: includes/frontend/class-ppcert-verification-page.php:111
 msgid "That credential ID is invalid. Please check for typos and try again."
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:96
+#: includes/frontend/class-ppcert-verification-page.php:112
 msgid "Checking…"
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:97
-#: includes/frontend/class-ppcert-verification-page.php:128
+#: includes/frontend/class-ppcert-verification-page.php:113
+#: includes/frontend/class-ppcert-verification-page.php:144
 msgid "Too many checks - please wait a minute and try again."
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:98
+#: includes/frontend/class-ppcert-verification-page.php:114
 msgid "Verification is temporarily unavailable. Please try again."
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:101
-#: includes/frontend/class-ppcert-verification-page.php:288
+#: includes/frontend/class-ppcert-verification-page.php:117
+#: includes/frontend/class-ppcert-verification-page.php:304
 msgid "Issuer"
 msgstr ""
 
-#: includes/frontend/class-ppcert-verification-page.php:361
+#: includes/frontend/class-ppcert-verification-page.php:377
 msgid "Verify Certificate"
 msgstr ""
 
 #. translators: %s: the product or brand name
-#: includes/frontend/class-ppcert-verification-page.php:407
+#: includes/frontend/class-ppcert-verification-page.php:423
 #, php-format
 msgid "The %s verification page has been deleted. Certificate QR codes and links will not resolve until you assign a new page in the plugin settings."
 msgstr ""
 
-#: includes/frontend/class-ppcert-view-page.php:187
+#: includes/frontend/class-ppcert-view-page.php:190
 msgid "Too Many Requests"
 msgstr ""
 
-#: includes/frontend/class-ppcert-view-page.php:267
+#: includes/frontend/class-ppcert-view-page.php:269
 msgid "Too many requests from your connection. Please wait a minute and try again."
 msgstr ""
 
-#: includes/frontend/class-ppcert-view-page.php:343
+#: includes/frontend/class-ppcert-view-page.php:345
 msgid "This certificate has expired."
 msgstr ""
 
-#: includes/frontend/class-ppcert-view-page.php:392
+#: includes/frontend/class-ppcert-view-page.php:394
 msgid "Verify this certificate"
 msgstr ""
 
 #. translators: %s: recipient name
-#: includes/frontend/class-ppcert-view-page.php:444
+#: includes/frontend/class-ppcert-view-page.php:446
 #, php-format
 msgid "Certificate preview for %s"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:169
+#: includes/integrations/abstract-ppcert-lms-adapter.php:174
 msgid "This integration cannot list past completions."
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:417
-#: includes/integrations/abstract-ppcert-lms-adapter.php:880
-#: includes/integrations/abstract-ppcert-lms-adapter.php:942
+#: includes/integrations/abstract-ppcert-lms-adapter.php:422
+#: includes/integrations/abstract-ppcert-lms-adapter.php:988
+#: includes/integrations/abstract-ppcert-lms-adapter.php:1050
 #: includes/integrations/class-ppcert-ppa-adapter.php:306
 #: includes/integrations/class-ppcert-ppq-adapter.php:299
 #: includes/integrations/class-ppcert-ppq-adapter.php:369
 msgid "Passed"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:783
+#: includes/integrations/abstract-ppcert-lms-adapter.php:858
 msgid "Course Title"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:784
+#: includes/integrations/abstract-ppcert-lms-adapter.php:859
 msgid "Introduction to Botany"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:789
+#: includes/integrations/abstract-ppcert-lms-adapter.php:864
 #: includes/integrations/class-ppcert-ppa-adapter.php:311
 msgid "Completion Date"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:790
-#: includes/integrations/abstract-ppcert-lms-adapter.php:886
+#: includes/integrations/abstract-ppcert-lms-adapter.php:865
+#: includes/integrations/abstract-ppcert-lms-adapter.php:994
 #: includes/integrations/class-ppcert-ppa-adapter.php:312
 #: includes/integrations/class-ppcert-ppq-adapter.php:305
-#: includes/services/class-ppcert-merge-field-registry.php:580
+#: includes/services/class-ppcert-merge-field-registry.php:732
 msgid "June 12, 2026"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:795
+#: includes/integrations/abstract-ppcert-lms-adapter.php:870
 msgid "Instructor"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:796
+#: includes/integrations/abstract-ppcert-lms-adapter.php:871
 msgid "Prof. Marisol Vega"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:865
+#: includes/integrations/abstract-ppcert-lms-adapter.php:973
 #: includes/integrations/class-ppcert-ppq-adapter.php:281
 msgid "Quiz Title"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:866
+#: includes/integrations/abstract-ppcert-lms-adapter.php:974
 #: includes/integrations/class-ppcert-ppq-adapter.php:282
 msgid "Advanced Botany Quiz"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:871
+#: includes/integrations/abstract-ppcert-lms-adapter.php:979
 #: includes/integrations/class-ppcert-ppq-adapter.php:287
 msgid "Quiz Score"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:879
+#: includes/integrations/abstract-ppcert-lms-adapter.php:987
 #: includes/integrations/class-ppcert-ppa-adapter.php:305
 #: includes/integrations/class-ppcert-ppq-adapter.php:298
 msgid "Result"
 msgstr ""
 
-#: includes/integrations/abstract-ppcert-lms-adapter.php:885
+#: includes/integrations/abstract-ppcert-lms-adapter.php:993
 #: includes/integrations/class-ppcert-ppq-adapter.php:304
 msgid "Pass Date"
 msgstr ""
@@ -1863,6 +2009,62 @@ msgstr ""
 msgid "Quiz passed (Tutor LMS)"
 msgstr ""
 
+#. translators: %1$s: Automator field code. Keep the braces and the colon.
+#: includes/integrations/uncanny-automator/class-ppcert-automator-certificate-awarded.php:56
+#, php-format
+msgid "A user is awarded {{a certificate:%1$s}}"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-certificate-awarded.php:60
+msgid "A user is awarded {{a certificate}}"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-certificate-awarded.php:77
+msgid "Certificate template"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-certificate-awarded.php:82
+#: blocks/certificate-link/index.js:73
+msgid "Any template"
+msgstr ""
+
+#. translators: %d: template ID.
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:49
+#, php-format
+msgid "Template #%d"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:75
+#: blocks/my-certificates/index.js:87
+msgid "Certificate name"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:85
+msgid "Certificate page link"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:90
+msgid "Verification link"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:95
+msgid "Issue date"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:100
+#: src/designer/components/TriggerPanel.jsx:536
+msgid "Expiry date"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:105
+#: src/designer/components/DesignerApp.jsx:850
+msgid "Template name"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-ppcert-automator-helpers.php:110
+msgid "Organization name"
+msgstr ""
+
 #: includes/models/class-ppcert-certificate.php:543
 msgid "Certificate revocation failed."
 msgstr ""
@@ -1894,76 +2096,80 @@ msgstr ""
 msgid "The template could not be created."
 msgstr ""
 
-#: includes/models/class-ppcert-template.php:464
-#: src/designer/components/DesignerApp.jsx:215
+#: includes/models/class-ppcert-template.php:462
+#: src/designer/components/DesignerApp.jsx:324
 msgid "The template could not be saved."
 msgstr ""
 
-#: includes/models/class-ppcert-template.php:506
+#: includes/models/class-ppcert-template.php:504
 msgid "The template could not be moved to the trash."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:158
+#: includes/services/class-ppcert-bulk-action-service.php:183
 msgid "Choose a bulk action."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:162
+#: includes/services/class-ppcert-bulk-action-service.php:187
 msgid "You are not allowed to run this bulk action."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:178
+#: includes/services/class-ppcert-bulk-action-service.php:203
 #: assets/js/ppcert-admin.js:474
 msgid "Select at least one certificate."
 msgstr ""
 
 #. translators: %s: the most certificates one bulk action may change.
-#: includes/services/class-ppcert-bulk-action-service.php:186
+#: includes/services/class-ppcert-bulk-action-service.php:211
 #, php-format
 msgid "Narrow your filters to %s certificates or fewer."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:272
+#: includes/services/class-ppcert-bulk-action-service.php:260
+msgid "The bulk action could not be started, and no certificates were changed. Please try again."
+msgstr ""
+
+#: includes/services/class-ppcert-bulk-action-service.php:306
 msgid "You are no longer allowed to run this bulk action, so it stopped. Certificates already processed stay processed."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:288
+#: includes/services/class-ppcert-bulk-action-service.php:324
 msgid "This bulk action is already running in another window."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:582
+#: includes/services/class-ppcert-bulk-action-service.php:664
 msgid "It no longer exists."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:589
+#: includes/services/class-ppcert-bulk-action-service.php:671
 msgid "You are not allowed to change this certificate."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:595
+#: includes/services/class-ppcert-bulk-action-service.php:677
 msgid "It is already revoked."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:599
+#: includes/services/class-ppcert-bulk-action-service.php:681
 msgid "It is not revoked."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:645
+#: includes/services/class-ppcert-bulk-action-service.php:727
 msgid "The email could not be sent."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:664
+#: includes/services/class-ppcert-bulk-action-service.php:746
 msgid "No email was sent: there is no address, or the email is turned off."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:700
+#: includes/services/class-ppcert-bulk-action-service.php:782
 msgid "That bulk action was not found."
 msgstr ""
 
-#: includes/services/class-ppcert-bulk-action-service.php:823
+#: includes/services/class-ppcert-bulk-action-service.php:1156
 msgid "Another bulk action is running. Try again when it finishes."
 msgstr ""
 
 #. translators: %s: the name of the user running the other bulk action.
-#: includes/services/class-ppcert-bulk-action-service.php:829
+#: includes/services/class-ppcert-bulk-action-service.php:1162
 #, php-format
 msgid "Another bulk action, started by %s, is running. Try again when it finishes."
 msgstr ""
@@ -1973,7 +2179,7 @@ msgid "A credential ID needs 4 to 32 letters and numbers, with single hyphens be
 msgstr ""
 
 #: includes/services/class-ppcert-element-types.php:63
-#: src/designer/components/properties/TextSection.jsx:220
+#: src/designer/components/properties/TextSection.jsx:239
 msgid "Text"
 msgstr ""
 
@@ -2005,7 +2211,7 @@ msgid "QR Code"
 msgstr ""
 
 #: includes/services/class-ppcert-element-types.php:161
-#: src/designer/components/properties/PageSection.jsx:225
+#: src/designer/components/properties/PageSection.jsx:237
 msgid "Background"
 msgstr ""
 
@@ -2015,42 +2221,42 @@ msgstr ""
 msgid "View Certificate: %s"
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:686
+#: includes/services/class-ppcert-email-service.php:691
 msgid "View Certificate"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/services/class-ppcert-email-service.php:918
+#: includes/services/class-ppcert-email-service.php:938
 #, php-format
 msgid "This email was sent from %s"
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:1105
+#: includes/services/class-ppcert-email-service.php:1131
 msgid "Your account has no email address to send the test to."
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:1156
+#: includes/services/class-ppcert-email-service.php:1182
 msgid "This is a test of the award email, sent with sample values and without the PDF attachment. Real award emails include the certificate PDF."
 msgstr ""
 
 #. translators: prefix marking a test email's subject line
-#: includes/services/class-ppcert-email-service.php:1170
+#: includes/services/class-ppcert-email-service.php:1196
 msgid "[Test]"
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:1178
+#: includes/services/class-ppcert-email-service.php:1204
 msgid "The test email was blocked by a filter."
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:1209
+#: includes/services/class-ppcert-email-service.php:1235
 msgid "The site could not send the email. Check the WordPress email configuration."
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:1388
+#: includes/services/class-ppcert-email-service.php:1414
 msgid "Your certificate: {subject}"
 msgstr ""
 
-#: includes/services/class-ppcert-email-service.php:1391
+#: includes/services/class-ppcert-email-service.php:1417
 msgid ""
 "Hi {recipient_name},\n"
 "\n"
@@ -2064,36 +2270,48 @@ msgid ""
 "{issuer_name}"
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:134
+#: includes/services/class-ppcert-help.php:114
+msgid "Support forum"
+msgstr ""
+
+#: includes/services/class-ppcert-help.php:115
+msgid "Knowledge base"
+msgstr ""
+
+#: includes/services/class-ppcert-issuance-service.php:149
 msgid "Certificates can only be issued from published templates."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:154
+#: includes/services/class-ppcert-issuance-service.php:173
 msgid "Recipient user not found."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:287
+#: includes/services/class-ppcert-issuance-service.php:378
 msgid "Certificate issuance failed before completion; no certificate was created."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:480
+#: includes/services/class-ppcert-issuance-service.php:440
+msgid "The award could not be sent for approval; no certificate was created."
+msgstr ""
+
+#: includes/services/class-ppcert-issuance-service.php:654
 msgid "One-off certificates are for people without an account. Issue to the account instead."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:490
+#: includes/services/class-ppcert-issuance-service.php:664
 msgid "A one-off certificate needs the recipient's name."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:499
+#: includes/services/class-ppcert-issuance-service.php:673
 msgid "The recipient's email address is not valid."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:676
-#: includes/services/class-ppcert-issuance-service.php:686
+#: includes/services/class-ppcert-issuance-service.php:944
+#: includes/services/class-ppcert-issuance-service.php:954
 msgid "Certificate could not be written to the database."
 msgstr ""
 
-#: includes/services/class-ppcert-issuance-service.php:700
+#: includes/services/class-ppcert-issuance-service.php:968
 msgid "That credential ID is already used by another certificate."
 msgstr ""
 
@@ -2186,101 +2404,123 @@ msgstr ""
 msgid "Site"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:544
+#: includes/services/class-ppcert-merge-field-registry.php:696
 msgid "Recipient Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:545
-#: includes/services/class-ppcert-merge-field-registry.php:566
+#: includes/services/class-ppcert-merge-field-registry.php:697
+#: includes/services/class-ppcert-merge-field-registry.php:718
 msgid "Jordan Rivera"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:551
+#: includes/services/class-ppcert-merge-field-registry.php:703
 msgid "First Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:552
+#: includes/services/class-ppcert-merge-field-registry.php:704
 msgid "Jordan"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:558
+#: includes/services/class-ppcert-merge-field-registry.php:710
 msgid "Last Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:559
+#: includes/services/class-ppcert-merge-field-registry.php:711
 msgid "Rivera"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:565
+#: includes/services/class-ppcert-merge-field-registry.php:717
 msgid "Full Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:579
+#: includes/services/class-ppcert-merge-field-registry.php:731
 msgid "Issue Date"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:593
+#: includes/services/class-ppcert-merge-field-registry.php:745
 msgid "Issuer Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:594
-#: includes/services/class-ppcert-merge-field-registry.php:617
+#: includes/services/class-ppcert-merge-field-registry.php:746
+#: includes/services/class-ppcert-merge-field-registry.php:769
 msgid "Sunrise Training Academy"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:600
+#: includes/services/class-ppcert-merge-field-registry.php:752
 msgid "Expiry Date"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:601
+#: includes/services/class-ppcert-merge-field-registry.php:753
 msgid "June 12, 2028"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:607
+#: includes/services/class-ppcert-merge-field-registry.php:759
 msgid "Display Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:608
+#: includes/services/class-ppcert-merge-field-registry.php:760
 #: src/settings/components/AppearanceTab.jsx:227
 msgid "Certificate of Completion"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:616
+#: includes/services/class-ppcert-merge-field-registry.php:768
 msgid "Site Name"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:623
+#: includes/services/class-ppcert-merge-field-registry.php:775
 msgid "Site Tagline"
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:624
+#: includes/services/class-ppcert-merge-field-registry.php:776
 msgid "Learn. Grow. Achieve."
 msgstr ""
 
-#: includes/services/class-ppcert-merge-field-registry.php:630
+#: includes/services/class-ppcert-merge-field-registry.php:782
 #: src/settings/components/StatusTab.jsx:367
 msgid "Site URL"
 msgstr ""
 
-#: includes/services/class-ppcert-pdf-renderer.php:199
+#: includes/services/class-ppcert-pdf-renderer.php:207
 msgid "Could not create a temporary file for rendering."
 msgstr ""
 
-#: includes/services/class-ppcert-pdf-renderer.php:250
+#: includes/services/class-ppcert-pdf-renderer.php:258
 msgid "PDF rendering failed."
 msgstr ""
 
-#: includes/services/class-ppcert-pdf-renderer.php:423
+#: includes/services/class-ppcert-pdf-renderer.php:429
+msgid "This certificate has been revoked, so it can't be printed."
+msgstr ""
+
+#: includes/services/class-ppcert-pdf-renderer.php:523
+msgid "Part of the certificate could not be drawn: an image or font is missing, or text does not fit. Open its PDF to see what is affected."
+msgstr ""
+
+#: includes/services/class-ppcert-pdf-renderer.php:571
+msgid "That image size is not supported."
+msgstr ""
+
+#. translators: 1: memory needed, e.g. "160 MB", 2: the server's limit, e.g. "128 MB"
+#: includes/services/class-ppcert-pdf-renderer.php:635
+#, php-format
+msgid "This server doesn't have enough memory to make this image. It needs about %1$s, and PHP's limit is %2$s."
+msgstr ""
+
+#: includes/services/class-ppcert-pdf-renderer.php:706
 msgid "The layout document is not validator-clean; refusing to render."
 msgstr ""
 
-#: includes/services/class-ppcert-pdf-renderer.php:1547
+#: includes/services/class-ppcert-pdf-renderer.php:1889
 msgid "PNG rasterization failed (GD)."
 msgstr ""
 
-#: includes/services/class-ppcert-pdf-renderer.php:1578
-#: includes/services/class-ppcert-pdf-renderer.php:1654
+#: includes/services/class-ppcert-pdf-renderer.php:1920
+#: includes/services/class-ppcert-pdf-renderer.php:1996
 msgid "Could not create a temporary file for rasterization."
+msgstr ""
+
+#: includes/services/class-ppcert-pdf-renderer.php:2020
+msgid "The image could not be saved. The server may be out of disk space."
 msgstr ""
 
 #: includes/services/class-ppcert-preview-service.php:201
@@ -2311,16 +2551,120 @@ msgstr ""
 msgid "QR PNG encoding failed."
 msgstr ""
 
-#: includes/services/class-ppcert-trigger-registry.php:129
+#: includes/services/class-ppcert-trigger-registry.php:132
 msgid "Issue again on repeat completion"
 msgstr ""
 
-#: includes/services/class-ppcert-trigger-registry.php:130
+#: includes/services/class-ppcert-trigger-registry.php:133
 msgid "By default a recipient can earn this certificate only once from this trigger, and completing again does nothing. Turn this on for compliance or recertification courses so every completion issues a new certificate with its own credential ID."
 msgstr ""
 
-#: includes/services/class-ppcert-trigger-registry.php:289
+#: includes/services/class-ppcert-trigger-registry.php:292
 msgid "An \"Any\" trigger of this type must be scoped to a parent (for example, a specific course)."
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:70
+#: includes/utilities/class-ppcert-addon-records.php:87
+msgid "PressPrimer Certificate Requests, Outside Certificates, and Print Orders"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:206
+msgid "Certificate Requests"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:215
+msgid "Outside Certificates"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:224
+msgid "Printed Certificates"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:300
+msgid "Some certificate requests, outside certificates, or print orders could not be removed. Check that the uploads folder is writable, then try again."
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:304
+msgid "The printing company keeps its own records of printed certificates. Contact it to have those removed."
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:568
+msgid "Approved"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:569
+msgid "Rejected"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:570
+#: includes/utilities/class-ppcert-addon-records.php:640
+msgid "Cancelled"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:582
+msgid "Decided"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:612
+msgid "Issued by"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:615
+#: blocks/certificate-link/index.js:246
+msgid "Link"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:616
+msgid "File"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:617
+msgid "Added"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:632
+msgid "Waiting"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:633
+msgid "Scheduled"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:634
+msgid "Sending"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:635
+msgid "Ordered"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:636
+msgid "Printing"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:637
+msgid "Shipped"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:638
+#: includes/utilities/class-ppcert-addon-records.php:651
+msgid "Finished"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:639
+msgid "Needs attention"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:647
+msgid "Product"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:649
+msgid "Requested"
+msgstr ""
+
+#: includes/utilities/class-ppcert-addon-records.php:650
+msgid "Sent to printer"
 msgstr ""
 
 #: includes/utilities/class-ppcert-page-sizes.php:224
@@ -2342,12 +2686,12 @@ msgid "mm"
 msgstr ""
 
 #: includes/utilities/class-ppcert-page-sizes.php:242
-#: src/designer/components/properties/PageSection.jsx:194
+#: src/designer/components/properties/PageSection.jsx:206
 msgid "Landscape"
 msgstr ""
 
 #: includes/utilities/class-ppcert-page-sizes.php:243
-#: src/designer/components/properties/PageSection.jsx:198
+#: src/designer/components/properties/PageSection.jsx:210
 msgid "Portrait"
 msgstr ""
 
@@ -2654,10 +2998,6 @@ msgstr ""
 msgid "The bulk action could not continue."
 msgstr ""
 
-#: blocks/certificate-link/index.js:73
-msgid "Any template"
-msgstr ""
-
 #: blocks/certificate-link/index.js:95
 msgid "Detect from the ID"
 msgstr ""
@@ -2710,10 +3050,6 @@ msgstr ""
 msgid "When the learner has earned this certificate more than once, the newest one is linked."
 msgstr ""
 
-#: blocks/certificate-link/index.js:246
-msgid "Link"
-msgstr ""
-
 #: blocks/certificate-link/index.js:248
 msgid "Action"
 msgstr ""
@@ -2755,15 +3091,19 @@ msgstr ""
 msgid "Shows only to learners who have earned this certificate. Everyone else sees nothing."
 msgstr ""
 
-#: blocks/my-certificates/index.js:49
+#: blocks/my-certificates/index.js:53
+msgid "Show status filter"
+msgstr ""
+
+#: blocks/my-certificates/index.js:57
+msgid "Lets visitors filter by valid or expired, and sort by expiry date. Turn it off if your certificates never expire."
+msgstr ""
+
+#: blocks/my-certificates/index.js:72
 msgid "Logged-in visitors see their earned certificates here: name, earned date, expiry, verification, and PDF download."
 msgstr ""
 
-#: blocks/my-certificates/index.js:64
-msgid "Certificate name"
-msgstr ""
-
-#: blocks/my-certificates/index.js:67
+#: blocks/my-certificates/index.js:90
 msgid "Earned date - Expires date - Verify - Download PDF"
 msgstr ""
 
@@ -2800,15 +3140,15 @@ msgstr ""
 msgid "No certificates awarded in this period yet."
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:48
+#: src/dashboard/components/Dashboard.jsx:51
 msgid "Failed to load dashboard data."
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:60
+#: src/dashboard/components/Dashboard.jsx:63
 msgid "Welcome to PressPrimer Certificate! Here's an overview of your certificates."
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:84
+#: src/dashboard/components/Dashboard.jsx:87
 msgid "Error"
 msgstr ""
 
@@ -2816,24 +3156,29 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:29
+#: src/dashboard/components/QuickActions.jsx:31
 msgid "Create a Template"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:40
+#: src/dashboard/components/QuickActions.jsx:42
 msgid "View and Issue Certificates"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:51
+#: src/dashboard/components/QuickActions.jsx:53
+#: src/dashboard/components/SetupChecklist.jsx:66
 msgid "Open Settings"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:66
+#: src/dashboard/components/QuickActions.jsx:68
 msgid "Quick Actions"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:89
+#: src/dashboard/components/QuickActions.jsx:91
 msgid "Watch Onboarding Tour"
+msgstr ""
+
+#: src/dashboard/components/QuickActions.jsx:107
+msgid "Knowledge Base"
 msgstr ""
 
 #: src/dashboard/components/RecentCertificates.jsx:41
@@ -2861,6 +3206,88 @@ msgstr ""
 #: src/dashboard/components/RecentCertificates.jsx:181
 #: src/dashboard/components/TopTemplates.jsx:61
 msgid "No certificates issued yet."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:22
+msgid "Publish a template"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:23
+msgid "Only published templates can award certificates."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:27
+msgid "Open Templates"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:31
+msgid "Connect it to a course or quiz"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:35
+msgid "Add a trigger in the template’s Award tab, and certificates are awarded automatically."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:39
+msgid "Edit Template"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:43
+msgid "Issue a certificate"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:44
+msgid "Choose a template and a person, and they get their certificate by email."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:52
+msgid "Send yourself a test email"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:53
+msgid "Check how the award email looks and that it arrives."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:57
+msgid "Open Email Settings"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:61
+msgid "Choose a verification page"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:62
+msgid "QR codes and links on certificates open this page."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:70
+msgid "Add a My Certificates page"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:71
+msgid "Add the My Certificates block to a page, so learners can find and download their certificates."
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:75
+msgid "Add Page"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:119
+msgid "Dismiss the setup checklist"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:131
+msgid "Finish Setting Up"
+msgstr ""
+
+#. translators: 1: steps done, 2: all steps.
+#: src/dashboard/components/SetupChecklist.jsx:135
+#, js-format
+msgid "%1$d of %2$d done"
+msgstr ""
+
+#: src/dashboard/components/SetupChecklist.jsx:161
+msgid "Done"
 msgstr ""
 
 #. translators: %d: number of days
@@ -2927,238 +3354,241 @@ msgstr ""
 msgid "Select three or more elements to distribute."
 msgstr ""
 
-#: src/designer/components/Canvas.jsx:451
+#: src/designer/components/Canvas.jsx:456
 msgid "Bring forward"
 msgstr ""
 
-#: src/designer/components/Canvas.jsx:455
+#: src/designer/components/Canvas.jsx:460
 msgid "Send backward"
 msgstr ""
 
-#: src/designer/components/Canvas.jsx:460
+#: src/designer/components/Canvas.jsx:465
 msgid "Bring to front"
 msgstr ""
 
-#: src/designer/components/Canvas.jsx:462
+#: src/designer/components/Canvas.jsx:467
 msgid "Send to back"
 msgstr ""
 
-#: src/designer/components/Canvas.jsx:583
+#: src/designer/components/Canvas.jsx:601
 msgid "Certificate canvas"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:72
+#: src/designer/components/DesignerApp.jsx:74
 msgid "Fit width"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:192
+#: src/designer/components/DesignerApp.jsx:301
 msgid "Template published."
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:193
+#: src/designer/components/DesignerApp.jsx:302
 msgid "Template saved."
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:250
+#: src/designer/components/DesignerApp.jsx:359
 msgid "Changed elsewhere"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:254
+#: src/designer/components/DesignerApp.jsx:363
 msgid "This template was saved somewhere else after you opened it: in another browser tab, by another user, by an action on the Templates list, or by a cached copy of this page. Reload to get the latest version, or save anyway to replace it with yours."
 msgstr ""
 
 #. translators: %s: date and time of the other save.
-#: src/designer/components/DesignerApp.jsx:263
+#: src/designer/components/DesignerApp.jsx:372
 #, js-format
 msgid "Last saved elsewhere at %s."
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:283
+#: src/designer/components/DesignerApp.jsx:394
 msgid "Save anyway"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:290
+#: src/designer/components/DesignerApp.jsx:401
 msgid "Reload the template?"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:294
+#: src/designer/components/DesignerApp.jsx:405
 msgid "Discard your unsaved changes and reload the template?"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:298
-#: src/designer/components/DesignerApp.jsx:317
+#: src/designer/components/DesignerApp.jsx:409
+#: src/designer/components/DesignerApp.jsx:428
 msgid "Reload"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:348
+#: src/designer/components/DesignerApp.jsx:459
 msgid "Template reloaded."
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:355
-#: src/designer/components/DesignerApp.jsx:598
+#: src/designer/components/DesignerApp.jsx:466
+#: src/designer/components/DesignerApp.jsx:728
 msgid "The template could not be loaded."
 msgstr ""
 
 #. translators: %d: number of images
-#: src/designer/components/DesignerApp.jsx:401
+#: src/designer/components/DesignerApp.jsx:512
 #, js-format
 msgid "%d image was skipped in the PDF because this server cannot render its format."
 msgid_plural "%d images were skipped in the PDF because this server cannot render their formats."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/designer/components/DesignerApp.jsx:419
+#: src/designer/components/DesignerApp.jsx:530
 msgid "The preview could not be rendered."
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:566
+#: src/designer/components/DesignerApp.jsx:696
 msgid "This design uses multi-page features from PressPrimer Certificate Educator, so it cannot be opened in the single-page designer. Certificates still award and download from it normally."
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:630
+#: src/designer/components/DesignerApp.jsx:760
 msgid "Template created - happy designing!"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:661
+#: src/designer/components/DesignerApp.jsx:791
 msgid "Cannot open the designer"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:668
+#: src/designer/components/DesignerApp.jsx:798
 msgid "Back to Templates"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:694
+#: src/designer/components/DesignerApp.jsx:824
 msgid "You have unsaved changes. Leave without saving?"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:720
-msgid "Template name"
-msgstr ""
-
-#: src/designer/components/DesignerApp.jsx:742
+#: src/designer/components/DesignerApp.jsx:872
 msgid "Save name"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:763
+#: src/designer/components/DesignerApp.jsx:893
 msgid "Rename template"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:793
-#: src/designer/components/DesignerApp.jsx:794
+#: src/designer/components/DesignerApp.jsx:923
+#: src/designer/components/DesignerApp.jsx:924
 msgid "Undo"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:801
-#: src/designer/components/DesignerApp.jsx:802
+#: src/designer/components/DesignerApp.jsx:931
+#: src/designer/components/DesignerApp.jsx:932
 msgid "Redo"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:811
-#: src/designer/components/DesignerApp.jsx:815
+#: src/designer/components/DesignerApp.jsx:941
+#: src/designer/components/DesignerApp.jsx:945
 msgid "Toggle rulers"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:825
+#: src/designer/components/DesignerApp.jsx:955
 msgid "Merge field display"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:832
+#: src/designer/components/DesignerApp.jsx:962
 msgid "Samples"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:839
+#: src/designer/components/DesignerApp.jsx:969
 msgid "Tokens"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:854
+#: src/designer/components/DesignerApp.jsx:984
 msgid "Zoom"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:863
+#: src/designer/components/DesignerApp.jsx:993
 msgid "Preview PDF"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:871
+#: src/designer/components/DesignerApp.jsx:1001
 msgid "Switch to draft"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:882
+#: src/designer/components/DesignerApp.jsx:1012
 msgid "Publish"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:895
+#: src/designer/components/DesignerApp.jsx:1025
 msgid "Save"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:946
+#: src/designer/components/DesignerApp.jsx:1076
 msgid "Design"
 msgstr ""
 
-#: src/designer/components/DesignerApp.jsx:954
+#: src/designer/components/DesignerApp.jsx:1084
 msgid "Award"
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:212
-msgid "Source meta…"
+#: src/designer/components/ElementPalette.jsx:195
+#: src/designer/components/InsertFieldButton.jsx:102
+msgid "Custom source field"
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:257
+#: src/designer/components/ElementPalette.jsx:241
 msgid "Add a trigger in the Award tab to unlock fields from your quiz or course plugin."
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:270
+#: src/designer/components/ElementPalette.jsx:254
 msgid "Custom meta"
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:284
-msgid "Custom user meta…"
+#: src/designer/components/ElementPalette.jsx:268
+#: src/designer/components/InsertFieldButton.jsx:163
+msgid "Custom user field"
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:291
+#: src/designer/components/ElementPalette.jsx:275
+#: src/designer/components/InsertFieldButton.jsx:173
 msgid "Available once this template has an award trigger with a source."
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:307
+#: src/designer/components/ElementPalette.jsx:289
+msgid "Merge fields"
+msgstr ""
+
+#: src/designer/components/ElementPalette.jsx:302
 msgid "Elements"
 msgstr ""
 
-#: src/designer/components/ElementPalette.jsx:344
-msgid "This certificate has reached the 100-element limit."
+#: src/designer/components/InsertFieldButton.jsx:151
+msgid "Custom fields"
 msgstr ""
 
-#: src/designer/components/InsertFieldButton.jsx:125
+#: src/designer/components/InsertFieldButton.jsx:193
 msgid "Insert merge field"
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:90
+#: src/designer/components/MetaPickerModal.jsx:94
 msgid "Source meta field"
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:91
+#: src/designer/components/MetaPickerModal.jsx:95
 msgid "User meta field"
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:96
+#: src/designer/components/MetaPickerModal.jsx:100
 msgid "Search meta keys…"
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:112
+#: src/designer/components/MetaPickerModal.jsx:116
 msgid "This trigger awards for any source, so values preview from your most recent one. Each certificate prints its own source’s value."
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:132
+#: src/designer/components/MetaPickerModal.jsx:136
 msgid "No matching meta keys."
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:164
+#: src/designer/components/MetaPickerModal.jsx:168
 msgid "Showing the first 50 matching keys. Type to narrow the list."
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:173
+#: src/designer/components/MetaPickerModal.jsx:177
 msgid "Use a key not listed"
 msgstr ""
 
-#: src/designer/components/MetaPickerModal.jsx:180
+#: src/designer/components/MetaPickerModal.jsx:184
 msgid "Insert"
 msgstr ""
 
@@ -3182,18 +3612,18 @@ msgstr ""
 
 #: src/designer/components/properties/MediaSection.jsx:102
 #: src/designer/components/properties/MediaSection.jsx:130
-#: src/designer/components/properties/PageSection.jsx:65
+#: src/designer/components/properties/PageSection.jsx:67
 #: src/settings/components/AppearanceTab.jsx:152
 msgid "Choose image"
 msgstr ""
 
 #: src/designer/components/properties/MediaSection.jsx:129
-#: src/designer/components/properties/PageSection.jsx:64
+#: src/designer/components/properties/PageSection.jsx:66
 msgid "Replace"
 msgstr ""
 
 #: src/designer/components/properties/MediaSection.jsx:139
-#: src/designer/components/properties/PageSection.jsx:239
+#: src/designer/components/properties/PageSection.jsx:251
 #: src/designer/elements/ImageElement.jsx:31
 msgid "Image"
 msgstr ""
@@ -3203,7 +3633,7 @@ msgid "Media"
 msgstr ""
 
 #: src/designer/components/properties/MediaSection.jsx:215
-#: src/designer/components/properties/PageSection.jsx:244
+#: src/designer/components/properties/PageSection.jsx:256
 msgid "The WordPress media library is unavailable here."
 msgstr ""
 
@@ -3227,30 +3657,30 @@ msgstr ""
 msgid "Opacity"
 msgstr ""
 
-#: src/designer/components/properties/PageSection.jsx:51
+#: src/designer/components/properties/PageSection.jsx:53
 msgid "Choose background image"
 msgstr ""
 
-#: src/designer/components/properties/PageSection.jsx:95
+#: src/designer/components/properties/PageSection.jsx:97
 msgid "Custom size"
 msgstr ""
 
-#: src/designer/components/properties/PageSection.jsx:161
-#: src/designer/components/properties/TextSection.jsx:282
+#: src/designer/components/properties/PageSection.jsx:163
+#: src/designer/components/properties/TextSection.jsx:311
 msgid "Size"
 msgstr ""
 
-#: src/designer/components/properties/PageSection.jsx:185
+#: src/designer/components/properties/PageSection.jsx:197
 msgid "Layout"
 msgstr ""
 
 #. translators: 1: width, 2: height
-#: src/designer/components/properties/PageSection.jsx:207
+#: src/designer/components/properties/PageSection.jsx:219
 #, js-format
 msgid "%1$s × %2$s pt"
 msgstr ""
 
-#: src/designer/components/properties/PageSection.jsx:219
+#: src/designer/components/properties/PageSection.jsx:231
 msgid "Keep text and logos inside the dashed line so printing doesn't cut them off."
 msgstr ""
 
@@ -3326,44 +3756,44 @@ msgstr ""
 msgid "Bundled"
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:248
+#: src/designer/components/properties/TextSection.jsx:277
 msgid "Fields drop in at the cursor in the text field above and print real values on each certificate. You can also type them, like {{recipient.display_name}}."
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:256
+#: src/designer/components/properties/TextSection.jsx:285
 msgid "Font"
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:297
+#: src/designer/components/properties/TextSection.jsx:326
 msgid "Line height"
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:312
+#: src/designer/components/properties/TextSection.jsx:341
 msgid "Style"
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:322
+#: src/designer/components/properties/TextSection.jsx:351
 msgid "This font does not bundle a bold variant."
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:338
+#: src/designer/components/properties/TextSection.jsx:367
 msgid "This font does not bundle an italic variant."
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:347
+#: src/designer/components/properties/TextSection.jsx:376
 msgid "Align"
 msgstr ""
 
-#: src/designer/components/properties/TextSection.jsx:370
+#: src/designer/components/properties/TextSection.jsx:399
 msgid "Color"
 msgstr ""
 
-#: src/designer/components/PropertiesPanel.jsx:64
+#: src/designer/components/PropertiesPanel.jsx:77
 msgid "Load a template to start designing."
 msgstr ""
 
 #. translators: %d: number of selected elements
-#: src/designer/components/PropertiesPanel.jsx:82
+#: src/designer/components/PropertiesPanel.jsx:95
 #, js-format
 msgid "%d element selected."
 msgid_plural "%d elements selected."
@@ -3400,183 +3830,183 @@ msgstr ""
 msgid "Start blank"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:299
+#: src/designer/components/TriggerPanel.jsx:300
 msgid "Certificate display name"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:301
+#: src/designer/components/TriggerPanel.jsx:302
 msgid "The template name in the toolbar is for you. The display name is what learners and verifiers see in certificate lists, on the verification page, and in emails. Leave it blank to use the template name."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:314
+#: src/designer/components/TriggerPanel.jsx:315
 msgid "Same as the template name"
 msgstr ""
 
 #. translators: %s: the trigger's Any option, e.g. "any assignment"
-#: src/designer/components/TriggerPanel.jsx:341
+#: src/designer/components/TriggerPanel.jsx:342
 #, js-format
 msgid "Awards for %s. Suggested display name:"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:360
+#: src/designer/components/TriggerPanel.jsx:361
 msgid "Use this name"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:408
+#: src/designer/components/TriggerPanel.jsx:409
 msgid "Certificate validity"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:414
+#: src/designer/components/TriggerPanel.jsx:415
 msgid "Whether certificates from this template stop being valid: never, after a period counted from the earned date, or on a fixed date. Manual issuance can override this per certificate."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:446
+#: src/designer/components/TriggerPanel.jsx:447
 msgid "Never"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:450
+#: src/designer/components/TriggerPanel.jsx:451
 msgid "After a period"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:457
+#: src/designer/components/TriggerPanel.jsx:458
 msgid "On a date"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:471
+#: src/designer/components/TriggerPanel.jsx:472
 msgid "Valid for"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:507
+#: src/designer/components/TriggerPanel.jsx:508
 msgid "days"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:514
+#: src/designer/components/TriggerPanel.jsx:515
 msgid "months"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:521
+#: src/designer/components/TriggerPanel.jsx:522
 msgid "years"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:535
-msgid "Expiry date"
-msgstr ""
-
-#: src/designer/components/TriggerPanel.jsx:729
+#: src/designer/components/TriggerPanel.jsx:730
 msgid "Update trigger"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:730
-#: src/designer/components/TriggerPanel.jsx:766
-#: src/designer/components/TriggerPanel.jsx:1196
+#: src/designer/components/TriggerPanel.jsx:731
+#: src/designer/components/TriggerPanel.jsx:767
+#: src/designer/components/TriggerPanel.jsx:1204
 msgid "Add trigger"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:765
+#: src/designer/components/TriggerPanel.jsx:766
 msgid "Edit trigger"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:772
+#: src/designer/components/TriggerPanel.jsx:773
 msgid "Integration"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:780
+#: src/designer/components/TriggerPanel.jsx:781
 msgid "Choose a plugin…"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:808
+#: src/designer/components/TriggerPanel.jsx:809
 msgid "Choose a trigger…"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:853
-#: src/designer/components/TriggerPanel.jsx:904
+#: src/designer/components/TriggerPanel.jsx:854
+#: src/designer/components/TriggerPanel.jsx:905
 msgid "Search…"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:983
-#: src/designer/components/TriggerPanel.jsx:1364
+#: src/designer/components/TriggerPanel.jsx:984
+#: src/designer/components/TriggerPanel.jsx:1380
 #: src/settings/components/StatusTab.jsx:586
 msgid "Active"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1033
+#: src/designer/components/TriggerPanel.jsx:1035
 msgid "Test email sent."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1039
-#: src/settings/components/EmailTab.jsx:205
+#: src/designer/components/TriggerPanel.jsx:1041
+#: src/settings/components/EmailTab.jsx:206
 msgid "The test email could not be sent."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1051
+#: src/designer/components/TriggerPanel.jsx:1053
 msgid "Award email"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1054
+#: src/designer/components/TriggerPanel.jsx:1056
 msgid "Send yourself this certificate’s award email with sample values to check the subject, body, and merge fields."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1069
 #: src/designer/components/TriggerPanel.jsx:1080
-#: src/settings/components/EmailTab.jsx:534
+#: src/designer/components/TriggerPanel.jsx:1091
+#: src/settings/components/EmailTab.jsx:542
 msgid "Send Test Email"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1074
+#: src/designer/components/TriggerPanel.jsx:1085
 msgid "Save the template first - the test sends the saved design."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1089
+#: src/designer/components/TriggerPanel.jsx:1100
 msgid "You have unsaved changes - the test uses the last-saved version of this template."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1132
+#: src/designer/components/TriggerPanel.jsx:1140
 msgid "Certificates can always be issued manually from the Certificates screen, with or without triggers."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1149
+#: src/designer/components/TriggerPanel.jsx:1157
 msgid "No automatic award sources detected."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1158
+#: src/designer/components/TriggerPanel.jsx:1166
 msgid "Install and activate an LMS plugin, <quiz>PressPrimer Quiz</quiz>, <assignment>PressPrimer Assignment</assignment>, or another integration to award this certificate based on user activity."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1210
+#: src/designer/components/TriggerPanel.jsx:1218
 msgid "Award this certificate when…"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1217
+#: src/designer/components/TriggerPanel.jsx:1225
 msgid "Only one trigger can be added per certificate. To use another trigger, clone the certificate."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1234
+#: src/designer/components/TriggerPanel.jsx:1242
 msgid "No trigger yet."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1251
+#: src/designer/components/TriggerPanel.jsx:1249
+msgid "Awarding certificates automatically"
+msgstr ""
+
+#: src/designer/components/TriggerPanel.jsx:1267
 msgid "The source for this trigger no longer exists."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1281
+#: src/designer/components/TriggerPanel.jsx:1297
 msgid "Trigger deactivated"
 msgstr ""
 
 #. translators: %s: plugin name
-#: src/designer/components/TriggerPanel.jsx:1297
+#: src/designer/components/TriggerPanel.jsx:1313
 #, js-format
 msgid "%s must be active to use this trigger."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1303
+#: src/designer/components/TriggerPanel.jsx:1319
 msgid "The plugin providing this trigger is not active."
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1347
+#: src/designer/components/TriggerPanel.jsx:1363
 msgid "Conditions"
 msgstr ""
 
-#: src/designer/components/TriggerPanel.jsx:1464
+#: src/designer/components/TriggerPanel.jsx:1480
 msgid "Trigger changes save with the Save button."
 msgstr ""
 
@@ -3584,55 +4014,59 @@ msgstr ""
 msgid "Missing image"
 msgstr ""
 
+#: src/designer/hooks/useDuplicate.js:17
+msgid "This certificate has reached the 100-element limit."
+msgstr ""
+
 #: src/designer/pageResize.js:56
 msgid "Design scaled to fit the new page. Undo restores it."
 msgstr ""
 
 #. translators: %s: credential ID
-#: src/issue/index.js:86
+#: src/issue/index.js:93
 #, js-format
 msgid "Certificate issued: %s"
 msgstr ""
 
-#: src/issue/index.js:113
+#: src/issue/index.js:120
 msgid "Already issued"
 msgstr ""
 
 #. translators: %s: existing credential ID
-#: src/issue/index.js:119
+#: src/issue/index.js:126
 #, js-format
 msgid "This recipient already has a certificate from this template (%s). Issue another one anyway?"
 msgstr ""
 
-#: src/issue/index.js:125
+#: src/issue/index.js:132
 msgid "Issue anyway"
 msgstr ""
 
-#: src/issue/index.js:134
+#: src/issue/index.js:141
 msgid "The certificate could not be issued."
 msgstr ""
 
-#: src/issue/index.js:167
+#: src/issue/index.js:174
 msgid "Issue"
 msgstr ""
 
-#: src/issue/index.js:190
+#: src/issue/index.js:197
 msgid "Choose a published template…"
 msgstr ""
 
-#: src/issue/index.js:215
+#: src/issue/index.js:222
 msgid "Search users…"
 msgstr ""
 
-#: src/issue/index.js:238
+#: src/issue/index.js:245
 msgid "Earned date"
 msgstr ""
 
-#: src/issue/index.js:260
+#: src/issue/index.js:267
 msgid "Expires (optional)"
 msgstr ""
 
-#: src/issue/index.js:271
+#: src/issue/index.js:278
 msgid "Certificate's validity, or never"
 msgstr ""
 
@@ -3830,7 +4264,7 @@ msgid "Change image"
 msgstr ""
 
 #: src/settings/components/AppearanceTab.jsx:161
-#: src/settings/components/EmailTab.jsx:257
+#: src/settings/components/EmailTab.jsx:258
 msgid "Remove"
 msgstr ""
 
@@ -3914,220 +4348,222 @@ msgstr ""
 msgid "Headings, names, and body text. Unset keeps each design’s own ink."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:77
+#: src/settings/components/EmailTab.jsx:78
 msgid "Copied!"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:79
+#: src/settings/components/EmailTab.jsx:80
 msgid "Failed to copy"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:89
+#: src/settings/components/EmailTab.jsx:90
 msgid "Click to copy"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:149
+#: src/settings/components/EmailTab.jsx:150
 msgid "Select Email Logo"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:151
+#: src/settings/components/EmailTab.jsx:152
 msgid "Use this image"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:219
+#: src/settings/components/EmailTab.jsx:220
 msgid "Email Settings"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:222
+#: src/settings/components/EmailTab.jsx:223
 msgid "Configure the emails sent by the plugin."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:230
-#: src/settings/components/EmailTab.jsx:242
+#: src/settings/components/EmailTab.jsx:231
+#: src/settings/components/EmailTab.jsx:243
 msgid "Email logo"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:231
+#: src/settings/components/EmailTab.jsx:232
 msgid "Logo displayed at the top of emails. Max width 400px, max height 150px."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:268
+#: src/settings/components/EmailTab.jsx:269
 msgid "Select Logo"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:279
+#: src/settings/components/EmailTab.jsx:280
 msgid "From name"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:280
+#: src/settings/components/EmailTab.jsx:281
 msgid "Name shown in the \"From\" field of emails sent by the plugin."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:301
+#: src/settings/components/EmailTab.jsx:302
 msgid "From address"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:310
+#: src/settings/components/EmailTab.jsx:311
 msgid "Email address shown in the \"From\" field of emails sent by the plugin."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:334
+#: src/settings/components/EmailTab.jsx:335
+#: src/settings/components/EmailTab.jsx:344
 msgid "Issuance Email"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:337
+#: src/settings/components/EmailTab.jsx:338
 msgid "Sent to the recipient when a certificate is issued, with the certificate PDF attached and a verification link in the body."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:345
+#: src/settings/components/EmailTab.jsx:353
 msgid "Send issuance email"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:364
+#: src/settings/components/EmailTab.jsx:372
 msgid "Subject"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:384
+#: src/settings/components/EmailTab.jsx:392
 msgid "Body"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:404
+#: src/settings/components/EmailTab.jsx:412
 msgid "Available Tokens:"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:407
+#: src/settings/components/EmailTab.jsx:415
 msgid "(click to copy)"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:412
+#: src/settings/components/EmailTab.jsx:420
 msgid "The recipient's name as it appears on the certificate"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:419
+#: src/settings/components/EmailTab.jsx:427
 msgid "The certificate title (template name)"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:426
+#: src/settings/components/EmailTab.jsx:434
 msgid "The formatted credential ID, e.g. 7Q4M-K9P2-XT3A"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:433
+#: src/settings/components/EmailTab.jsx:441
 msgid "A \"View Certificate\" button that opens the certificate page"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:440
+#: src/settings/components/EmailTab.jsx:448
 msgid "Link to verify the certificate on the public verification page"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:447
+#: src/settings/components/EmailTab.jsx:455
 msgid "The issuing site or organization name"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:454
+#: src/settings/components/EmailTab.jsx:462
 msgid "The site title from Settings → General"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:462
+#: src/settings/components/EmailTab.jsx:470
 msgid "Certificate merge fields:"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:471
+#: src/settings/components/EmailTab.jsx:479
 msgid "Any merge field from the certificate designer works here too, wrapped in double braces. The email uses the same values printed on the certificate. A few examples:"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:478
+#: src/settings/components/EmailTab.jsx:486
 msgid "The course that earned the certificate (quiz and assignment fields work the same way)"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:485
+#: src/settings/components/EmailTab.jsx:493
 msgid "The recipient's first name"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:492
+#: src/settings/components/EmailTab.jsx:500
 msgid "When the certificate expires, blank when it never does"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:503
+#: src/settings/components/EmailTab.jsx:511
 msgid "Test Email"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:506
+#: src/settings/components/EmailTab.jsx:514
 msgid "Send a test email to verify your email configuration and preview your templates."
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:514
+#: src/settings/components/EmailTab.jsx:522
 msgid "Send to"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:523
+#: src/settings/components/EmailTab.jsx:531
 msgid "Enter email address"
 msgstr ""
 
-#: src/settings/components/EmailTab.jsx:542
+#: src/settings/components/EmailTab.jsx:550
 msgid "Sends this email with sample values. Unsaved changes on this page are saved first."
 msgstr ""
 
 #. translators: %d: page ID
-#: src/settings/components/GeneralTab.jsx:84
+#: src/settings/components/GeneralTab.jsx:85
 #, js-format
 msgid "Page #%d"
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:94
+#: src/settings/components/GeneralTab.jsx:95
+#: src/settings/components/GeneralTab.jsx:104
 msgid "Verification"
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:97
+#: src/settings/components/GeneralTab.jsx:98
 msgid "The public page where visitors verify certificates. QR codes on rendered certificates and links in issuance emails point here."
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:108
+#: src/settings/components/GeneralTab.jsx:116
 msgid "The configured verification page no longer exists."
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:112
+#: src/settings/components/GeneralTab.jsx:120
 msgid "Certificate QR codes and links will not resolve until you assign a new page. The page needs the Certificate Verification block or the [ppcert_verify] shortcode."
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:121
+#: src/settings/components/GeneralTab.jsx:129
 msgid "Verification page"
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:137
+#: src/settings/components/GeneralTab.jsx:145
 msgid "No published pages match."
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:145
+#: src/settings/components/GeneralTab.jsx:153
 msgid "Search for a page…"
 msgstr ""
 
-#: src/settings/components/GeneralTab.jsx:164
+#: src/settings/components/GeneralTab.jsx:172
 msgid "The page should contain the Certificate Verification block (or the [ppcert_verify] shortcode)."
 msgstr ""
 
-#: src/settings/components/SettingsPage.jsx:230
+#: src/settings/components/SettingsPage.jsx:239
 msgid "Settings saved."
 msgstr ""
 
-#: src/settings/components/SettingsPage.jsx:245
-#: src/settings/components/SettingsPage.jsx:260
+#: src/settings/components/SettingsPage.jsx:254
+#: src/settings/components/SettingsPage.jsx:269
 msgid "The settings could not be saved."
 msgstr ""
 
-#: src/settings/components/SettingsPage.jsx:287
+#: src/settings/components/SettingsPage.jsx:296
 msgid "Certificate Settings"
 msgstr ""
 
-#: src/settings/components/SettingsPage.jsx:293
+#: src/settings/components/SettingsPage.jsx:302
 msgid "Configure certificate defaults, appearance, email notifications, and data handling."
 msgstr ""
 
-#: src/settings/components/SettingsPage.jsx:339
+#: src/settings/components/SettingsPage.jsx:348
 msgid "Saving…"
 msgstr ""
 
-#: src/settings/components/SettingsPage.jsx:359
-#: src/settings/components/SettingsPage.jsx:396
+#: src/settings/components/SettingsPage.jsx:368
+#: src/settings/components/SettingsPage.jsx:405
 msgid "Save Settings"
 msgstr ""
 

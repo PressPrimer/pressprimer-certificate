@@ -3,7 +3,7 @@ Contributors: pressprimer
 Tags: certificate, certification, lms, learndash, elearning
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 2.1.2
+Stable tag: 2.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -112,9 +112,12 @@ Everything above is free. Optional add-ons from [pressprimer.com](https://pressp
 * **Expiry Reminder Emails** – Remind recipients before their certificate expires, on a schedule you control.
 * **Branded Verification Page** – Your logo, accent color, intro line, and footer on the public verification page.
 * **Social Sharing** – LinkedIn add-to-profile, sharing to LinkedIn, X, and Facebook, and link previews that show the certificate.
+* **Certificates Earned Elsewhere** – Learners keep certificates from other providers in My Certificates, marked as not verified.
+* **Template Import and Export** – Move a certificate template to another site as a file.
 
 **School** *(everything in Educator, plus)*
 
+* **Printed Certificates** – Print certificates and mail them to recipients through your own Prodigi account, by hand, in bulk, or automatically.
 * **Issuing Organizations** – Issuer profiles with their own name, logo, members, and templates, so members see and award only their own.
 * **Public Registry** – An issuer profile page and program pages with a sample certificate image and earner count.
 * **Credential Directory** – A searchable public directory of credential holders, with per-certificate consent.
@@ -126,6 +129,7 @@ Everything above is free. Optional add-ons from [pressprimer.com](https://pressp
 
 **Enterprise** *(everything in School, plus)*
 
+* **Approval Queue** – Review awards before certificates are issued, one at a time or many at once.
 * **Audit Log** – A filterable record of who did what and when, with retention controls and CSV export.
 * **Open Badges 3.0** – Certificates can also be signed Open Badges 3.0 credentials that learners add to a digital wallet or upload to Credly or Open Badge Passport (PHP 8.2 or later required).
 * **White Label** – Your own brand on the admin menu, dashboard, emails, and PDF details.
@@ -154,6 +158,8 @@ PressPrimer Certificate automatically detects and integrates with:
 **Tutor LMS:** Award on course or quiz completion.
 
 **LearnPress:** Award on course or quiz completion, including quizzes inside course sections.
+
+**Uncanny Automator:** Start a recipe when a user is awarded a certificate.
 
 All integrations are included in the free version, and the plugin is fully functional without an LMS.
 
@@ -307,6 +313,36 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 
 == Changelog ==
 
+= 2.2.0 =
+* Added: An Uncanny Automator trigger runs when a user is awarded a certificate
+* Added: Elements can be duplicated in the designer, one or several at a time
+* Added: The Insert Merge Field menu includes custom user and course fields
+* Added: The My Certificates block and shortcode can hide the status filter
+* Added: The dashboard shows a setup checklist on new sites
+* Added: Links to help articles in the designer, settings, dashboard, and Plugins screen
+* Added: A one-time invitation to the free email course after 10 certificates
+* Improved: Custom fields show their names in the designer and its preview PDF
+* Improved: The Upgrade page lists the latest add-on features
+* Changed: PDFs and previews only use images stored on your site
+* Fixed: Resending certificate emails in bulk from two windows at once no longer sends an email twice
+* Fixed: "Issue again on repeat completion" now gives one certificate for each completion, however often a grade is saved again
+* Fixed: Changes made in the designer while a template is saving are no longer lost
+* Fixed: Saving a template with the keyboard now includes the text being typed
+* Fixed: The Award tab now shows the right quiz or assignment title
+* Fixed: Certificate and verification pages are no longer stored by page caches
+* Fixed: Dates on certificates, in emails, and on screens now follow the site's language
+* Fixed: Names and titles with special characters now display correctly on certificates, in emails, and on verification results
+* Fixed: The {verification_url} and {certificate_button} email tokens now work inside links
+* Fixed: Long titles and revoke reasons are no longer cut in the middle of a character
+* Fixed: Credential IDs supplied by another system are now shown as they were typed
+* Fixed: Faded images, outlines, and rounded corners now print correctly on servers without Imagick
+* Fixed: Half-transparent image edges now print in the right color on servers without Imagick
+* Fixed: Discarding a running bulk action now stops it
+* Fixed: A bulk action that can't be saved now says so and no longer blocks the next one
+* Fixed: Preview PDFs are now deleted daily
+* Fixed: Networks with more than 100 sites are now fully set up, and cleaned up when the plugin is deleted
+* Fixed: The plugin's website link now opens the Certificate page
+
 = 2.1.2 =
 * Fixed: Changing a template's certificate validity no longer clears its Educator and School settings
 * Fixed: Searching the Certificates list no longer returns one-off certificates that don't match the search
@@ -410,6 +446,9 @@ Yes. On the Certificates screen, check the certificates you want, or check them 
 * Initial release: certificate designer, credential IDs, QR verification, automatic issuance from PressPrimer Quiz, PressPrimer Assignment, LearnDash, LifterLMS, Tutor LMS, and LearnPress, email delivery, and a public verification page.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+An Uncanny Automator trigger, duplicate elements in the designer, a setup checklist, and many fixes. Update the Educator, School, and Enterprise add-ons to 2.2.0 after this plugin.
 
 = 2.1.2 =
 Fixes template settings being cleared when certificate validity changes, and unrelated results in the Certificates list search.

@@ -141,7 +141,7 @@ class Test_Setup_Help extends TestCase {
 		$id = $this->template();
 		$this->assertTrue( $this->done()['template'] );
 		$this->assertFalse( $this->done()['trigger'] );
-		$this->assertStringContainsString( 'action=edit', PressPrimer_Certificate_Setup_Checklist::steps()[1]['url'] );
+		$this->assertStringContainsString( 'page=ppcert-templates&action=edit&template_id=' . $id, PressPrimer_Certificate_Setup_Checklist::steps()[1]['url'] );
 
 		// A trigger whose plugin is off awards nothing.
 		$this->wpdb->seed_row(

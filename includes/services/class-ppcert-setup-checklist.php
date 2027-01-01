@@ -115,8 +115,8 @@ class PressPrimer_Certificate_Setup_Checklist {
 					: self::admin_url(
 						'ppcert-templates',
 						[
-							'action' => 'edit',
-							'id'     => $published[0],
+							'action'      => 'edit',
+							'template_id' => $published[0],
 						]
 					),
 			];
